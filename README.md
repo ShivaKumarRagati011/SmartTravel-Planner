@@ -256,19 +256,3 @@ This section keeps the important changes from the earlier version notes in one p
 - Normalized Explore destination links using destination names.
 - Switched map tiles to standard OpenStreetMap tiles in the map hotfix after CARTO Voyager returned `API KEY REQUIRED`.
 
-### 2026-10-23 follow-up fixes
-
-- Planner origin/destination inputs show popular clickable suggestions on focus/click and support worldwide typed search.
-- Transport booking can continue to hotel selection with the destination carried forward.
-- Hotel selection requires user confirmation and does not auto-book.
-- Goa-only hotel demo data is not shown as another destination's hotel inventory.
-- Group Split cards show calculated participant shares for equal, custom, and percentage splits.
-- Transport expenses are saved to local storage with duplicate-ID protection.
-- Planner and Map View preserve edited route values.
-- Planner Smart Plan uses the shared API base when available.
-- Ticket options follow the current planner route.
-- Route page includes additional local transport categories.
-
-## 11. Development reminder
-
-When switching project builds, use a hard refresh in the browser. Avoid copying older `planner.html`, `places.js`, or backend route files over a newer build, because that can undo the planner and route fixes.
