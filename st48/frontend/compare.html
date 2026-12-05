@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Compare - SmartTravel</title>
+
+  <!-- Google Font -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Font Awesome -->
+  <link
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+    rel="stylesheet"
+  >
+
+  <!-- SmartTravel CSS -->
+  <link
+    href="css/style.css"
+    rel="stylesheet"
+  >
+
+  <link
+    href="css/dark-mode.css"
+    rel="stylesheet"
+  >
+
+</head>
+
+
+<body>
+
+
+  <!-- =====================================================
+       APP LAYOUT
+  ====================================================== -->
+
+  <div class="app-layout">
+
+
+    <!-- SIDEBAR -->
+
+    <aside
+      class="sidebar"
+      id="sidebar-placeholder"
+    ></aside>
+
+    <div class="sidebar-overlay"></div>
+
+
+    <!-- MAIN CONTENT -->
+
+    <div class="main-content">
+
+
+      <!-- TOPBAR -->
+
+      <div
+        class="topbar"
+        id="topbar-placeholder"
+      ></div>
+
+
+      <!-- PAGE CONTENT -->
+
+      <div class="page-content">
+
+
+        <!-- PAGE HEADER -->
+
+        <div class="page-header">
+
+          <h1 class="page-title">
+            ⚖️ Compare Trips
+          </h1>
+
+          <p class="page-subtitle">
+            Side-by-side comparison of your trips
+          </p>
+
+        </div>
+
+
+        <!-- COMPARISON AREA -->
+
+        <div id="compareWrap"></div>
+
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- =====================================================
+       SMARTTRAVEL JS
+  ====================================================== -->
+
+  <script src="js/api.js"></script>
+
+  <script src="js/storage.js"></script>
+
+  <script src="js/main.js"></script>
+
+  <script src="js/auth.js"></script>
+
+  <script src="js/sync.js"></script>
+
+
+
+  <script>
+
+    /* =====================================================
+       GET TRIPS
+    ====================================================== */
+
+    function getTrips() {
+
+      /*
+        First try Store
+      */
+
+      try {
+
+        if (
+          window.Store &&
+          typeof Store.getTrips === 'function'
+        ) {
+
+          const trips =
+            Store.getTrips();
+
+          if (Array.isArray(trips)) {
+
+            return trips;
+
+          }
+
+        }
+
+      } catch (e) {
+
+        console.warn(
+          'Store trips error:',
+          e
+        );
+
+      }
+
+
+      /*
+        Fallback to localStorage
+      */
+
+      try {
+
+        const trips =
+          JSON.parse(
+            localStorage.getItem(
+              'st_trips'
+            ) || '[]'
+          );
+
+        if (Array.isArray(trips)) {
+
+          return trips;
+
+        }
+
+      } catch (e) {
+
+        console.warn(
+          'localStorage trips error:',
+          e
+        );
+
+      }
+
+
+      return [];
+
+    }
+
+
+
+    /* =====================================================
+       FORMAT MONEY
+    ====================================================== */
+
+    function formatMoney(value) {
+
+      const amount =
+        Number(value || 0);
+
+
+      /*
+        Use SmartTravel Utils
+        if available
+      */
+
+      if (
+        window.Utils &&
+        typeof Utils.formatCurrency === 'function'
+      ) {
+
+        return Utils.formatCurrency(
+          amount
+        );
+
+      }
+
+
+      /*
+        Fallback
+      */
+
+      return (
+        '₹' +
+        amount.toLocaleString(
+          'en-IN'
+        )
+      );
+
+    }
+
+
+
+    /* =====================================================
+       FORMAT DATE
+    ====================================================== */
+
+    function formatTripDate(value) {
+
+      if (!value) {
+
+        return '-';
+
+      }
+
+
+      try {
+
+
+        /*
+          Use SmartTravel Utils
+        */
+
+        if (
+          window.Utils &&
+          typeof Utils.formatDate === 'function'
+        ) {
+
+          return Utils.formatDate(
+            value
+          );
+
+        }
+
+
+        /*
+          Fallback
+        */
+
+        const date =
+          new Date(value);
+
+
+        if (
+          isNaN(
+            date.getTime()
+          )
+        ) {
+
+          return '-';
+
+        }
+
+
+        return date.toLocaleDateString(
+          'en-IN',
+          {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+          }
+        );
+
+
+      } catch (e) {
+
+        return '-';
+
+      }
+
+    }
+
+
+
+    /* =====================================================
+       CALCULATE DURATION
+    ====================================================== */
+
+    function getDuration(trip) {
+
+      if (
+        !trip.startDate ||
+        !trip.endDate
+      ) {
+
+        return '-';
+
+      }
+
+
+      try {
+
+        const start =
+          new Date(
+            trip.startDate
+          );
+
+        const end =
+          new Date(
+            trip.endDate
+          );
+
+
+        if (
+          isNaN(
+            start.getTime()
+          ) ||
+          isNaN(
+            end.getTime()
+          )
+        ) {
+
+          return '-';
+
+        }
+
+
+        const difference =
+          end - start;
+
+
+        const days =
+          Math.round(
+            difference /
+            (
+              1000 *
+              60 *
+              60 *
+              24
+            )
+          );
+
+
+        if (days < 0) {
+
+          return '-';
+
+        }
+
+
+        return (
+          days +
+          (
+            days === 1
+              ? ' Day'
+              : ' Days'
+          )
+        );
+
+
+      } catch (e) {
+
+        return '-';
+
+      }
+
+    }
+
+
+
+    /* =====================================================
+       BUDGET PER TRAVELER
+    ====================================================== */
+
+    function getBudgetPerPerson(trip) {
+
+      const budget =
+        Number(
+          trip.budget || 0
+        );
+
+
+      const travelers =
+        Number(
+          trip.travelers || 0
+        );
+
+
+      if (
+        budget <= 0 ||
+        travelers <= 0
+      ) {
+
+        return '-';
+
+      }
+
+
+      return formatMoney(
+        budget / travelers
+      );
+
+    }
+
+
+
+    /* =====================================================
+       GET STATUS BADGE
+    ====================================================== */
+
+    function getStatus(trip) {
+
+      const status =
+        trip.status || '-';
+
+
+      return `
+
+        <span
+          class="badge badge-primary"
+        >
+          ${status}
+        </span>
+
+      `;
+
+    }
+
+
+
+    /* =====================================================
+       RENDER COMPARE PAGE
+    ====================================================== */
+
+    function render() {
+
+
+      /* GET TRIPS */
+
+      const trips =
+        getTrips();
+
+
+      /* GET CONTAINER */
+
+      const wrap =
+        document.getElementById(
+          'compareWrap'
+        );
+
+
+      if (!wrap) {
+
+        return;
+
+      }
+
+
+
+      /* =================================================
+         LESS THAN 2 TRIPS
+      ================================================= */
+
+      if (
+        trips.length < 2
+      ) {
+
+        wrap.innerHTML = `
+
+          <div class="card">
+
+            <div class="card-body">
+
+              <div class="empty-state">
+
+
+                <div
+                  class="empty-state-icon"
+                >
+
+                  <i
+                    class="fas fa-balance-scale"
+                  ></i>
+
+                </div>
+
+
+                <h4>
+                  Need at least 2 trips to compare
+                </h4>
+
+
+                <p>
+                  Create another trip to see
+                  side-by-side comparison.
+                </p>
+
+
+                <a
+                  href="planner.html"
+                  class="btn btn-primary"
+                  style="margin-top:12px;"
+                >
+
+                  <i
+                    class="fas fa-plus"
+                  ></i>
+
+                  Plan a Trip
+
+                </a>
+
+
+              </div>
+
+            </div>
+
+          </div>
+
+        `;
+
+
+        return;
+
+      }
+
+
+
+      /* =================================================
+         SELECT MAXIMUM 3 TRIPS
+      ================================================= */
+
+      const picked =
+        trips.slice(
+          0,
+          3
+        );
+
+
+
+      /* =================================================
+         COMPARISON ROWS
+      ================================================= */
+
+      const rows = [
+
+        {
+          label: 'Destination',
+
+          value: function(trip) {
+
+            return (
+              trip.destination ||
+              '-'
+            );
+
+          }
+
+        },
+
+
+        {
+          label: 'Status',
+
+          value: function(trip) {
+
+            return getStatus(
+              trip
+            );
+
+          }
+
+        },
+
+
+        {
+          label: 'Travelers',
+
+          value: function(trip) {
+
+            return (
+              trip.travelers ||
+              '-'
+            );
+
+          }
+
+        },
+
+
+        {
+          label: 'Total Budget',
+
+          value: function(trip) {
+
+            return formatMoney(
+              trip.budget
+            );
+
+          }
+
+        },
+
+
+        {
+          label: 'Budget / Traveler',
+
+          value: function(trip) {
+
+            return getBudgetPerPerson(
+              trip
+            );
+
+          }
+
+        },
+
+
+        {
+          label: 'Duration',
+
+          value: function(trip) {
+
+            return getDuration(
+              trip
+            );
+
+          }
+
+        },
+
+
+        {
+          label: 'Transport',
+
+          value: function(trip) {
+
+            return (
+              trip.transport ||
+              '-'
+            );
+
+          }
+
+        },
+
+
+        {
+          label: 'Accommodation',
+
+          value: function(trip) {
+
+            return (
+              trip.accom ||
+              '-'
+            );
+
+          }
+
+        },
+
+
+        {
+          label: 'From',
+
+          value: function(trip) {
+
+            return (
+              trip.from ||
+              '-'
+            );
+
+          }
+
+        },
+
+
+        {
+          label: 'Start Date',
+
+          value: function(trip) {
+
+            return formatTripDate(
+              trip.startDate
+            );
+
+          }
+
+        },
+
+
+        {
+          label: 'End Date',
+
+          value: function(trip) {
+
+            return formatTripDate(
+              trip.endDate
+            );
+
+          }
+
+        }
+
+      ];
+
+
+
+      /* =================================================
+         BUILD TABLE
+      ================================================= */
+
+      let headerColumns = '';
+
+
+      picked.forEach(
+        function(trip) {
+
+          const destination =
+            trip.destination ||
+            'Trip';
+
+
+          const firstLetter =
+            String(
+              destination
+            )
+            .charAt(0)
+            .toUpperCase();
+
+
+          headerColumns += `
+
+            <th
+              style="
+                padding:16px;
+                text-align:left;
+              "
+            >
+
+              <div
+                style="
+                  display:flex;
+                  align-items:center;
+                  gap:10px;
+                "
+              >
+
+
+                <div
+                  style="
+                    width:36px;
+                    height:36px;
+                    border-radius:10px;
+                    background:var(--grad-primary);
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                    color:white;
+                    font-weight:700;
+                  "
+                >
+
+                  ${firstLetter}
+
+                </div>
+
+
+                <span>
+
+                  ${destination}
+
+                </span>
+
+
+              </div>
+
+            </th>
+
+          `;
+
+        }
+      );
+
+
+
+      /* =================================================
+         BUILD BODY ROWS
+      ================================================= */
+
+      let bodyRows = '';
+
+
+      rows.forEach(
+        function(row) {
+
+
+          let cells = '';
+
+
+          picked.forEach(
+            function(trip) {
+
+              cells += `
+
+                <td
+                  style="
+                    padding:14px 16px;
+                    font-size:0.88rem;
+                  "
+                >
+
+                  ${row.value(trip)}
+
+                </td>
+
+              `;
+
+            }
+          );
+
+
+          bodyRows += `
+
+            <tr
+              style="
+                border-top:
+                  1px solid var(--border);
+              "
+            >
+
+              <td
+                style="
+                  padding:14px 16px;
+                  font-weight:600;
+                  font-size:0.85rem;
+                  color:var(--text-secondary);
+                "
+              >
+
+                ${row.label}
+
+              </td>
+
+
+              ${cells}
+
+            </tr>
+
+          `;
+
+        }
+      );
+
+
+
+      /* =================================================
+         FINAL HTML
+      ================================================= */
+
+      wrap.innerHTML = `
+
+        <div class="card">
+
+
+          <div
+            class="card-body"
+            style="
+              padding:0;
+              overflow-x:auto;
+            "
+          >
+
+
+            <table
+              style="
+                width:100%;
+                border-collapse:collapse;
+                min-width:700px;
+              "
+            >
+
+
+              <!-- TABLE HEADER -->
+
+              <thead>
+
+                <tr
+                  style="
+                    background:var(--bg-alt);
+                  "
+                >
+
+
+                  <th
+                    style="
+                      text-align:left;
+                      padding:16px;
+                      font-size:0.82rem;
+                      font-weight:700;
+                      color:var(--text-secondary);
+                      text-transform:uppercase;
+                    "
+                  >
+
+                    Feature
+
+                  </th>
+
+
+                  ${headerColumns}
+
+
+                </tr>
+
+              </thead>
+
+
+
+              <!-- TABLE BODY -->
+
+              <tbody>
+
+                ${bodyRows}
+
+              </tbody>
+
+
+            </table>
+
+
+          </div>
+
+
+        </div>
+
+      `;
+
+    }
+
+
+
+    /* =====================================================
+       PAGE LOAD
+    ====================================================== */
+
+    document.addEventListener(
+      'DOMContentLoaded',
+      async function() {
+
+
+        /*
+          Wait for backend/local
+          data synchronization.
+        */
+
+        if (
+          window.loadAllData
+        ) {
+
+          try {
+
+            await loadAllData();
+
+          } catch (e) {
+
+            console.warn(
+              'Trip sync failed:',
+              e
+            );
+
+          }
+
+        }
+
+
+        /*
+          Render after sync.
+        */
+
+        render();
+
+
+        /*
+          Render once more after
+          a short delay in case
+          storage updates slightly later.
+        */
+
+        setTimeout(
+          function() {
+
+            render();
+
+          },
+          500
+        );
+
+
+      }
+    );
+
+
+  </script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,488 @@
+/* =========================================================
+   SMARTTRAVEL — FINAL CLEAN PLANNER CSS
+   Works with the current planner.html structure.
+   Replace: frontend/css/planner.css
+   ========================================================= */
+
+.planner-option1,
+.planner-section {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding-bottom: 40px;
+    color: #172033;
+    box-sizing: border-box;
+}
+
+/* HERO */
+.planner-inline-001 {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 28px;
+    padding: 42px 36px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #0f4c81, #087f8c 55%, #06b6d4);
+    color: #fff;
+    box-shadow: 0 14px 35px rgba(15,76,129,.18);
+}
+.planner-inline-002 {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.planner-inline-003 {
+    position: relative;
+    z-index: 2;
+}
+.planner-inline-005 {
+    margin: 12px 0 8px;
+    color: #fff !important;
+    font-size: clamp(2rem,4vw,3rem);
+    line-height: 1.1;
+    font-weight: 800;
+}
+.planner-inline-006 {
+    max-width: 720px;
+    margin: 0;
+    color: rgba(255,255,255,.92) !important;
+    font-size: 1rem;
+    line-height: 1.6;
+}
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 999px;
+    background: rgba(255,255,255,.14);
+    color: #fff !important;
+    font-size: .82rem;
+    font-weight: 700;
+}
+
+/* MAIN TWO-COLUMN AREA */
+.planner-option1 .planner-row {
+    display: grid !important;
+    grid-template-columns: minmax(0,1.15fr) minmax(340px,.85fr) !important;
+    gap: 0 !important;
+    width: 100%;
+    align-items: stretch;
+    overflow: hidden;
+    border: 1px solid #d6e0ea;
+    border-radius: 20px;
+    background: #fff !important;
+    box-shadow: 0 10px 30px rgba(15,23,42,.07);
+}
+
+/* CARDS */
+.planner-option1 .planner-form-card,
+.planner-option1 .planner-preview-card {
+    min-width: 0;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    color: #172033 !important;
+    box-shadow: none !important;
+}
+.planner-option1 .planner-form-card {
+    border-right: 2px solid #dbe4ee !important;
+}
+.planner-option1 .planner-form-body,
+.planner-option1 .planner-preview-body {
+    width: 100%;
+    padding: 30px !important;
+    box-sizing: border-box;
+}
+
+/* HEADINGS */
+.planner-option1 .planner-card-heading {
+    margin-bottom: 22px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #e2e8f0;
+}
+.planner-option1 .planner-card-heading h2 {
+    margin: 0 0 6px;
+    color: #172033 !important;
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+.planner-option1 .planner-card-heading p {
+    margin: 0;
+    color: #64748b !important;
+    line-height: 1.5;
+}
+
+/* FORM */
+.planner-option1 .form-group {
+    min-width: 0;
+    margin: 0 0 20px;
+}
+.planner-option1 .form-label,
+.planner-option1 label {
+    display: block;
+    margin-bottom: 8px;
+    color: #263247 !important;
+    font-size: .88rem;
+    font-weight: 700;
+}
+.planner-option1 .form-label i,
+.planner-option1 label i {
+    margin-right: 6px;
+    color: #0891b2 !important;
+}
+.planner-option1 input,
+.planner-option1 select,
+.planner-option1 .form-control {
+    width: 100% !important;
+    min-height: 48px;
+    padding: 11px 13px;
+    box-sizing: border-box;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 10px;
+    outline: none;
+    background: #fff !important;
+    color: #172033 !important;
+    color-scheme: light;
+    font: inherit;
+}
+.planner-option1 input::placeholder {
+    color: #64748b !important;
+    opacity: 1;
+}
+.planner-option1 input:focus,
+.planner-option1 select:focus,
+.planner-option1 .form-control:focus {
+    border-color: #06b6d4 !important;
+    box-shadow: 0 0 0 3px rgba(6,182,212,.12) !important;
+}
+
+/* TWO-FIELD ROWS */
+.planner-option1 .planner-form-row {
+    display: grid !important;
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: 18px !important;
+    width: 100%;
+}
+
+/* TRANSPORT */
+.planner-option1 .planner-transport-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+    gap: 10px !important;
+    width: 100%;
+}
+.planner-option1 .transport-btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 10px;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 11px;
+    background: #f8fafc !important;
+    color: #334155 !important;
+    cursor: pointer;
+    font-weight: 700;
+}
+.planner-option1 .transport-btn:hover,
+.planner-option1 .transport-btn.active {
+    border-color: #06b6d4 !important;
+    background: #ecfeff !important;
+    color: #0e7490 !important;
+}
+
+/* ACTION BUTTONS */
+.planner-actions {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 14px !important;
+    width: 100% !important;
+    margin-top: 24px !important;
+}
+.planner-actions button {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100% !important;
+    min-height: 54px;
+    margin: 0 !important;
+    border-radius: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+/* LIVE SUMMARY */
+.planner-option1 .planner-preview-card {
+    background: #f8fafc !important;
+}
+#liveSummary {
+    width: 100% !important;
+    color: #172033 !important;
+}
+#liveSummary h3 {
+    display: flex !important;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 20px !important;
+    color: #172033 !important;
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+#liveSummary h3 i {
+    color: #06b6d4 !important;
+}
+#liveSummary .planner-inline-023 {
+    width: 100%;
+}
+#liveSummary .planner-inline-024,
+#liveSummary .planner-inline-027 {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    min-height: 50px !important;
+    padding: 13px 0 !important;
+    box-sizing: border-box;
+    border-bottom: 1px solid #e2e8f0 !important;
+    gap: 20px !important;
+}
+#liveSummary .planner-inline-025 {
+    flex: 0 0 42%;
+    color: #64748b !important;
+    font-size: .9rem;
+    line-height: 1.4;
+}
+#liveSummary .planner-inline-026 {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: #172033 !important;
+    font-size: .95rem;
+    font-weight: 800;
+    line-height: 1.4;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+#liveSummary #sumEstimated {
+    color: #0e7490 !important;
+    font-size: 1.35rem !important;
+}
+#liveSummary .planner-inline-028 {
+    width: 100%;
+    margin-top: 2px;
+}
+#liveSummary .planner-inline-029 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 50px;
+    padding: 13px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+#liveSummary .planner-inline-030 {
+    color: #0e7490 !important;
+    font-size: 1.35rem;
+}
+#liveSummary .planner-inline-031 {
+    color: #172033 !important;
+}
+#liveSummary .progress {
+    display: block !important;
+    width: 100% !important;
+    height: 10px !important;
+    margin: 18px 0 0 !important;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e2e8f0 !important;
+}
+#liveSummary #sumProgress {
+    display: block !important;
+    height: 100% !important;
+    border-radius: 999px;
+    background: #06b6d4 !important;
+}
+#liveSummary #sumPercent {
+    display: block !important;
+    margin: 7px 0 0 !important;
+    color: #64748b !important;
+    font-size: .78rem;
+    text-align: right;
+}
+#liveSummary .planner-summary-tip {
+    display: flex !important;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 18px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #ecfeff !important;
+    color: #0e7490 !important;
+    line-height: 1.5;
+}
+
+/* AI CARD */
+.planner-option1 .planner-ai-card {
+    width: 100%;
+    margin-top: 24px;
+    overflow: hidden;
+    border: 1px solid #d6e0ea !important;
+    border-radius: 18px;
+    background: #fff !important;
+    color: #172033 !important;
+    box-shadow: 0 8px 24px rgba(15,23,42,.05);
+}
+.planner-option1 .planner-ai-card .card-body {
+    padding: 26px 30px !important;
+}
+#aiRecommendationCard h3,
+#aiRecommendationCard h4 {
+    color: #172033 !important;
+}
+#aiRecommendationCard p,
+#aiRecommendationContent {
+    color: #475569 !important;
+}
+
+/* NEARBY PLACES */
+.planner-nearby-card {
+    width: 100%;
+    margin-top: 24px;
+    overflow: hidden;
+    border: 1px solid #d6e0ea !important;
+    border-radius: 18px;
+    background: #fff !important;
+    color: #172033 !important;
+    box-shadow: 0 8px 24px rgba(15,23,42,.05);
+}
+.planner-nearby-card .card-body {
+    padding: 26px 30px !important;
+}
+.nearby-places-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+.nearby-places-header h3 {
+    margin: 0 0 5px;
+    color: #172033 !important;
+}
+.nearby-places-header p {
+    margin: 0;
+    color: #64748b !important;
+}
+.nearby-places-city {
+    color: #0e7490 !important;
+    font-weight: 700;
+}
+.nearby-places-controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+.nearby-places-controls label {
+    margin: 0;
+    white-space: nowrap;
+    color: #263247 !important;
+}
+.nearby-places-controls select {
+    max-width: 280px;
+}
+.nearby-places-list {
+    display: grid !important;
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: 14px !important;
+}
+.nearby-places-list .place-card {
+    display: flex;
+    gap: 14px;
+    min-width: 0;
+    padding: 17px;
+    border: 1px solid #d9e2ec !important;
+    border-radius: 14px;
+    background: #fff !important;
+    color: #172033 !important;
+}
+.nearby-places-list .place-info {
+    min-width: 0;
+}
+.nearby-places-list .place-info h4 {
+    margin: 0 0 6px;
+    color: #172033 !important;
+}
+.nearby-places-list .place-info p {
+    margin: 4px 0;
+    color: #64748b !important;
+}
+.nearby-places-list .place-direction {
+    color: #0e7490 !important;
+}
+
+/* BUDGET / RECOMMENDATION GENERATED CONTENT */
+#aiRecommendationContent .planner-inline-045,
+#aiRecommendationContent .planner-inline-046,
+#aiRecommendationContent .planner-inline-053 {
+    color: #172033 !important;
+}
+#aiRecommendationContent .planner-inline-047,
+#aiRecommendationContent .planner-inline-052,
+#aiRecommendationContent .planner-inline-055 {
+    color: #475569 !important;
+}
+#aiRecommendationContent .planner-inline-057,
+#aiRecommendationContent .planner-inline-058,
+#aiRecommendationContent .planner-inline-062,
+#aiRecommendationContent .planner-inline-063 {
+    color: #263247 !important;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1100px) {
+    .planner-option1 .planner-row {
+        grid-template-columns: 1fr !important;
+    }
+    .planner-option1 .planner-form-card {
+        border-right: 0 !important;
+        border-bottom: 2px solid #dbe4ee !important;
+    }
+}
+@media (max-width: 900px) {
+    .planner-option1 .planner-form-row {
+        grid-template-columns: 1fr !important;
+    }
+    .planner-option1 .planner-transport-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    }
+    .nearby-places-list {
+        grid-template-columns: 1fr !important;
+    }
+}
+@media (max-width: 650px) {
+    .planner-option1 .planner-form-body,
+    .planner-option1 .planner-preview-body,
+    .planner-nearby-card .card-body,
+    .planner-option1 .planner-ai-card .card-body {
+        padding: 22px !important;
+    }
+    .planner-actions {
+        grid-template-columns: 1fr !important;
+    }
+    .nearby-places-header,
+    .nearby-places-controls {
+        align-items: stretch;
+        flex-direction: column;
+    }
+    .nearby-places-controls select {
+        max-width: none;
+    }
+}

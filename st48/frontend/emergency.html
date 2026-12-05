@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emergency Center - SmartTravel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/premium.css" rel="stylesheet">
+  <link href="css/dark-mode.css" rel="stylesheet">
+  <style>
+    .em-hero {
+      background: linear-gradient(135deg, #EF4444 0%, #DC2626 55%, #991B1B 100%);
+      border-radius: 24px;
+      padding: 34px 38px;
+      color: #fff;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .em-hero::before {
+      content: ''; position: absolute; top: -80px; right: -80px;
+      width: 340px; height: 340px;
+      background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 65%);
+    }
+    .em-hero-inner { position: relative; z-index: 1; }
+    .em-hero h1 { font-size: 2rem; font-weight: 900; letter-spacing: -0.03em; }
+    .em-hero .pulse-dot {
+      display: inline-block; width: 10px; height: 10px;
+      background: #FECACA; border-radius: 50%;
+      box-shadow: 0 0 0 0 rgba(254,202,202,0.7);
+      animation: emPulse 1.6s infinite;
+      margin-right: 8px;
+    }
+    @keyframes emPulse {
+      0% { box-shadow: 0 0 0 0 rgba(254,202,202,0.7); }
+      70% { box-shadow: 0 0 0 12px rgba(254,202,202,0); }
+      100% { box-shadow: 0 0 0 0 rgba(254,202,202,0); }
+    }
+    .em-selector {
+      display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+      padding: 16px 20px;
+      background: var(--card);
+      border: 2px solid var(--danger);
+      border-radius: 18px;
+      margin-bottom: 24px;
+      box-shadow: 0 0 0 4px rgba(239,68,68,0.08);
+    }
+    .em-selector-flag { font-size: 2rem; line-height: 1; }
+    .em-selector-info { flex: 1; min-width: 180px; }
+    .em-selector-name { font-size: 1.05rem; font-weight: 800; }
+    .em-selector-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+    .em-selector select {
+      height: 46px; padding: 0 16px;
+      background: var(--bg-alt); border: none; border-radius: 12px;
+      font-family: inherit; font-size: 0.9rem; color: var(--text);
+      cursor: pointer; outline: none; font-weight: 700;
+      min-width: 200px;
+    }
+    .em-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+    .em-tile {
+      display: flex; align-items: center; gap: 14px;
+      padding: 18px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      text-decoration: none; color: inherit;
+      transition: var(--t);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .em-tile::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 4px; background: var(--danger);
+    }
+    .em-tile:hover { transform: translateY(-3px); box-shadow: var(--sh-md); border-color: var(--danger); }
+    .em-tile-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; color: #fff; flex-shrink: 0;
+    }
+    .em-tile-label { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+    .em-tile-value { font-size: 1.6rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; margin-top: 3px; }
+    .em-tile-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 3px; }
+    .em-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 24px;
+      margin-bottom: 16px;
+    }
+    .em-card h3 {
+      font-size: 1.05rem; font-weight: 800;
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 14px;
+    }
+    .em-card h3 i { color: var(--danger); }
+    .em-list-row {
+      display: flex; gap: 12px; align-items: flex-start;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .em-list-row:last-child { border-bottom: none; }
+    .em-list-row i {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--bg-alt); color: var(--danger);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; flex-shrink: 0;
+    }
+    .em-list-row .body { flex: 1; font-size: 0.88rem; line-height: 1.5; }
+    .em-list-row .body strong { display: block; margin-bottom: 2px; }
+    .em-embassy {
+      padding: 14px 16px;
+      background: var(--bg-alt);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+    .em-embassy strong { font-weight: 800; }
+    .em-embassy a { color: var(--danger); font-weight: 700; text-decoration: none; }
+    .em-embassy a:hover { text-decoration: underline; }
+    .em-quick-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .em-quick-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 18px;
+      background: linear-gradient(135deg, #EF4444, #DC2626);
+      color: #fff;
+      border-radius: 14px;
+      text-decoration: none;
+      font-weight: 700; font-size: 0.88rem;
+      transition: var(--t);
+      border: none; cursor: pointer;
+      font-family: inherit;
+    }
+    .em-quick-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(239,68,68,0.35); }
+    .em-quick-btn i { font-size: 1.1rem; }
+    .em-personal-card {
+      display: flex; gap: 12px; align-items: center;
+      padding: 14px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 10px;
+      transition: var(--t);
+    }
+    .em-personal-card:hover { border-color: var(--turquoise); }
+    .em-personal-avatar {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: var(--grad-primary); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.88rem;
+      flex-shrink: 0;
+    }
+    .em-personal-info { flex: 1; }
+    .em-personal-name { font-weight: 700; font-size: 0.92rem; }
+    .em-personal-meta { font-size: 0.78rem; color: var(--text-muted); }
+    .em-personal-actions { display: flex; gap: 6px; }
+    .em-personal-actions a, .em-personal-actions button {
+      width: 34px; height: 34px; border-radius: 10px;
+      border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: var(--t);
+      text-decoration: none;
+    }
+    .em-personal-actions a { background: var(--bg-alt); color: var(--turquoise); }
+    .em-personal-actions a:hover { background: var(--turquoise); color: #fff; }
+    .em-personal-actions button { background: var(--bg-alt); color: var(--danger); }
+    .em-personal-actions button:hover { background: var(--danger); color: #fff; }
+    .em-grid-2col {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) { .em-grid-2col { grid-template-columns: 1fr; } }
+    .em-form {
+      display: grid; grid-template-columns: 1.5fr 1fr 1.5fr auto; gap: 10px; align-items: end;
+    }
+    @media (max-width: 700px) { .em-form { grid-template-columns: 1fr; } }
+
+    /* =========================================
+       OFFLINE TRIP INFORMATION
+    ========================================= */
+    .offline-trip-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-top:18px; }
+    .offline-trip-item { padding:14px; border:1px solid var(--border); border-radius:12px; background:var(--bg-alt); }
+    .offline-trip-item span { display:block; font-size:.78rem; color:var(--text-muted); margin-bottom:6px; }
+    .offline-trip-item span i { margin-right:6px; }
+    .offline-trip-item strong { display:block; font-size:.95rem; color:var(--text); word-break:break-word; }
+    .em-offline-badge { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:20px; font-size:.75rem; font-weight:700; background:rgba(34,197,94,.12); color:#16a34a; }
+    .offline-bookings { margin-top:22px; }
+    .offline-bookings h3 { margin-bottom:12px; }
+    .offline-booking { padding:14px; margin-bottom:10px; border:1px solid var(--border); border-radius:12px; background:var(--bg-alt); }
+    .offline-booking-main { display:flex; justify-content:space-between; gap:12px; margin-bottom:10px; }
+    .offline-booking-main strong { color:var(--text); }
+    .offline-booking-main span { color:var(--text-muted); }
+    .offline-booking-details { display:flex; flex-wrap:wrap; gap:12px; font-size:.8rem; color:var(--text-muted); }
+    .offline-booking-details i { margin-right:4px; }
+    .offline-no-bookings { display:flex; align-items:center; gap:8px; margin-top:16px; padding:12px; border-radius:10px; background:var(--bg-alt); color:var(--text-muted); }
+    .em-empty-state { text-align:center; padding:25px 15px; color:var(--text-muted); }
+    .em-empty-state i { font-size:2rem; margin-bottom:10px; opacity:.6; }
+    .em-empty-state p { margin:5px 0; color:var(--text); font-weight:600; }
+    .em-empty-state small { font-size:.8rem; }
+    @media (max-width:700px) { .offline-booking-main { flex-direction:column; gap:4px; } }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar-placeholder"></aside>
+    <div class="sidebar-overlay"></div>
+
+    <div class="main-content">
+      <div class="topbar" id="topbar-placeholder"></div>
+      <div class="page-content">
+
+        <div class="em-hero">
+          <div class="em-hero-inner">
+            <span class="pr-hero-chip" style="background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.24);">
+              <span class="pulse-dot"></span> Emergency Center
+            </span>
+            <h1 style="margin-top:12px;">Help When You Need It</h1>
+            <p style="color:rgba(255,255,255,0.92);font-size:0.95rem;margin-top:6px;max-width:600px;">
+              Verified country-specific emergency numbers, embassy contacts, and quick actions.
+              Tap any number to call directly.
+            </p>
+          </div>
+        </div>
+
+        <div class="em-quick-actions">
+          <a href="tel:112" class="em-quick-btn" id="emCallNational">
+            <i class="fas fa-phone-volume"></i>
+            <span id="emCallNationalText">Call 112 (All Emergency)</span>
+          </a>
+          <button class="em-quick-btn" onclick="shareLocation()" style="background:linear-gradient(135deg,#0EA5E9,#14B8A6);">
+            <i class="fas fa-location-dot"></i> Share My Location
+          </button>
+          <button class="em-quick-btn" onclick="shareDocumentsTip()" style="background:linear-gradient(135deg,#8B5CF6,#6366F1);">
+            <i class="fas fa-id-card"></i> Documents Tip
+          </button>
+        </div>
+
+        <div class="em-selector">
+          <div class="em-selector-flag" id="emFlag">🇮🇳</div>
+          <div class="em-selector-info">
+            <div class="em-selector-name" id="emCountryName">India</div>
+            <div class="em-selector-sub" id="emCountrySub">National emergency: 112</div>
+          </div>
+          <select id="emCountrySelect" onchange="selectCountry(this.value)"></select>
+        </div>
+
+        <div class="pr-section-title" style="margin-bottom:12px;">
+          <i class="fas fa-tower-broadcast" style="color:var(--danger);"></i>
+          <span style="font-size:1.05rem;">Emergency Numbers</span>
+        </div>
+        <div class="em-grid" id="emGrid"></div>
+
+        <!-- =========================================
+             OFFLINE TRIP INFORMATION
+        ========================================== -->
+        <div class="em-card" id="offlineTripCard">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+            <div>
+              <h3 style="margin-bottom:6px;"><i class="fas fa-suitcase-rolling"></i> My Trip — Offline</h3>
+              <p style="font-size:.84rem;color:var(--text-muted);margin:0;">Essential trip and booking information available without internet.</p>
+            </div>
+            <span class="em-offline-badge"><i class="fas fa-wifi-slash"></i> Offline Ready</span>
+          </div>
+          <div id="offlineTripContent">
+            <div class="em-empty-state"><i class="fas fa-suitcase"></i><p>No saved trip information found.</p><small>Save a trip from the Planner to make it available here offline.</small></div>
+          </div>
+        </div>
+
+        <div class="em-grid-2col">
+          <div>
+            <div class="em-card">
+              <h3><i class="fas fa-circle-info"></i> What To Do</h3>
+              <div class="em-list-row">
+                <i class="fas fa-passport"></i>
+                <div class="body">
+                  <strong>Lost Passport</strong>
+                  1. File a police report at the nearest station.<br>
+                  2. Contact your embassy with the police report number.<br>
+                  3. Carry a photocopy of your passport (digital + printed).
+                </div>
+              </div>
+              <div class="em-list-row">
+                <i class="fas fa-mobile-screen"></i>
+                <div class="body">
+                  <strong>Lost / Stolen Phone</strong>
+                  1. Use "Find My Device" or Google Find My Device.<br>
+                  2. Block your SIM through your carrier's helpline.<br>
+                  3. Report to police if stolen — needed for insurance.
+                </div>
+              </div>
+              <div class="em-list-row">
+                <i class="fas fa-credit-card"></i>
+                <div class="body">
+                  <strong>Lost / Stolen Wallet</strong>
+                  1. Block all cards immediately via your bank app.<br>
+                  2. File a police report (needed for insurance claims).<br>
+                  3. Check if you have a digital copy of your ID.
+                </div>
+              </div>
+              <div class="em-list-row">
+                <i class="fas fa-kit-medical"></i>
+                <div class="body">
+                  <strong>Medical Emergency</strong>
+                  1. Call the local ambulance number.<br>
+                  2. Notify your travel insurance helpline.<br>
+                  3. Keep medical history and prescriptions handy.
+                </div>
+              </div>
+              <div class="em-list-row">
+                <i class="fas fa-house-flood-water"></i>
+                <div class="body">
+                  <strong>Natural Disaster</strong>
+                  1. Follow local authorities' instructions immediately.<br>
+                  2. Register on your embassy's traveler registration system.<br>
+                  3. Notify family of your status via text (uses less bandwidth).
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="em-card">
+              <h3><i class="fas fa-building-columns"></i> Embassy / Consulate</h3>
+              <div id="emEmbassy"></div>
+            </div>
+
+            <div class="em-card">
+              <h3><i class="fas fa-address-book"></i> Personal Contacts</h3>
+              <div class="em-form" style="margin-bottom:16px;">
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label">Name</label>
+                  <input class="form-control" id="pcName" placeholder="Mom">
+                </div>
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label">Relation</label>
+                  <input class="form-control" id="pcRelation" placeholder="Mother">
+                </div>
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label">Phone</label>
+                  <input class="form-control" id="pcPhone" placeholder="+91 98765 43210">
+                </div>
+                <button class="btn btn-primary" onclick="addPersonalContact()">
+                  <i class="fas fa-plus"></i>
+                </button>
+              </div>
+              <div id="pcList"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/sync.js"></script>
+
+  <script>
+    // ============================================
+    // TOAST FALLBACK
+    // ============================================
+    function toast(message, type = 'info', title = '') {
+      if (window.Toast && typeof Toast.show === 'function') {
+        Toast.show(message, type, title);
+      } else {
+        console.warn(`[Toast:${type}] ${title ? title + ': ' : ''}${message}`);
+      }
+    }
+
+    // ============================================
+    // EMERGENCY — country-based verified data
+    // ============================================
+
+    const COUNTRIES = {
+      IN: {
+        name:'India', flag:'🇮🇳', national:'112',
+        numbers: [
+          { label:'All Emergencies', value:'112', icon:'fa-phone-volume', color:'#EF4444', sub:'Unified emergency' },
+          { label:'Police',          value:'100', icon:'fa-shield-halved', color:'#38BDF8', sub:'Local police' },
+          { label:'Ambulance',       value:'108', icon:'fa-truck-medical', color:'#22C55E', sub:'Medical help' },
+          { label:'Fire',            value:'101', icon:'fa-fire',          color:'#F59E0B', sub:'Fire service' },
+          { label:'Women Helpline',  value:'1091', icon:'fa-person-dress', color:'#EC4899', sub:'24×7 distress' },
+          { label:'Child Helpline',  value:'1098', icon:'fa-child',        color:'#8B5CF6', sub:'For children' },
+          { label:'Tourist Police',  value:'1363', icon:'fa-user-shield',  color:'#14B8A6', sub:'Tourist help' },
+          { label:'Disaster Mgmt',   value:'108', icon:'fa-house-flood-water', color:'#0EA5E9', sub:'NDRF coordination' }
+        ],
+        embassyTpl: 'Foreign embassies in India are located in New Delhi. Check your country\'s official embassy website for current contact.',
+        embassies: [
+          { name:'US Embassy, New Delhi', phone:'+91 11 2419 8000', site:'https://in.usembassy.gov' },
+          { name:'UK High Commission, New Delhi', phone:'+91 11 2419 2100', site:'https://www.gov.uk/world/india' }
+        ]
+      },
+      US: {
+        name:'United States', flag:'🇺🇸', national:'911',
+        numbers: [
+          { label:'All Emergencies', value:'911', icon:'fa-phone-volume', color:'#EF4444', sub:'Police · Fire · Medical' },
+          { label:'Non-Emergency Police', value:'311', icon:'fa-shield-halved', color:'#38BDF8', sub:'Non-urgent' },
+          { label:'Poison Control', value:'1-800-222-1222', icon:'fa-flask-skull', color:'#8B5CF6', sub:'24×7' },
+          { label:'Suicide & Crisis', value:'988', icon:'fa-heart-pulse', color:'#EC4899', sub:'24×7 lifeline' },
+          { label:'National Trafficking', value:'1-888-373-7888', icon:'fa-user-shield', color:'#14B8A6', sub:'Hotline' },
+          { label:'Disaster Distress', value:'1-800-985-5990', icon:'fa-house-flood-water', color:'#0EA5E9', sub:'SAMHSA' }
+        ],
+        embassyTpl: 'Indian Embassy in the US — check the official site for current contacts.',
+        embassies: [
+          { name:'Embassy of India, Washington DC', phone:'+1 202 939 7000', site:'https://www.indianembassyusa.gov.in' }
+        ]
+      },
+      GB: {
+        name:'United Kingdom', flag:'🇬🇧', national:'999',
+        numbers: [
+          { label:'All Emergencies', value:'999', icon:'fa-phone-volume', color:'#EF4444', sub:'Police · Fire · Ambulance' },
+          { label:'Non-Emergency', value:'101', icon:'fa-shield-halved', color:'#38BDF8', sub:'Police non-urgent' },
+          { label:'NHS Non-Emergency', value:'111', icon:'fa-truck-medical', color:'#22C55E', sub:'Medical advice' },
+          { label:'Text Emergency', value:'999', icon:'fa-comment-sms', color:'#8B5CF6', sub:'Register first via SMS' }
+        ],
+        embassyTpl: 'Indian High Commission in London — check official site.',
+        embassies: [
+          { name:'High Commission of India, London', phone:'+44 20 7836 8484', site:'https://www.hcilondon.gov.in' }
+        ]
+      },
+      AE: {
+        name:'United Arab Emirates', flag:'🇦🇪', national:'999',
+        numbers: [
+          { label:'Police', value:'999', icon:'fa-shield-halved', color:'#38BDF8', sub:'Nationwide' },
+          { label:'Ambulance', value:'998', icon:'fa-truck-medical', color:'#22C55E', sub:'Medical' },
+          { label:'Fire', value:'997', icon:'fa-fire', color:'#F59E0B', sub:'Civil defence' },
+          { label:'Tourist Police', value:'901', icon:'fa-user-shield', color:'#14B8A6', sub:'Dubai tourist police' },
+          { label:'Electricity & Water', value:'991', icon:'fa-bolt', color:'#8B5CF6', sub:'Utility' }
+        ],
+        embassyTpl: 'Indian Embassy in Abu Dhabi and Consulate in Dubai — check official site.',
+        embassies: [
+          { name:'Embassy of India, Abu Dhabi', phone:'+971 2 449 2700', site:'https://www.indembassyuae.gov.in' },
+          { name:'Consulate General of India, Dubai', phone:'+971 4 397 1222', site:'https://www.cgidubai.gov.in' }
+        ]
+      },
+      SG: {
+        name:'Singapore', flag:'🇸🇬', national:'999',
+        numbers: [
+          { label:'Police', value:'999', icon:'fa-shield-halved', color:'#38BDF8', sub:'Emergency' },
+          { label:'Ambulance / Fire', value:'995', icon:'fa-fire', color:'#F59E0B', sub:'SCDF' },
+          { label:'Non-Emergency Ambulance', value:'1777', icon:'fa-truck-medical', color:'#22C55E', sub:'Private' },
+          { label:'Traffic Police', value:'6547 0000', icon:'fa-car-burst', color:'#8B5CF6', sub:'Non-emergency' }
+        ],
+        embassyTpl: 'Indian High Commission in Singapore — check official site.',
+        embassies: [
+          { name:'High Commission of India, Singapore', phone:'+65 6737 6777', site:'https://www.hcisingapore.gov.in' }
+        ]
+      },
+      JP: {
+        name:'Japan', flag:'🇯🇵', national:'110',
+        numbers: [
+          { label:'Police', value:'110', icon:'fa-shield-halved', color:'#38BDF8', sub:'Emergency' },
+          { label:'Fire / Ambulance', value:'119', icon:'fa-fire', color:'#F59E0B', sub:'Emergency' },
+          { label:'Japan Visitor Hotline', value:'050-3816-2787', icon:'fa-headset', color:'#14B8A6', sub:'English 24×7' }
+        ],
+        embassyTpl: 'Indian Embassy in Tokyo — check official site.',
+        embassies: [
+          { name:'Embassy of India, Tokyo', phone:'+81 3 3262 2391', site:'https://www.indembassy-tokyo.gov.in' }
+        ]
+      },
+      TH: {
+        name:'Thailand', flag:'🇹🇭', national:'191',
+        numbers: [
+          { label:'Police', value:'191', icon:'fa-shield-halved', color:'#38BDF8', sub:'Emergency' },
+          { label:'Tourist Police', value:'1155', icon:'fa-user-shield', color:'#14B8A6', sub:'English spoken' },
+          { label:'Ambulance', value:'1669', icon:'fa-truck-medical', color:'#22C55E', sub:'Medical' },
+          { label:'Fire', value:'199', icon:'fa-fire', color:'#F59E0B', sub:'Fire service' }
+        ],
+        embassyTpl: 'Indian Embassy in Bangkok — check official site.',
+        embassies: [
+          { name:'Embassy of India, Bangkok', phone:'+66 2 258 0300', site:'https://www.indembassybangkok.gov.in' }
+        ]
+      },
+      AU: {
+        name:'Australia', flag:'🇦🇺', national:'000',
+        numbers: [
+          { label:'All Emergencies', value:'000', icon:'fa-phone-volume', color:'#EF4444', sub:'Police · Fire · Ambulance' },
+          { label:'Non-Emergency Police', value:'131 444', icon:'fa-shield-halved', color:'#38BDF8', sub:'Non-urgent' },
+          { label:'Health Direct', value:'1800 022 222', icon:'fa-truck-medical', color:'#22C55E', sub:'Nurse helpline' }
+        ],
+        embassyTpl: 'Indian High Commission in Canberra — check official site.',
+        embassies: [
+          { name:'High Commission of India, Canberra', phone:'+61 2 6225 4900', site:'https://www.hcicanberra.gov.in' }
+        ]
+      }
+    };
+
+    const PC_KEY = 'st_emergency_contacts';
+    const COUNTRY_KEY = 'st_emergency_country';
+
+    let currentCountry = 'IN';
+
+    function renderCountrySelector() {
+      const sel = document.getElementById('emCountrySelect');
+      sel.innerHTML = Object.entries(COUNTRIES).map(([code, c]) =>
+        `<option value="${code}" ${code === currentCountry ? 'selected' : ''}>${c.flag}  ${c.name}</option>`
+      ).join('');
+    }
+
+    function renderCountry() {
+      const c = COUNTRIES[currentCountry];
+      if (!c) return;
+
+      document.getElementById('emFlag').textContent = c.flag;
+      document.getElementById('emCountryName').textContent = c.name;
+      document.getElementById('emCountrySub').textContent = `National emergency: ${c.national}`;
+
+      // Keep the hero "Call …" button in sync with the selected country
+      const callBtn = document.getElementById('emCallNational');
+      const callText = document.getElementById('emCallNationalText');
+      if (callBtn && callText) {
+        callBtn.href = `tel:${String(c.national).replace(/[^\d+]/g, '')}`;
+        callText.textContent = `Call ${c.national} (All Emergency)`;
+      }
+
+      document.getElementById('emGrid').innerHTML = c.numbers.map(n => `
+        <a href="tel:${n.value.replace(/[^\d+]/g,'')}" class="em-tile">
+          <div class="em-tile-icon" style="background:${n.color};">
+            <i class="fas ${n.icon}"></i>
+          </div>
+          <div>
+            <div class="em-tile-label">${n.label}</div>
+            <div class="em-tile-value">${n.value}</div>
+            <div class="em-tile-sub">${n.sub || ''}</div>
+          </div>
+        </a>
+      `).join('');
+
+      const em = document.getElementById('emEmbassy');
+      em.innerHTML = `<div style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:12px;">${c.embassyTpl}</div>` +
+        (c.embassies || []).map(e => `
+          <div class="em-embassy">
+            <strong>${e.name}</strong><br>
+            <i class="fas fa-phone" style="font-size:0.75rem;"></i> <a href="tel:${e.phone.replace(/[^\d+]/g,'')}">${e.phone}</a><br>
+            <i class="fas fa-globe" style="font-size:0.75rem;"></i> <a href="${e.site}" target="_blank" rel="noopener">${e.site.replace('https://','')}</a>
+          </div>
+        `).join('');
+    }
+
+    function selectCountry(code) {
+      currentCountry = code;
+      try { localStorage.setItem(COUNTRY_KEY, code); } catch (e) {}
+      renderCountry();
+    }
+
+    function getPersonalContacts() {
+      try {
+        const s = JSON.parse(localStorage.getItem(PC_KEY));
+        if (Array.isArray(s)) return s;
+      } catch (e) {}
+      return [];
+    }
+
+    function savePersonalContacts(list) {
+      try { localStorage.setItem(PC_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function renderPersonalContacts() {
+      const list = getPersonalContacts();
+      const el = document.getElementById('pcList');
+      if (!list.length) {
+        el.innerHTML = '<p style="font-size:0.85rem;color:var(--text-muted);text-align:center;padding:14px 0;">No personal contacts added yet.</p>';
+        return;
+      }
+      el.innerHTML = list.map((c, i) => `
+        <div class="em-personal-card">
+          <div class="em-personal-avatar">${escapeHtml((c.name || '?').charAt(0).toUpperCase())}</div>
+          <div class="em-personal-info">
+            <div class="em-personal-name">${escapeHtml(c.name)}</div>
+            <div class="em-personal-meta">${escapeHtml(c.relation || '')} · ${escapeHtml(c.phone)}</div>
+          </div>
+          <div class="em-personal-actions">
+            <a href="tel:${(c.phone||'').replace(/[^\d+]/g,'')}" title="Call"><i class="fas fa-phone"></i></a>
+            <button onclick="deletePersonalContact(${i})" title="Delete"><i class="fas fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addPersonalContact() {
+      const name = document.getElementById('pcName').value.trim();
+      const relation = document.getElementById('pcRelation').value.trim();
+      const phone = document.getElementById('pcPhone').value.trim();
+      if (!name || !phone) return toast('Enter name and phone', 'warning');
+      const list = getPersonalContacts();
+      list.push({ name, relation, phone });
+      savePersonalContacts(list);
+      document.getElementById('pcName').value = '';
+      document.getElementById('pcRelation').value = '';
+      document.getElementById('pcPhone').value = '';
+      toast('Contact added', 'success');
+      renderPersonalContacts();
+      renderOfflineTrip();
+    }
+
+    function deletePersonalContact(i) {
+      if (!confirm('Remove this contact?')) return;
+      const list = getPersonalContacts();
+      list.splice(i, 1);
+      savePersonalContacts(list);
+      renderPersonalContacts();
+      renderOfflineTrip();
+    }
+
+    function shareLocation() {
+      if (!navigator.geolocation) return toast('Geolocation not supported', 'warning');
+      toast('Getting your location...', 'info');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          const link = `https://maps.google.com/?q=${latitude},${longitude}`;
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(link)
+              .then(() => toast('Location link copied to clipboard', 'success'))
+              .catch(() => prompt('Copy this link:', link));
+          } else {
+            prompt('Copy this link:', link);
+          }
+        },
+        () => toast('Could not get location', 'error')
+      );
+    }
+
+    function shareDocumentsTip() {
+      toast('Keep digital + printed copies of your passport, visa, and tickets', 'info', 'Documents Tip');
+    }
+
+    function escapeHtml(str) {
+      const d = document.createElement('div');
+      d.textContent = str == null ? '' : str;
+      return d.innerHTML;
+    }
+
+    // ============================================
+    // OFFLINE TRIP INFORMATION
+    // ============================================
+
+    function getOfflineJSON(key, fallback = null) {
+      try {
+        const value = localStorage.getItem(key);
+        if (!value) return fallback;
+        return JSON.parse(value);
+      } catch (error) {
+        console.warn('Offline data read failed:', key, error);
+        return fallback;
+      }
+    }
+
+    function escapeOfflineHTML(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatOfflineDate(value) {
+      if (!value) return 'Not specified';
+      try {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return value;
+        return date.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+      } catch (_) { return value; }
+    }
+
+    function renderOfflineTrip() {
+      const container = document.getElementById('offlineTripContent');
+      if (!container) return;
+
+      const tripRequest = getOfflineJSON('st_active_itinerary_request', null);
+      const pendingBooking = getOfflineJSON('st_pending_booking', null);
+      const savedTrips = getOfflineJSON('st_trips', []);
+      const bookings = getOfflineJSON('st_bookings', []);
+      const activeTripId = localStorage.getItem('st_active_trip_id') || '';
+
+      const latestSavedTrip =
+        Array.isArray(savedTrips) && savedTrips.length
+          ? savedTrips[savedTrips.length - 1]
+          : null;
+
+      let tripBookings = [];
+
+      if (Array.isArray(bookings)) {
+        tripBookings = bookings.filter(booking => {
+          if (!activeTripId) return true;
+          return (
+            String(booking.tripId || '') === String(activeTripId) ||
+            String(booking.trip || '') === String(activeTripId)
+          );
+        });
+      }
+
+      if (!tripRequest && !pendingBooking && !latestSavedTrip) {
+        container.innerHTML = `
+          <div class="em-empty-state">
+            <i class="fas fa-suitcase"></i>
+            <p>No saved trip information found.</p>
+            <small>Save a trip from the Planner to make it available here offline.</small>
+          </div>
+        `;
+        return;
+      }
+
+      const trip = tripRequest || pendingBooking || latestSavedTrip || {};
+
+      const from = trip.from || pendingBooking?.from || latestSavedTrip?.from || 'Not specified';
+      const destination = trip.destination || pendingBooking?.destination || latestSavedTrip?.destination || 'Not specified';
+      const startDate = trip.startDate || pendingBooking?.startDate || latestSavedTrip?.startDate || '';
+      const endDate = trip.endDate || pendingBooking?.endDate || latestSavedTrip?.endDate || '';
+      const travelers = trip.travelers || pendingBooking?.travelers || latestSavedTrip?.travelers || 1;
+      const transport = trip.transport || pendingBooking?.transport || latestSavedTrip?.transport || 'Not specified';
+      const accommodation =
+        trip.accommodation || trip.accom ||
+        pendingBooking?.accommodation || pendingBooking?.accom ||
+        latestSavedTrip?.accommodation || latestSavedTrip?.accom ||
+        'Not specified';
+
+      container.innerHTML = `
+        <div class="offline-trip-grid">
+          <div class="offline-trip-item">
+            <span><i class="fas fa-location-dot"></i> From</span>
+            <strong>${escapeOfflineHTML(from)}</strong>
+          </div>
+          <div class="offline-trip-item">
+            <span><i class="fas fa-map-marker-alt"></i> Destination</span>
+            <strong>${escapeOfflineHTML(destination)}</strong>
+          </div>
+          <div class="offline-trip-item">
+            <span><i class="fas fa-calendar"></i> Start Date</span>
+            <strong>${escapeOfflineHTML(formatOfflineDate(startDate))}</strong>
+          </div>
+          <div class="offline-trip-item">
+            <span><i class="fas fa-calendar-check"></i> End Date</span>
+            <strong>${escapeOfflineHTML(formatOfflineDate(endDate))}</strong>
+          </div>
+          <div class="offline-trip-item">
+            <span><i class="fas fa-users"></i> Travelers</span>
+            <strong>${escapeOfflineHTML(travelers)}</strong>
+          </div>
+          <div class="offline-trip-item">
+            <span><i class="fas fa-route"></i> Transport</span>
+            <strong>${escapeOfflineHTML(transport)}</strong>
+          </div>
+          <div class="offline-trip-item">
+            <span><i class="fas fa-hotel"></i> Accommodation</span>
+            <strong>${escapeOfflineHTML(accommodation)}</strong>
+          </div>
+        </div>
+
+        ${
+          tripBookings.length
+            ? `
+              <div class="offline-bookings">
+                <h3><i class="fas fa-ticket-alt"></i> Saved Bookings</h3>
+                ${tripBookings.map(booking => `
+                  <div class="offline-booking">
+                    <div class="offline-booking-main">
+                      <strong>${escapeOfflineHTML(booking.type || 'Booking')}</strong>
+                      <span>${escapeOfflineHTML(booking.destination || destination)}</span>
+                    </div>
+                    <div class="offline-booking-details">
+                      ${booking.provider ? `<span><i class="fas fa-building"></i> ${escapeOfflineHTML(booking.provider)}</span>` : ''}
+                      ${booking.code ? `<span><i class="fas fa-hashtag"></i> ${escapeOfflineHTML(booking.code)}</span>` : ''}
+                      ${booking.date ? `<span><i class="fas fa-calendar"></i> ${escapeOfflineHTML(formatOfflineDate(booking.date))}</span>` : ''}
+                      ${Number(booking.amount) > 0 ? `<span><i class="fas fa-indian-rupee-sign"></i> ₹${escapeOfflineHTML(Number(booking.amount).toLocaleString('en-IN'))}</span>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `
+            : `
+              <div class="offline-no-bookings">
+                <i class="fas fa-ticket-alt"></i>
+                <span>No saved bookings for this trip.</span>
+              </div>
+            `
+        }
+      `;
+    }
+
+    // ============================================
+    // BOOT
+    // ============================================
+
+    let booted = false;
+
+    function boot() {
+      if (booted) return;
+      booted = true;
+
+      try {
+        const saved = localStorage.getItem(COUNTRY_KEY);
+        if (saved && COUNTRIES[saved]) currentCountry = saved;
+      } catch (e) {}
+
+      renderCountrySelector();
+      renderCountry();
+      renderPersonalContacts();
+      renderOfflineTrip();
+    }
+
+    function init() {
+      const sb = document.getElementById('sidebar-placeholder');
+
+      if (window.loadAllData) {
+        try { loadAllData(); } catch (e) { console.warn(e); }
+      }
+
+      const wait = setInterval(() => {
+        if (sb && sb.children.length) {
+          clearInterval(wait);
+          boot();
+        }
+      }, 40);
+
+      setTimeout(() => { clearInterval(wait); boot(); }, 1500);
+    }
+
+    // Refresh offline trip data when the user returns to the tab
+    // or when another tab changes the stored data.
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) renderOfflineTrip();
+    });
+
+    window.addEventListener('storage', (e) => {
+      const keys = ['st_trips', 'st_bookings', 'st_active_trip_id', 'st_active_itinerary_request', 'st_pending_booking'];
+      if (!e.key || keys.includes(e.key)) renderOfflineTrip();
+    });
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+
+  <!-- =========================================
+       SERVICE WORKER REGISTRATION (offline support)
+  ========================================== -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('[App] Service worker registered:', reg.scope))
+          .catch(err => console.warn('[App] Service worker registration failed:', err));
+      });
+    }
+  </script>
+</body>
+</html>

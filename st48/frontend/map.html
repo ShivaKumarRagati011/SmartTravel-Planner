@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Map View - Smart Travel Planner</title>
+
+    <!-- Leaflet CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+        }
+
+        #map {
+            width: 100%;
+            height: 100vh;
+        }
+
+        /* ================================
+           Route Panel
+        ================================= */
+        .route-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            width: 350px;
+            max-width: calc(100vw - 40px);
+            background: #fff;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .route-panel h2 {
+            margin: 0 0 16px;
+            font-size: 21px;
+        }
+
+        .route-panel label {
+            display: block;
+            margin-top: 10px;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .route-panel input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .route-panel input:focus {
+            border-color: #2563eb;
+        }
+
+        #routeBtn {
+            width: 100%;
+            margin-top: 16px;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #routeBtn:hover {
+            background: #1d4ed8;
+        }
+
+        #routeBtn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        /* ================================
+           Route Result
+        ================================= */
+        #routeResult {
+            margin-top: 16px;
+            padding: 14px;
+            background: #f1f5f9;
+            border-radius: 10px;
+            display: none;
+        }
+
+        #routeResult strong {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .route-detail {
+            margin-top: 5px;
+            font-size: 14px;
+            line-height: 1.45;
+        }
+
+        .error {
+            color: #dc2626;
+        }
+
+        .success {
+            color: #166534;
+        }
+
+        .info {
+            color: #1d4ed8;
+        }
+
+        /* ================================
+           Mobile
+        ================================= */
+        @media (max-width: 600px) {
+            .route-panel {
+                top: 10px;
+                left: 10px;
+                right: 10px;
+                width: auto;
+                max-width: none;
+                padding: 15px;
+            }
+
+            .route-panel h2 {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- =================================
+         Route Panel
+    ================================== -->
+    <div class="route-panel">
+        <h2>🗺️ Trip Route</h2>
+
+        <label for="fromLocation">From</label>
+        <input
+            type="text"
+            id="fromLocation"
+            placeholder="e.g. Tokyo, Japan"
+            autocomplete="off"
+            list="fromPlaceSuggestions"
+        >
+        <datalist id="fromPlaceSuggestions"></datalist>
+
+        <label for="destination">Destination</label>
+        <input
+            type="text"
+            id="destination"
+            placeholder="e.g. Mumbai, India"
+            autocomplete="off"
+            list="destinationPlaceSuggestions"
+        >
+        <datalist id="destinationPlaceSuggestions"></datalist>
+
+        <button id="routeBtn" type="button">
+            Calculate Route
+        </button>
+
+        <div id="routeResult">
+            <strong>Route Information</strong>
+            <div id="distanceText" class="route-detail"></div>
+            <div id="durationText" class="route-detail"></div>
+        </div>
+    </div>
+
+    <!-- =================================
+         Map
+    ================================== -->
+    <div id="map"></div>
+
+    <!-- Leaflet JS -->
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+    </script>
+
+    <script>
+        // ==========================================
+        // Initialize Map
+        // ==========================================
+
+        const map = L.map('map').setView(
+            [19.0760, 72.8777],
+            7
+        );
+
+        // ==========================================
+        // OpenStreetMap
+        // ==========================================
+
+        // Voyager tiles provide a more consistent English-friendly label style than
+        // the default OSM tiles (some local names may still be shown in native script).
+        L.tileLayer(
+            'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+            { attribution: '&copy; OpenStreetMap contributors', subdomains: 'abc', maxZoom: 19 }
+        ).addTo(map);
+
+        // ==========================================
+        // Place autocomplete through our backend proxy.
+        // Direct browser requests to public Nominatim can be blocked/rate-limited.
+        const routeApiBase = `${window.location.protocol}//${window.location.hostname}:5000/api/routes`;
+
+        function attachPlaceAutocomplete(inputId, listId) {
+            const input = document.getElementById(inputId);
+            const list = document.getElementById(listId);
+            if (!input || !list) return;
+
+            let timer = null;
+            let controller = null;
+            input.addEventListener('input', function () {
+                clearTimeout(timer);
+                if (controller) controller.abort();
+                const query = input.value.trim();
+                if (query.length < 3) {
+                    list.replaceChildren();
+                    return;
+                }
+                timer = setTimeout(async function () {
+                    controller = new AbortController();
+                    try {
+                        const response = await fetch(
+                            `${routeApiBase}/search?q=${encodeURIComponent(query)}`,
+                            { signal: controller.signal, headers: { 'Accept': 'application/json' } }
+                        );
+                        if (!response.ok) throw new Error(`Place search failed (${response.status})`);
+                        const payload = await response.json();
+                        list.replaceChildren();
+                        (Array.isArray(payload.results) ? payload.results : []).forEach(function (item) {
+                            const option = document.createElement('option');
+                            option.value = item.displayName || '';
+                            if (option.value) list.appendChild(option);
+                        });
+                    } catch (error) {
+                        if (error.name !== 'AbortError') console.warn('[Map place search]', error);
+                    }
+                }, 900);
+            });
+        }
+
+        attachPlaceAutocomplete('fromLocation', 'fromPlaceSuggestions');
+        attachPlaceAutocomplete('destination', 'destinationPlaceSuggestions');
+
+        // ==========================================
+        // Route Variables
+        // ==========================================
+
+        let fromMarker = null;
+        let destinationMarker = null;
+        let routeLine = null;
+
+        // ==========================================
+        // Button
+        // ==========================================
+
+        document
+            .getElementById('routeBtn')
+            .addEventListener('click', calculateRoute);
+
+        // Allow Enter key in either input.
+        document
+            .getElementById('fromLocation')
+            .addEventListener('keydown', function (event) {
+                if (event.key === 'Enter') calculateRoute();
+            });
+
+        document
+            .getElementById('destination')
+            .addEventListener('keydown', function (event) {
+                if (event.key === 'Enter') calculateRoute();
+            });
+
+        // ==========================================
+        // Calculate Route
+        // ==========================================
+
+        async function calculateRoute() {
+            const from = document
+                .getElementById('fromLocation')
+                .value
+                .trim();
+
+            const destination = document
+                .getElementById('destination')
+                .value
+                .trim();
+
+            const result = document.getElementById('routeResult');
+            const distanceText = document.getElementById('distanceText');
+            const durationText = document.getElementById('durationText');
+            const routeBtn = document.getElementById('routeBtn');
+
+            result.style.display = 'block';
+            distanceText.className = 'route-detail';
+            durationText.className = 'route-detail';
+
+            // ======================================
+            // Validation
+            // ======================================
+
+            if (!from || !destination) {
+                distanceText.innerHTML =
+                    '<span class="error">Please enter both locations.</span>';
+                durationText.innerHTML = '';
+                return;
+            }
+
+            if (from.toLowerCase() === destination.toLowerCase()) {
+                distanceText.innerHTML =
+                    '<span class="error">From and destination cannot be the same.</span>';
+                durationText.innerHTML = '';
+                return;
+            }
+
+            // ======================================
+            // Loading
+            // ======================================
+
+            distanceText.innerHTML =
+                '<span class="info">Finding locations...</span>';
+            durationText.textContent = '';
+            routeBtn.disabled = true;
+            routeBtn.textContent = 'Calculating...';
+
+            try {
+                /*
+                 * WORLDWIDE ROUTING STRATEGY
+                 *
+                 * 1. Geocode BOTH places first.
+                 * 2. Compare their countries.
+                 * 3. Different countries = INTERNATIONAL => flight line.
+                 *    We NEVER call the road-routing API in this case.
+                 * 4. Same country = DOMESTIC => try the existing backend road route.
+                 * 5. If road routing fails, show a direct geographic fallback.
+                 */
+
+                const fromPlace = await geocodeLocation(from);
+                const destinationPlace = await geocodeLocation(destination);
+
+                if (!fromPlace) {
+                    throw new Error(`Unable to find location: ${from}`);
+                }
+
+                if (!destinationPlace) {
+                    throw new Error(`Unable to find location: ${destination}`);
+                }
+
+                const fromCountry = String(
+                    fromPlace.country || ''
+                ).trim().toLowerCase();
+
+                const destinationCountry = String(
+                    destinationPlace.country || ''
+                ).trim().toLowerCase();
+
+                const international = Boolean(
+                    fromCountry &&
+                    destinationCountry &&
+                    fromCountry !== destinationCountry
+                );
+
+                const coordinates = {
+                    from: [fromPlace.lat, fromPlace.lng],
+                    destination: [destinationPlace.lat, destinationPlace.lng]
+                };
+
+                clearMapObjects();
+
+                addMarkers(
+                    coordinates,
+                    fromPlace.displayName || from,
+                    destinationPlace.displayName || destination
+                );
+
+                const straightDistanceKm = calculateGeoDistance(
+                    fromPlace.lat,
+                    fromPlace.lng,
+                    destinationPlace.lat,
+                    destinationPlace.lng
+                );
+
+                // ======================================
+                // INTERNATIONAL: FLIGHT ROUTE
+                // ======================================
+
+                if (international) {
+                    routeLine = L.polyline(
+                        [
+                            coordinates.from,
+                            coordinates.destination
+                        ],
+                        {
+                            color: '#2563eb',
+                            weight: 4,
+                            opacity: 0.9,
+                            dashArray: '12, 10'
+                        }
+                    ).addTo(map);
+
+                    distanceText.innerHTML =
+                        `✈️ International distance: <strong>${straightDistanceKm.toFixed(2)} km</strong>`;
+
+                    durationText.innerHTML =
+                        '<span class="success">✈️ International journey — flight is recommended. Road routing is not used.</span>';
+
+                    map.fitBounds(routeLine.getBounds(), {
+                        padding: [50, 50]
+                    });
+
+                    distanceText.classList.add('success');
+                    return;
+                }
+
+                // ======================================
+                // DOMESTIC: TRY REAL ROAD ROUTE
+                // ======================================
+
+                distanceText.innerHTML =
+                    '<span class="info">Calculating domestic road route...</span>';
+
+                let roadRouteWorked = false;
+
+                try {
+                    const response = await fetch(
+                        `${routeApiBase}/distance?from=${encodeURIComponent(from)}&to=${encodeURIComponent(destination)}`
+                    );
+
+                    let data = null;
+
+                    try {
+                        data = await response.json();
+                    } catch (_) {
+                        data = null;
+                    }
+
+                    if (
+                        response.ok &&
+                        data &&
+                        data.fromCoordinates &&
+                        data.toCoordinates &&
+                        data.geometry &&
+                        Array.isArray(data.geometry.coordinates) &&
+                        data.geometry.coordinates.length > 0
+                    ) {
+                        const roadCoordinates = data.geometry.coordinates
+                            .map(function (point) {
+                                return [Number(point[1]), Number(point[0])];
+                            })
+                            .filter(function (point) {
+                                return Number.isFinite(point[0]) &&
+                                       Number.isFinite(point[1]);
+                            });
+
+                        if (roadCoordinates.length > 1) {
+                            routeLine = L.polyline(
+                                roadCoordinates,
+                                {
+                                    weight: 6,
+                                    opacity: 0.85
+                                }
+                            ).addTo(map);
+
+                            roadRouteWorked = true;
+
+                            const distanceKm = Number(data.distanceKm);
+
+                            if (Number.isFinite(distanceKm)) {
+                                distanceText.innerHTML =
+                                    `🚗 Road distance: <strong>${distanceKm.toFixed(2)} km</strong>`;
+                            } else {
+                                distanceText.innerHTML =
+                                    '🚗 Domestic road route calculated.';
+                            }
+
+                            if (Number.isFinite(Number(data.durationMinutes))) {
+                                durationText.innerHTML =
+                                    `Estimated driving time: <strong>${formatDuration(data.durationMinutes)}</strong>`;
+                            } else {
+                                durationText.innerHTML =
+                                    '<span class="success">🚗 Road route available.</span>';
+                            }
+
+                            map.fitBounds(routeLine.getBounds(), {
+                                padding: [50, 50]
+                            });
+                        }
+                    }
+                } catch (roadError) {
+                    console.warn(
+                        'Domestic road routing failed. Using direct fallback:',
+                        roadError
+                    );
+                }
+
+                // ======================================
+                // DOMESTIC FALLBACK
+                // ======================================
+
+                if (!roadRouteWorked) {
+                    routeLine = L.polyline(
+                        [
+                            coordinates.from,
+                            coordinates.destination
+                        ],
+                        {
+                            weight: 5,
+                            opacity: 0.8,
+                            dashArray: '10, 10'
+                        }
+                    ).addTo(map);
+
+                    distanceText.innerHTML =
+                        `📏 Direct distance: <strong>${straightDistanceKm.toFixed(2)} km</strong>`;
+
+                    durationText.innerHTML =
+                        '<span class="success">Road route unavailable. Showing direct domestic route.</span>';
+
+                    map.fitBounds(routeLine.getBounds(), {
+                        padding: [50, 50]
+                    });
+                }
+
+                distanceText.classList.add('success');
+
+            } catch (error) {
+                console.error('Route error:', error);
+
+                result.style.display = 'block';
+                distanceText.innerHTML =
+                    `<span class="error">${escapeHtml(error.message || 'Unable to calculate route.')}</span>`;
+                durationText.innerHTML = '';
+
+            } finally {
+                routeBtn.disabled = false;
+                routeBtn.textContent = 'Calculate Route';
+            }
+        }
+
+        // ==========================================
+        // Clear Map Objects
+        // ==========================================
+
+        function clearMapObjects() {
+            if (fromMarker) {
+                map.removeLayer(fromMarker);
+                fromMarker = null;
+            }
+
+            if (destinationMarker) {
+                map.removeLayer(destinationMarker);
+                destinationMarker = null;
+            }
+
+            if (routeLine) {
+                map.removeLayer(routeLine);
+                routeLine = null;
+            }
+        }
+
+        // ==========================================
+        // Add Markers
+        // ==========================================
+
+        function addMarkers(coordinates, fromName, destinationName) {
+            fromMarker = L.marker(coordinates.from)
+                .addTo(map)
+                .bindPopup(
+                    `<b>📍 From</b><br>${escapeHtml(fromName)}`
+                );
+
+            destinationMarker = L.marker(coordinates.destination)
+                .addTo(map)
+                .bindPopup(
+                    `<b>📍 Destination</b><br>${escapeHtml(destinationName)}`
+                );
+        }
+
+        // ==========================================
+        // Geocode ANY Location
+        // ==========================================
+
+        async function geocodeLocation(place) {
+            const response = await fetch(
+                `${routeApiBase}/geocode?q=${encodeURIComponent(place)}`,
+                { headers: { 'Accept': 'application/json' } }
+            );
+
+            let data = {};
+            try { data = await response.json(); } catch (_) { /* handled below */ }
+
+            if (!response.ok) {
+                throw new Error(data.error || `Location search failed (${response.status})`);
+            }
+
+            const lat = Number(data.lat);
+            const lng = Number(data.lng);
+            if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+
+            return {
+                lat,
+                lng,
+                country: data.country || '',
+                displayName: data.displayName || place
+            };
+        }
+
+        // ==========================================
+        // Haversine Distance
+        // ==========================================
+
+        function calculateGeoDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+
+            const dLat =
+                (lat2 - lat1) * Math.PI / 180;
+
+            const dLon =
+                (lon2 - lon1) * Math.PI / 180;
+
+            const a =
+                Math.sin(dLat / 2) ** 2 +
+                Math.cos(lat1 * Math.PI / 180) *
+                Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) ** 2;
+
+            return R *
+                2 *
+                Math.atan2(
+                    Math.sqrt(a),
+                    Math.sqrt(1 - a)
+                );
+        }
+
+        // ==========================================
+        // Existing Coordinates Helper
+        // ==========================================
+        // Kept for compatibility with the old map page.
+        // The new geocoder is used for locations not in this list.
+
+        function getCoordinates(from, destination) {
+            // Worldwide mode uses dynamic geocoding, so no hardcoded city list is required.
+            return null;
+        }
+
+        // ==========================================
+        // Format Duration
+        // ==========================================
+
+        function formatDuration(minutes) {
+            const totalMinutes = Math.round(Number(minutes));
+
+            if (!Number.isFinite(totalMinutes)) {
+                return 'N/A';
+            }
+
+            const hours = Math.floor(totalMinutes / 60);
+            const mins = totalMinutes % 60;
+
+            if (hours === 0) {
+                return `${mins} min`;
+            }
+
+            if (mins === 0) {
+                return `${hours} hr`;
+            }
+
+            return `${hours} hr ${mins} min`;
+        }
+
+        // ==========================================
+        // HTML Escape
+        // ==========================================
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // ==========================================
+        // Load Route From Planner
+        // ==========================================
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const params = new URLSearchParams(window.location.search);
+            let from = (params.get('from') || '').trim();
+            let to = (params.get('to') || params.get('destination') || '').trim();
+
+            // Fallback to the last route entered on Planner if URL values are absent.
+            if (!from || !to) {
+                try {
+                    const savedRoute = JSON.parse(localStorage.getItem('st_active_trip_route') || '{}');
+                    const savedRequest = JSON.parse(localStorage.getItem('st_active_itinerary_request') || '{}');
+                    from = from || String(savedRoute.from || savedRequest.from || '').trim();
+                    to = to || String(savedRoute.destination || savedRoute.to || savedRequest.destination || savedRequest.to || '').trim();
+                } catch (error) {
+                    console.warn('[Map] Could not recover planner route:', error);
+                }
+            }
+
+            if (from) document.getElementById('fromLocation').value = from;
+            if (to) document.getElementById('destination').value = to;
+
+            // Keep map edits synchronized with planner route state so navigating
+            // away/back or refreshing does not clear either field.
+            const persistRoute = () => {
+                const savedFrom = document.getElementById('fromLocation').value.trim();
+                const savedTo = document.getElementById('destination').value.trim();
+                try {
+                    localStorage.setItem('st_active_trip_route', JSON.stringify({ from: savedFrom, destination: savedTo, to: savedTo, savedAt: new Date().toISOString() }));
+                    const old = JSON.parse(localStorage.getItem('st_active_itinerary_request') || '{}');
+                    localStorage.setItem('st_active_itinerary_request', JSON.stringify({ ...old, from: savedFrom, destination: savedTo, to: savedTo }));
+                } catch (error) { console.warn('[Map] Could not persist route fields:', error); }
+            };
+            ['fromLocation', 'destination'].forEach(id => {
+                document.getElementById(id).addEventListener('input', persistRoute);
+                document.getElementById(id).addEventListener('change', persistRoute);
+            });
+
+            if (from && to) {
+                console.info('[Map] Loaded route from Planner:', { from, to });
+                // Allow the page and map to finish initializing before calculating.
+                window.setTimeout(() => calculateRoute(), 150);
+            } else {
+                console.info('[Map] No saved planner route. Enter a start and destination.');
+            }
+        });
+    </script>
+</body>
+</html>

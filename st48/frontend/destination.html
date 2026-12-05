@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Destination - SmartTravel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/premium.css" rel="stylesheet">
+  <link href="css/dark-mode.css" rel="stylesheet">
+  <style>
+    .dt-immersive {
+      position: relative;
+      min-height: 520px;
+      border-radius: 24px;
+      overflow: hidden;
+      background-size: cover;
+      background-position: center;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: flex-end;
+    }
+    .dt-immersive::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(10,15,28,0.2) 0%, rgba(10,15,28,0.5) 45%, rgba(10,15,28,0.92) 100%);
+    }
+    .dt-immersive-inner { position: relative; z-index: 1; padding: 40px 44px; width: 100%; color: #fff; }
+    @media (max-width: 700px) {
+      .dt-immersive { min-height: 380px; }
+      .dt-immersive-inner { padding: 24px 22px; }
+    }
+    .dt-kicker {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 50px;
+      background: rgba(255,255,255,0.14);
+      backdrop-filter: blur(10px);
+      font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .dt-title { font-size: 3.2rem; font-weight: 900; letter-spacing: -0.04em; line-height: 1; color: #fff; }
+    .dt-sub   { color: rgba(255,255,255,0.9); margin-top: 8px; font-size: 1rem; }
+    @media (max-width: 700px) { .dt-title { font-size: 2rem; } }
+    .dt-quickstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-top: 24px; }
+    .dt-quickstat {
+      background: rgba(255,255,255,0.1); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 14px; padding: 12px 16px;
+    }
+    .dt-quickstat-label { font-size: 0.68rem; font-weight: 700; color: rgba(255,255,255,0.75); text-transform: uppercase; letter-spacing: 0.08em; }
+    .dt-quickstat-value { font-size: 1.05rem; font-weight: 800; color: #fff; margin-top: 4px; }
+
+    .dt-gallery {
+      display: grid; grid-template-columns: 2fr 1fr 1fr;
+      grid-template-rows: 180px 180px; gap: 12px; margin-bottom: 24px;
+    }
+    .dt-gallery > div { border-radius: 16px; overflow: hidden; background: var(--bg-alt); cursor: pointer; position: relative; }
+    .dt-gallery > div:first-child { grid-row: span 2; }
+    .dt-gallery img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.4,0,.2,1); }
+    .dt-gallery > div:hover img { transform: scale(1.08); }
+    @media (max-width: 900px) {
+      .dt-gallery { grid-template-columns: 1fr 1fr; grid-template-rows: 180px 180px 180px; }
+      .dt-gallery > div:first-child { grid-row: span 1; grid-column: span 2; }
+    }
+    @media (max-width: 560px) {
+      .dt-gallery { grid-template-columns: 1fr; grid-template-rows: repeat(3, 200px); }
+      .dt-gallery > div:first-child { grid-column: span 1; }
+    }
+
+    .dt-cost-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+    .dt-cost-cell { padding: 16px; background: var(--bg-alt); border-radius: 14px; display: flex; align-items: center; gap: 12px; }
+    .dt-cost-cell-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+    .dt-cost-cell-amount { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; }
+    .dt-cost-cell-label { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+
+    .dt-attr { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .dt-attr:last-child { border-bottom: none; }
+    .dt-attr-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--turquoise-soft); color: var(--turquoise); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+
+    .dt-map {
+      height: 260px; border-radius: 18px;
+      background: linear-gradient(135deg, #a8dadc 0%, #457b9d 100%);
+      position: relative; overflow: hidden;
+    }
+    .dt-map::before {
+      content: ''; position: absolute; inset: 0;
+      background:
+        repeating-linear-gradient(45deg, transparent 0 18px, rgba(255,255,255,0.08) 18px 19px),
+        repeating-linear-gradient(-45deg, transparent 0 22px, rgba(255,255,255,0.06) 22px 23px);
+    }
+    .dt-map-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); color: #EF4444; font-size: 2.2rem; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3)); }
+    .dt-map-card {
+      position: absolute; bottom: 14px; left: 14px; right: 14px;
+      background: rgba(255,255,255,0.95); backdrop-filter: blur(20px);
+      border-radius: 12px; padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    [data-theme="dark"] .dt-map-card { background: rgba(15,23,41,0.95); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar-placeholder"></aside>
+    <div class="sidebar-overlay"></div>
+
+    <div class="main-content">
+      <div class="topbar" id="topbar-placeholder"></div>
+      <div class="page-content">
+
+        <div class="dt-immersive" id="dtHero">
+          <div class="dt-immersive-inner">
+            <a href="explore.html" class="btn btn-ghost btn-sm" style="margin-bottom: 18px;">
+              <i class="fas fa-arrow-left"></i> Back to Explore
+            </a>
+            <div class="dt-kicker"><i class="fas fa-map-marker-alt"></i> <span id="dtLocation">Loading...</span></div>
+            <h1 class="dt-title" id="dtName">Loading...</h1>
+            <p class="dt-sub" id="dtDesc"></p>
+
+            <div class="dt-quickstats">
+              <div class="dt-quickstat"><div class="dt-quickstat-label">Rating</div><div class="dt-quickstat-value" id="dtRating">-</div></div>
+              <div class="dt-quickstat"><div class="dt-quickstat-label">Best Time</div><div class="dt-quickstat-value" id="dtBest">-</div></div>
+              <div class="dt-quickstat"><div class="dt-quickstat-label">Temp</div><div class="dt-quickstat-value" id="dtTemp">-</div></div>
+              <div class="dt-quickstat"><div class="dt-quickstat-label">Duration</div><div class="dt-quickstat-value" id="dtDays">-</div></div>
+              <div class="dt-quickstat"><div class="dt-quickstat-label">Currency</div><div class="dt-quickstat-value" id="dtCurrency">INR</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dt-gallery" id="dtGallery"></div>
+
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:24px;" class="dt-row">
+          <div>
+            <div class="card" style="margin-bottom:20px;">
+              <div class="card-body" style="padding:28px;">
+                <h2 style="font-size:1.4rem;margin-bottom:14px;display:flex;align-items:center;gap:10px;">
+                  <i class="fas fa-info-circle" style="color:var(--turquoise);"></i> About
+                </h2>
+                <p id="dtAbout" style="color:var(--text-secondary);line-height:1.75;font-size:0.95rem;">Loading…</p>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:20px;">
+              <div class="card-body" style="padding:28px;">
+                <h2 style="font-size:1.4rem;margin-bottom:6px;display:flex;align-items:center;gap:10px;">
+                  <i class="fas fa-calculator" style="color:var(--orange);"></i> Estimated Daily Budget
+                </h2>
+                <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:20px;">Typical costs per person per day</p>
+                <div class="dt-cost-grid" id="dtCostGrid"></div>
+                <div style="margin-top:20px;padding:16px;background:var(--turquoise-soft);border-radius:14px;display:flex;justify-content:space-between;align-items:center;">
+                  <span style="color:var(--text-secondary);font-size:0.9rem;">Total daily estimate</span>
+                  <strong style="font-size:1.5rem;color:var(--turquoise-dark);" id="dtDailyTotal">₹0</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:20px;">
+              <div class="card-body" style="padding:28px;">
+                <h2 style="font-size:1.4rem;margin-bottom:16px;display:flex;align-items:center;gap:10px;">
+                  <i class="fas fa-camera-retro" style="color:var(--purple);"></i> Popular Attractions
+                </h2>
+                <div id="dtAttractions"></div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:20px;">
+              <div class="card-body" style="padding:28px;">
+                <h2 style="font-size:1.4rem;margin-bottom:16px;display:flex;align-items:center;gap:10px;">
+                  <i class="fas fa-lightbulb" style="color:var(--orange);"></i> Travel Tips
+                </h2>
+                <div id="dtTips" style="display:grid;gap:10px;"></div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:20px;">
+              <div class="card-body" style="padding:28px;">
+                <h2 style="font-size:1.4rem;margin-bottom:16px;display:flex;align-items:center;gap:10px;">
+                  <i class="fas fa-map" style="color:var(--sky);"></i> Location
+                </h2>
+                <div class="dt-map">
+                  <i class="fas fa-map-marker-alt dt-map-pin"></i>
+                  <div class="dt-map-card">
+                    <div>
+                      <div style="font-weight:800;font-size:0.9rem;" id="dtMapName">—</div>
+                      <div style="font-size:0.75rem;color:var(--text-muted);" id="dtMapLoc">—</div>
+                    </div>
+                    <button class="btn btn-primary btn-sm"><i class="fas fa-directions"></i> Directions</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card" style="position:sticky;top:100px;margin-bottom:20px;">
+              <div class="card-body" style="padding:26px;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;">
+                  <div>
+                    <div style="font-size:0.72rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">Starting from</div>
+                    <div id="dtPrice" style="font-size:2rem;font-weight:900;color:var(--turquoise);letter-spacing:-0.03em;">₹0</div>
+                    <div style="font-size:0.78rem;color:var(--text-muted);">per person</div>
+                  </div>
+                  <div class="pr-tag turq" id="dtDayTag">4 days</div>
+                </div>
+                <a href="planner.html" class="btn btn-primary" style="width:100%;margin-bottom:10px;">
+                  <i class="fas fa-wand-magic-sparkles"></i> Plan This Trip
+                </a>
+                <button class="btn btn-outline" style="width:100%;" id="dtFavBtn" onclick="toggleFav()">
+                  <i class="fas fa-heart" id="dtFavIcon"></i> <span id="dtFavText">Save to Favourites</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="pr-weather" style="margin-bottom:20px;">
+              <div class="pr-weather-inner">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                  <div>
+                    <div style="font-size:0.78rem;opacity:0.85;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">Current Weather</div>
+                    <div style="font-size:1.15rem;font-weight:800;margin-top:4px;" id="dtWeatherCity">—</div>
+                  </div>
+                  <i class="fas fa-cloud-sun" style="font-size:2.4rem;opacity:0.95;"></i>
+                </div>
+                <div style="display:flex;align-items:flex-end;gap:10px;margin-top:16px;">
+                  <div id="dtWeatherTemp" style="font-size:2.8rem;font-weight:800;line-height:1;">—</div>
+                  <div style="font-size:0.8rem;opacity:0.9;padding-bottom:6px;">Feels like —</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:20px;">
+              <div class="card-body" style="padding:22px;">
+                <h3 style="font-size:1rem;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+                  <i class="fas fa-triangle-exclamation" style="color:var(--danger);"></i> Emergency Numbers
+                </h3>
+                <div id="dtEmergency" style="display:grid;gap:8px;"></div>
+                <a href="emergency.html" class="btn btn-outline btn-sm" style="width:100%;margin-top:12px;">
+                  View Emergency Info <i class="fas fa-arrow-right"></i>
+                </a>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-body" style="padding:22px;">
+                <h3 style="font-size:1rem;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+                  <i class="fas fa-globe" style="color:var(--sky);"></i> Local Info
+                </h3>
+                <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+                  <span style="font-size:0.82rem;color:var(--text-secondary);">Currency</span>
+                  <strong style="font-size:0.85rem;" id="dtInfoCurrency">INR</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+                  <span style="font-size:0.82rem;color:var(--text-secondary);">Language</span>
+                  <strong style="font-size:0.85rem;" id="dtInfoLang">—</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+                  <span style="font-size:0.82rem;color:var(--text-secondary);">Timezone</span>
+                  <strong style="font-size:0.85rem;" id="dtInfoTz">IST</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:8px 0;">
+                  <span style="font-size:0.82rem;color:var(--text-secondary);">Visa</span>
+                  <strong style="font-size:0.85rem;" id="dtInfoVisa">Not required</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/main.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/dashboard.js"></script>
+
+  <script>
+    // ============================================
+    // DESTINATION DETAIL PAGE — v2
+    // Every destination ID from explore.html has its own data.
+    // Unknown IDs get generated unique content.
+    // ============================================
+
+    const DETAILS = {
+      goa: {
+        name:'Goa', location:'India', rating:4.7, bestTime:'Nov–Feb', temp:'28°C', days:4,
+        currency:'INR', language:'Konkani / English', timezone:'IST', visa:'Not required',
+        price:15000, category:'beach',
+        about:'Goa blends Portuguese colonial heritage with Indian coastal warmth. From the buzzing beaches of Baga and Anjuna to the quiet sands of Palolem, this state is a year-round favourite. Explore spice farms, cruise the Mandovi River, and don\'t miss the seafood shacks at sunset.',
+        gallery:[
+          'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=1200&q=80',
+          'https://images.unsplash.com/photo-1587922546307-776227941871?w=800&q=80',
+          'https://images.unsplash.com/photo-1591019479261-1a103585c559?w=800&q=80',
+          'https://images.unsplash.com/photo-1614082242765-7c98ca0f3df3?w=800&q=80',
+          'https://images.unsplash.com/photo-1560179406-1c6c60e0dc76?w=800&q=80'
+        ],
+        costs:{ Hotel:2500, Food:900, Transport:600, Activities:800, Shopping:400 },
+        attractions:[
+          { name:'Baga Beach', icon:'fa-umbrella-beach', desc:'Buzzing beach with water sports and nightlife.' },
+          { name:'Basilica of Bom Jesus', icon:'fa-church', desc:'UNESCO World Heritage baroque church.' },
+          { name:'Dudhsagar Waterfalls', icon:'fa-water', desc:'Four-tiered falls on the Mandovi river.' },
+          { name:'Anjuna Flea Market', icon:'fa-store', desc:'Iconic Wednesday market with global goods.' }
+        ],
+        tips:[ 'Rent a scooter (₹500/day) — best way to explore.', 'Book beach shacks in advance during peak season.', 'Avoid monsoon (Jun–Sep) if you want clear beaches.', 'Try the Goan fish curry at a local taverna.' ],
+        emergency:[ { label:'Police', value:'100' }, { label:'Ambulance', value:'108' }, { label:'Tourist Police', value:'1091' }, { label:'Fire', value:'101' } ]
+      },
+
+      manali: {
+        name:'Manali', location:'Himachal Pradesh, India', rating:4.8, bestTime:'Mar–Jun', temp:'12°C', days:5,
+        currency:'INR', language:'Hindi / Pahari', timezone:'IST', visa:'Not required',
+        price:12000, category:'mountain',
+        about:'Nestled in the Beas River valley, Manali is the gateway to the Himalayas. Snow-capped peaks, apple orchards, and riverside cafés make it a year-round escape. Ideal for adventure seekers and honeymooners alike.',
+        gallery:[
+          'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=1200&q=80',
+          'https://images.unsplash.com/photo-1609920658906-8223bd289001?w=800&q=80',
+          'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80',
+          'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80',
+          'https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?w=800&q=80'
+        ],
+        costs:{ Hotel:2000, Food:800, Transport:700, Activities:1000, Shopping:300 },
+        attractions:[
+          { name:'Solang Valley', icon:'fa-mountain', desc:'Paragliding, zorbing, and skiing in winter.' },
+          { name:'Hadimba Temple', icon:'fa-place-of-worship', desc:'16th-century cedar wood temple.' },
+          { name:'Rohtang Pass', icon:'fa-snowflake', desc:'High mountain pass with panoramic views.' },
+          { name:'Old Manali', icon:'fa-mug-hot', desc:'Riverside cafés and backpacker vibe.' }
+        ],
+        tips:[ 'Book Rohtang Pass permits online in advance.', 'Carry layers — temperature drops fast at night.', 'Avoid Dec–Jan if you don\'t want heavy snow.', 'Try the local trout fish and siddu.' ],
+        emergency:[ { label:'Police', value:'100' }, { label:'Ambulance', value:'108' }, { label:'Mountain Rescue', value:'1077' }, { label:'Fire', value:'101' } ]
+      },
+
+      kerala: {
+        name:'Kerala', location:'God\'s Own Country', rating:4.9, bestTime:'Sep–Mar', temp:'27°C', days:6,
+        currency:'INR', language:'Malayalam / English', timezone:'IST', visa:'Not required',
+        price:18000, category:'nature',
+        about:'Kerala is a tropical paradise of palm-lined backwaters, spice-scented hills, and tranquil beaches. Glide through Alleppey on a houseboat, explore the tea estates of Munnar, and unwind at the Ayurvedic retreats of Kovalam.',
+        gallery:[
+          'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=1200&q=80',
+          'https://images.unsplash.com/photo-1593693411515-c20261bcad6e?w=800&q=80',
+          'https://images.unsplash.com/photo-1626019255696-64e8d1caa2a0?w=800&q=80',
+          'https://images.unsplash.com/photo-1580882156601-2f7b7fbe8b0e?w=800&q=80',
+          'https://images.unsplash.com/photo-1615828604938-4c9222b4db30?w=800&q=80'
+        ],
+        costs:{ Hotel:2800, Food:700, Transport:900, Activities:1000, Shopping:400 },
+        attractions:[
+          { name:'Alleppey Backwaters', icon:'fa-ship', desc:'Overnight houseboat cruises.' },
+          { name:'Munnar Tea Estates', icon:'fa-leaf', desc:'Rolling hills covered in tea gardens.' },
+          { name:'Fort Kochi', icon:'fa-landmark', desc:'Colonial history and Chinese fishing nets.' },
+          { name:'Athirappilly Falls', icon:'fa-water', desc:'Kerala\'s largest waterfall.' }
+        ],
+        tips:[ 'Book houseboats at least a week in advance.', 'Carry light cotton clothes and mosquito repellent.', 'Try a traditional Kerala sadya on a banana leaf.', 'Ayurvedic massages are a must-try.' ],
+        emergency:[ { label:'Police', value:'100' }, { label:'Ambulance', value:'108' }, { label:'Tourist Police', value:'1091' }, { label:'Fire', value:'101' } ]
+      },
+
+      jaipur: {
+        name:'Jaipur', location:'Rajasthan, India', rating:4.6, bestTime:'Oct–Mar', temp:'25°C', days:4,
+        currency:'INR', language:'Hindi / Rajasthani', timezone:'IST', visa:'Not required',
+        price:13000, category:'cultural',
+        about:'The Pink City is a symphony of forts, palaces, and bustling bazaars. Marvel at Hawa Mahal\'s latticed windows, climb the ramparts of Amber Fort, and shop for block prints and blue pottery in Johari Bazaar.',
+        gallery:[
+          'https://images.unsplash.com/photo-1599661046827-dacde6976549?w=1200&q=80',
+          'https://images.unsplash.com/photo-1477587458883-47145ed94245?w=800&q=80',
+          'https://images.unsplash.com/photo-1599661143239-d5b3fcbbe2d6?w=800&q=80',
+          'https://images.unsplash.com/photo-1609920658906-8223bd289001?w=800&q=80',
+          'https://images.unsplash.com/photo-1587295656905-7545a9d9e3f8?w=800&q=80'
+        ],
+        costs:{ Hotel:2200, Food:600, Transport:500, Activities:700, Shopping:1000 },
+        attractions:[
+          { name:'Amber Fort', icon:'fa-fort-awesome', desc:'Majestic hilltop fort with mirror palace.' },
+          { name:'Hawa Mahal', icon:'fa-archway', desc:'Iconic five-storey latticed facade.' },
+          { name:'City Palace', icon:'fa-crown', desc:'Royal residence with museums.' },
+          { name:'Jantar Mantar', icon:'fa-sun', desc:'UNESCO astronomical observatory.' }
+        ],
+        tips:[ 'Visit Amber Fort at 8 AM to beat crowds.', 'Bargain at bazaars — start at 40% of asking price.', 'Try the local dal baati churma.', 'Carry a scarf for temple visits.' ],
+        emergency:[ { label:'Police', value:'100' }, { label:'Ambulance', value:'108' }, { label:'Tourist Police', value:'1091' }, { label:'Fire', value:'101' } ]
+      },
+
+      andaman: {
+        name:'Andaman Islands', location:'Bay of Bengal, India', rating:4.8, bestTime:'Oct–May', temp:'29°C', days:6,
+        currency:'INR', language:'Hindi / Bengali / English', timezone:'IST', visa:'Not required for Indians',
+        price:22000, category:'island',
+        about:'A tropical paradise of coral reefs, white-sand beaches, and turquoise waters. Radhanagar Beach on Havelock is consistently rated among Asia\'s best. Snorkel, scuba dive, or simply unwind under the palms.',
+        gallery:[
+          'https://images.unsplash.com/photo-1589308078059-be1415eab4c3?w=1200&q=80',
+          'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80',
+          'https://images.unsplash.com/photo-1519046904884-53103b34b206?w=800&q=80',
+          'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&q=80',
+          'https://images.unsplash.com/photo-1590523277543-a94d2e4eb00b?w=800&q=80'
+        ],
+        costs:{ Hotel:3500, Food:1000, Transport:800, Activities:2000, Shopping:500 },
+        attractions:[
+          { name:'Radhanagar Beach', icon:'fa-umbrella-beach', desc:'Asia\'s best beach with white sand.' },
+          { name:'Cellular Jail', icon:'fa-landmark', desc:'Historic colonial prison with light show.' },
+          { name:'Elephant Beach', icon:'fa-fish', desc:'Snorkelling and sea walk paradise.' },
+          { name:'Ross Island', icon:'fa-tree', desc:'Ruins reclaimed by jungle.' }
+        ],
+        tips:[ 'Book ferries between islands in advance.', 'Bring cash — ATMs are limited on smaller islands.', 'Carry reef-safe sunscreen.', 'Book scuba diving with certified operators only.' ],
+        emergency:[ { label:'Police', value:'100' }, { label:'Ambulance', value:'108' }, { label:'Coast Guard', value:'1554' }, { label:'Fire', value:'101' } ]
+      },
+
+      ladakh: {
+        name:'Ladakh', location:'Jammu & Kashmir, India', rating:4.9, bestTime:'Jun–Sep', temp:'8°C', days:7,
+        currency:'INR', language:'Ladakhi / Hindi', timezone:'IST', visa:'Inner Line Permit required',
+        price:25000, category:'adventure',
+        about:'A high-altitude cold desert of dramatic landscapes, ancient monasteries, and crystal-clear lakes. Pangong Tso, Nubra Valley, and the Nubra sand dunes offer once-in-a-lifetime experiences.',
+        gallery:[
+          'https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?w=1200&q=80',
+          'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=800&q=80',
+          'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80',
+          'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80',
+          'https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?w=800&q=80'
+        ],
+        costs:{ Hotel:2800, Food:1000, Transport:1500, Activities:1200, Shopping:400 },
+        attractions:[
+          { name:'Pangong Tso', icon:'fa-water', desc:'Iconic high-altitude lake.' },
+          { name:'Nubra Valley', icon:'fa-mountain', desc:'Sand dunes and double-humped camels.' },
+          { name:'Thiksey Monastery', icon:'fa-place-of-worship', desc:'12-storey monastery at sunrise.' },
+          { name:'Khardung La', icon:'fa-road', desc:'One of the highest motorable passes.' }
+        ],
+        tips:[ 'Acclimatise in Leh for 2 days before trekking.', 'Carry Diamox (altitude sickness medicine).', 'Inner Line Permit needed for Pangong/Nubra.', 'Book accommodation early in peak season.' ],
+        emergency:[ { label:'Police', value:'100' }, { label:'Ambulance', value:'108' }, { label:'Mountain Rescue', value:'1077' }, { label:'Fire', value:'101' } ]
+      },
+
+      rishikesh: {
+        name:'Rishikesh', location:'Uttarakhand, India', rating:4.6, bestTime:'Sep–Apr', temp:'22°C', days:3,
+        currency:'INR', language:'Hindi / Garhwali', timezone:'IST', visa:'Not required',
+        price:9000, category:'adventure',
+        about:'The yoga capital of the world sits where the Ganges leaves the Himalayas. Rishikesh is a heady mix of ashrams, adventure sports, and riverside cafés. Raft the Ganges, bungee jump at Mohan Chatti, and end your day with the Ganga Aarti at Triveni Ghat.',
+        gallery:[
+          'https://images.unsplash.com/photo-1591019479261-1a103585c559?w=1200&q=80',
+          'https://images.unsplash.com/photo-1544960023-ec5bd4e16e4b?w=800&q=80',
+          'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80',
+          'https://images.unsplash.com/photo-1561361513-2d000a50f0dc?w=800&q=80',
+          'https://images.unsplash.com/photo-1626014303757-6366ef55c4ab?w=800&q=80'
+        ],
+        costs:{ Hotel:1200, Food:600, Transport:400, Activities:1500, Shopping:200 },
+        attractions:[
+          { name:'Laxman Jhula', icon:'fa-bridge', desc:'Iconic suspension bridge over the Ganges.' },
+          { name:'Triveni Ghat Aarti', icon:'fa-fire', desc:'Evening prayer ceremony by the river.' },
+          { name:'River Rafting', icon:'fa-water', desc:'16 km white-water rafting from Shivpuri.' },
+          { name:'Beatles Ashram', icon:'fa-peace', desc:'Graffiti-covered meditation retreat.' }
+        ],
+        tips:[ 'Avoid rafting during monsoon (Jul–Sep).', 'Alcohol and non-veg food are banned in Rishikesh.', 'Wear modest clothing at temples.', 'Book rafting through registered operators.' ],
+        emergency:[ { label:'Police', value:'100' }, { label:'Ambulance', value:'108' }, { label:'Mountain Rescue', value:'1077' }, { label:'Fire', value:'101' } ]
+      },
+
+      udaipur: {
+        name:'Udaipur', location:'Rajasthan, India', rating:4.8, bestTime:'Sep–Mar', temp:'24°C', days:4,
+        currency:'INR', language:'Hindi / Mewari', timezone:'IST', visa:'Not required',
+        price:16000, category:'cultural',
+        about:'The City of Lakes is Rajasthan\'s most romantic destination. White marble palaces rise from the still waters of Lake Pichola, and the Aravalli hills frame every sunset. Udaipur is the perfect blend of royal heritage and lakeside serenity.',
+        gallery:[
+          'https://images.unsplash.com/photo-1587295656905-7545a9d9e3f8?w=1200&q=80',
+          'https://images.unsplash.com/photo-1609920658906-8223bd289001?w=800&q=80',
+          'https://images.unsplash.com/photo-1599661046827-dacde6976549?w=800&q=80',
+          'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800&q=80',
+          'https://images.unsplash.com/photo-1477587458883-47145ed94245?w=800&q=80'
+        ],
+        costs:{ Hotel:2400, Food:700, Transport:500, Activities:800, Shopping:900 },
+        attractions:[
+          { name:'Lake Pichola', icon:'fa-water', desc:'Sunset boat rides past Jag Mandir.' },
+          { name:'City Palace', icon:'fa-crown', desc:'Largest palace complex in Rajasthan.' },
+          { name:'Jag Mandir', icon:'fa-island-tropical', desc:'Island palace in the middle of the lake.' },
+          { name:'Sajjangarh Palace', icon:'fa-mountain-sun', desc:'Monsoon palace with panoramic views.' }
+        ],
+        tips:[ 'Take the sunset boat ride on Lake Pichola.', 'Visit Bagore Ki Haveli for evening folk dance.', 'Book rooftop restaurants for lake views.', 'Best photography at Ambrai Ghat at sunrise.' ],
+        emergency:[ { label:'Police', value:'100' }, { label:'Ambulance', value:'108' }, { label:'Tourist Police', value:'1091' }, { label:'Fire', value:'101' } ]
+      },
+
+      pondicherry: {
+        name:'Pondicherry', location:'Tamil Nadu, India', rating:4.5, bestTime:'Oct–Mar', temp:'28°C', days:3,
+        currency:'INR', language:'Tamil / French / English', timezone:'IST', visa:'Not required',
+        price:11000, category:'beach',
+        about:'A slice of France on the Coromandel Coast. The French Quarter\'s mustard-yellow villas, tree-lined boulevards, and seaside promenades feel like a different country. Add Auroville\'s experimental township and you have one of India\'s most unique weekend escapes.',
+        gallery:[
+          'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=1200&q=80',
+          'https://images.unsplash.com/photo-1580060839134-75a5edca2e99?w=800&q=80',
+          'https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?w=800&q=80',
+          'https://images.unsplash.com/photo-1600017182976-9c3a6e5c3d29?w=800&q=80',
+          'https://images.unsplash.com/photo-1614082242765-7c98ca0f3df3?w=800&q=80'
+        ],
+        costs:{ Hotel:1800, Food:800, Transport:400, Activities:600, Shopping:500 },
+        attractions:[
+          { name:'Promenade Beach', icon:'fa-umbrella-beach', desc:'Rocky beach with a lively evening walk.' },
+          { name:'Auroville Matrimandir', icon:'fa-dharmachakra', desc:'Golden meditation sphere.' },
+          { name:'French Quarter', icon:'fa-landmark', desc:'Colonial villas in mustard yellow.' },
+          { name:'Paradise Beach', icon:'fa-umbrella-beach', desc:'Reachable only by boat.' }
+        ],
+        tips:[ 'Rent a bicycle to explore the French Quarter.', 'Book Auroville Matrimandir viewing pass a day ahead.', 'Try the croissants at Baker Street.', 'Best time for photos: golden hour at Rock Beach.' ],
+        emergency:[ { label:'Police', value:'100' }, { label:'Ambulance', value:'108' }, { label:'Tourist Police', value:'1091' }, { label:'Fire', value:'101' } ]
+      },
+
+      munnar: {
+        name:'Munnar', location:'Kerala, India', rating:4.7, bestTime:'Sep–Mar', temp:'20°C', days:4,
+        currency:'INR', language:'Malayalam / English', timezone:'IST', visa:'Not required',
+        price:12000, category:'nature',
+        about:'Munnar is a hill station where the Western Ghats roll into endless carpets of tea. Misty mornings, colonial-era bungalows, and the occasional Nilgiri tahr make this one of India\'s most photogenic destinations. Perfect for slow travel.',
+        gallery:[
+          'https://images.unsplash.com/photo-1626019255696-64e8d1caa2a0?w=1200&q=80',
+          'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=800&q=80',
+          'https://images.unsplash.com/photo-1593693411515-c20261bcad6e?w=800&q=80',
+          'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80',
+          'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&q=80'
+        ],
+        costs:{ Hotel:2000, Food:700, Transport:700, Activities:600, Shopping:400 },
+        attractions:[
+          { name:'Eravikulam National Park', icon:'fa-tree', desc:'Home of the endangered Nilgiri tahr.' },
+          { name:'Tea Museum', icon:'fa-mug-hot', desc:'Learn how your morning chai is made.' },
+          { name:'Top Station', icon:'fa-mountain', desc:'Panoramic viewpoint over Tamil Nadu.' },
+          { name:'Mattupetty Dam', icon:'fa-water', desc:'Boating and elephant sightings.' }
+        ],
+        tips:[ 'Carry warm clothes — nights get chilly.', 'Book Eravikulam tickets online to skip queues.', 'Best tea tasting at KDHP factory.', 'Roads are narrow — hire a local driver.' ],
+        emergency:[ { label:'Police', value:'100' }, { label:'Ambulance', value:'108' }, { label:'Forest Helpline', value:'1926' }, { label:'Fire', value:'101' } ]
+      },
+
+      darjeeling: {
+        name:'Darjeeling', location:'West Bengal, India', rating:4.6, bestTime:'Mar–May', temp:'15°C', days:4,
+        currency:'INR', language:'Nepali / Bengali / English', timezone:'IST', visa:'Not required',
+        price:10000, category:'mountain',
+        about:'Perched at 2,000 metres in the Lesser Himalayas, Darjeeling is famous for its tea, the UNESCO toy train, and the sunrise view of Kanchenjunga from Tiger Hill. A colonial hill station that has kept its old-world charm.',
+        gallery:[
+          'https://images.unsplash.com/photo-1544413660-299165566b1d?w=1200&q=80',
+          'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=800&q=80',
+          'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80',
+          'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80',
+          'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&q=80'
+        ],
+        costs:{ Hotel:1800, Food:600, Transport:600, Activities:700, Shopping:800 },
+        attractions:[
+          { name:'Tiger Hill Sunrise', icon:'fa-mountain-sun', desc:'Kanchenjunga glowing at dawn.' },
+          { name:'Darjeeling Himalayan Railway', icon:'fa-train', desc:'UNESCO World Heritage toy train.' },
+          { name:'Happy Valley Tea Estate', icon:'fa-leaf', desc:'Tour a working tea plantation.' },
+          { name:'Peace Pagoda', icon:'fa-dharmachakra', desc:'Japanese Buddhist stupa.' }
+        ],
+        tips:[ 'Reach Tiger Hill by 4:15 AM for sunrise.', 'Book toy train tickets a month in advance.', 'Try the first-flush Darjeeling tea.', 'Carry warm layers year-round.' ],
+        emergency:[ { label:'Police', value:'100' }, { label:'Ambulance', value:'108' }, { label:'Mountain Rescue', value:'1077' }, { label:'Fire', value:'101' } ]
+      },
+
+      hampi: {
+        name:'Hampi', location:'Karnataka, India', rating:4.5, bestTime:'Nov–Feb', temp:'26°C', days:3,
+        currency:'INR', language:'Kannada / English', timezone:'IST', visa:'Not required',
+        price:8000, category:'cultural',
+        about:'A UNESCO World Heritage Site spread across a surreal boulder-strewn landscape. Hampi was the capital of the Vijayanagara Empire and today its temples, bazaars, and royal enclosures tell the story of a lost civilisation. Best explored by bicycle at sunrise.',
+        gallery:[
+          'https://images.unsplash.com/photo-1609920658906-8223bd289001?w=1200&q=80',
+          'https://images.unsplash.com/photo-1599661046827-dacde6976549?w=800&q=80',
+          'https://images.unsplash.com/photo-1587295656905-7545a9d9e3f8?w=800&q=80',
+          'https://images.unsplash.com/photo-1477587458883-47145ed94245?w=800&q=80',
+          'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800&q=80'
+        ],
+        costs:{ Hotel:1200, Food:500, Transport:400, Activities:500, Shopping:300 },
+        attractions:[
+          { name:'Virupaksha Temple', icon:'fa-place-of-worship', desc:'Still-active 7th-century temple.' },
+          { name:'Vittala Temple', icon:'fa-monument', desc:'Famous stone chariot.' },
+          { name:'Matanga Hill', icon:'fa-mountain-sun', desc:'Best sunset viewpoint.' },
+          { name:'Hemakuta Hill', icon:'fa-sun', desc:'Cluster of Jain temples.' }
+        ],
+        tips:[ 'Rent a bicycle — best way to cover the ruins.', 'Start early to avoid the midday heat.', 'Hire a local guide to understand the history.', 'Sunrise from Matanga Hill is unforgettable.' ],
+        emergency:[ { label:'Police', value:'100' }, { label:'Ambulance', value:'108' }, { label:'Tourist Police', value:'1091' }, { label:'Fire', value:'101' } ]
+      }
+    };
+
+    // ============================================
+    // SMART FALLBACK — generates unique content for unknown IDs
+    // ============================================
+    const CATEGORY_TEMPLATES = {
+      beach: {
+        aboutTpl: (n, l) => `${n} is a coastal gem in ${l}, known for its golden sands, warm waters, and laid-back vibe. Spend your days lounging on the beach, trying water sports, and watching spectacular sunsets. Evenings come alive with beach shacks serving fresh seafood.`,
+        costs: { Hotel:2200, Food:900, Transport:500, Activities:800, Shopping:400 },
+        attractions: [
+          { name:'Main Beach', icon:'fa-umbrella-beach', desc:'The most popular stretch of sand.' },
+          { name:'Water Sports Centre', icon:'fa-person-swimming', desc:'Jet ski, parasail, and banana boat rides.' },
+          { name:'Sunset Point', icon:'fa-sun', desc:'Best spot for evening views.' },
+          { name:'Local Fish Market', icon:'fa-fish', desc:'Fresh catch every morning.' }
+        ],
+        tips: ['Carry reef-safe sunscreen.', 'Best visited Oct–Mar.', 'Book beach stays in advance during peak season.', 'Try the local seafood specialities.'],
+        temp:'28°C', currency:'INR', language:'Local / English', visa:'Not required'
+      },
+      mountain: {
+        aboutTpl: (n, l) => `${n} is a scenic mountain destination in ${l}, offering breathtaking Himalayan views, alpine forests, and crisp mountain air. Perfect for trekking, photography, and simply reconnecting with nature. Snowfall transforms it into a winter wonderland.`,
+        costs: { Hotel:1800, Food:700, Transport:600, Activities:900, Shopping:300 },
+        attractions: [
+          { name:'Sunrise Viewpoint', icon:'fa-mountain-sun', desc:'Panoramic views at dawn.' },
+          { name:'Local Monastery', icon:'fa-place-of-worship', desc:'Peaceful hilltop retreat.' },
+          { name:'Trekking Trail', icon:'fa-hiking', desc:'Well-marked paths for all levels.' },
+          { name:'Local Market', icon:'fa-store', desc:'Woolens and handicrafts.' }
+        ],
+        tips: ['Carry warm layers year-round.', 'Acclimatise before high-altitude treks.', 'Book permits online in advance.', 'Try the local mountain cuisine.'],
+        temp:'14°C', currency:'INR', language:'Hindi / Local', visa:'Not required'
+      },
+      cultural: {
+        aboutTpl: (n, l) => `${n} is a heritage-rich destination in ${l}, packed with historic temples, palaces, and monuments. Wander through centuries-old streets, sample regional cuisine, and experience living traditions that continue to shape the region today.`,
+        costs: { Hotel:2000, Food:600, Transport:500, Activities:700, Shopping:800 },
+        attractions: [
+          { name:'Historic Palace', icon:'fa-landmark', desc:'Iconic architectural landmark.' },
+          { name:'Ancient Temple', icon:'fa-place-of-worship', desc:'Active place of worship.' },
+          { name:'Heritage Bazaar', icon:'fa-store', desc:'Traditional crafts and textiles.' },
+          { name:'Local Museum', icon:'fa-building-columns', desc:'Regional history on display.' }
+        ],
+        tips: ['Respect local customs at temples.', 'Hire a guide for historical context.', 'Bargain at bazaars.', 'Dress modestly for heritage sites.'],
+        temp:'24°C', currency:'INR', language:'Local / Hindi', visa:'Not required'
+      },
+      island: {
+        aboutTpl: (n, l) => `${n} is an idyllic island destination in ${l}. Turquoise waters, coral reefs, and pristine beaches define this tropical escape. Ideal for snorkelling, scuba diving, and simply slowing down. Ferry rides between nearby islands are part of the adventure.`,
+        costs: { Hotel:3200, Food:1000, Transport:700, Activities:1800, Shopping:500 },
+        attractions: [
+          { name:'Coral Reef', icon:'fa-fish', desc:'Snorkel or dive above thriving coral.' },
+          { name:'Radhanagar-style Beach', icon:'fa-umbrella-beach', desc:'White sand and clear water.' },
+          { name:'Island Lighthouse', icon:'fa-tower-observation', desc:'Panoramic views of the sea.' },
+          { name:'Ferry Terminal', icon:'fa-ship', desc:'Hop between nearby islands.' }
+        ],
+        tips: ['Book ferries in advance.', 'Bring cash — ATMs are limited.', 'Carry reef-safe sunscreen.', 'Book dives with certified operators.'],
+        temp:'30°C', currency:'INR', language:'Local / English', visa:'Not required for Indians'
+      },
+      adventure: {
+        aboutTpl: (n, l) => `${n} is an adrenaline-packed destination in ${l}. White-water rafting, trekking, paragliding, and bungee jumping attract adventure seekers from around the world. Evenings offer riverside camping and bonfire gatherings under the stars.`,
+        costs: { Hotel:1500, Food:700, Transport:500, Activities:1800, Shopping:200 },
+        attractions: [
+          { name:'Rafting Launch Point', icon:'fa-water', desc:'White-water rafting start point.' },
+          { name:'Trek Base Camp', icon:'fa-person-hiking', desc:'Multi-day trek start.' },
+          { name:'Camping Site', icon:'fa-campground', desc:'Riverside overnight camping.' },
+          { name:'Bungee Platform', icon:'fa-parachute-box', desc:'India\'s highest bungee jumps.' }
+        ],
+        tips: ['Avoid monsoon for water sports.', 'Book activities with registered operators.', 'Carry quick-dry clothing.', 'Basic fitness recommended for treks.'],
+        temp:'18°C', currency:'INR', language:'Hindi / Local', visa:'Not required'
+      },
+      city: {
+        aboutTpl: (n, l) => `${n} is a vibrant city in ${l} where modern life meets historic charm. Explore museums, sample street food, visit heritage landmarks, and discover neighbourhoods that each have their own personality. Ideal for a long weekend of culture and cuisine.`,
+        costs: { Hotel:2500, Food:800, Transport:600, Activities:600, Shopping:900 },
+        attractions: [
+          { name:'City Museum', icon:'fa-building-columns', desc:'Regional history and art.' },
+          { name:'Central Market', icon:'fa-store', desc:'Shopping and street food.' },
+          { name:'Heritage Quarter', icon:'fa-landmark', desc:'Historic neighbourhood walk.' },
+          { name:'City Park', icon:'fa-tree', desc:'Green escape in the heart of town.' }
+        ],
+        tips: ['Use public transport to beat traffic.', 'Visit markets in the morning.', 'Try local street food.', 'Book museum tickets online.'],
+        temp:'25°C', currency:'INR', language:'Local / English', visa:'Not required'
+      },
+      nature: {
+        aboutTpl: (n, l) => `${n} is a nature lover\'s paradise in ${l}. Lush forests, misty hills, and winding rivers make this a refreshing escape from city life. Perfect for birdwatching, nature walks, and slow travel. Morning mist over the valley is unmissable.`,
+        costs: { Hotel:2000, Food:700, Transport:600, Activities:700, Shopping:300 },
+        attractions: [
+          { name:'Nature Reserve', icon:'fa-tree', desc:'Protected forest with wildlife.' },
+          { name:'Viewpoint', icon:'fa-mountain-sun', desc:'Panoramic valley views.' },
+          { name:'Waterfall', icon:'fa-water', desc:'Seasonal waterfall trek.' },
+          { name:'Tea / Coffee Estate', icon:'fa-leaf', desc:'Working plantation tour.' }
+        ],
+        tips: ['Carry insect repellent.', 'Best visited post-monsoon.', 'Book forest permits in advance.', 'Wear comfortable walking shoes.'],
+        temp:'22°C', currency:'INR', language:'Local / Hindi', visa:'Not required'
+      }
+    };
+
+    function guessCategory(name) {
+      const n = (name || '').toLowerCase();
+      if (/beach|goa|pondi|palolem|coast/.test(n)) return 'beach';
+      if (/manali|munnar|darjeeling|ladak|alps|hill/.test(n)) return 'mountain';
+      if (/jaipur|hampi|udaipur|kyoto|rajasthan|temple|fort|palace/.test(n)) return 'cultural';
+      if (/andaman|island|bali|maldives/.test(n)) return 'island';
+      if (/rishikesh|trek|ladak|adventure|rafting/.test(n)) return 'adventure';
+      if (/mumbai|delhi|bangalore|tokyo|paris|dubai|city/.test(n)) return 'city';
+      return 'nature';
+    }
+
+    function buildFallback(id, base) {
+      const name = (base && base.name) || (id ? id.charAt(0).toUpperCase() + id.slice(1) : 'Destination');
+      const location = (base && base.location) || 'India';
+      const category = (base && base.category) || guessCategory(name);
+      const tmpl = CATEGORY_TEMPLATES[category] || CATEGORY_TEMPLATES.nature;
+      const gallery = base && base.gallery ? base.gallery : [
+        (base && base.image) || 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1200&q=80',
+        'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80',
+        'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80',
+        'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80',
+        'https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?w=800&q=80'
+      ];
+
+      return {
+        name,
+        location,
+        category,
+        rating: (base && base.rating) || 4.5,
+        bestTime: (base && base.bestTime) || 'Oct–Mar',
+        temp: (base && base.temp) || tmpl.temp,
+        days: (base && base.days) || 4,
+        price: (base && base.price) || 15000,
+        currency: tmpl.currency,
+        language: tmpl.language,
+        timezone: 'IST',
+        visa: tmpl.visa,
+        about: tmpl.aboutTpl(name, location),
+        gallery,
+        costs: tmpl.costs,
+        attractions: tmpl.attractions,
+        tips: tmpl.tips,
+        emergency: [
+          { label:'Police', value:'100' },
+          { label:'Ambulance', value:'108' },
+          { label:'Tourist Police', value:'1091' },
+          { label:'Fire', value:'101' }
+        ]
+      };
+    }
+
+    const COST_META = {
+      Hotel:      { icon:'fa-hotel',        color:'#14B8A6', bg:'rgba(20,184,166,0.12)' },
+      Food:       { icon:'fa-utensils',     color:'#F59E0B', bg:'rgba(245,158,11,0.12)' },
+      Transport:  { icon:'fa-car',          color:'#38BDF8', bg:'rgba(56,189,248,0.12)' },
+      Activities: { icon:'fa-hiking',       color:'#8B5CF6', bg:'rgba(139,92,246,0.12)' },
+      Shopping:   { icon:'fa-shopping-bag', color:'#EC4899', bg:'rgba(236,72,153,0.12)' }
+    };
+
+    let dest = null;
+
+    function getId() {
+      return (new URLSearchParams(window.location.search).get('id') || 'goa').toLowerCase();
+    }
+
+    async function load() {
+      const id = getId();
+
+      // Try API first
+      let base = null;
+      try {
+        if (window.API && API.destinations && API.destinations.getById) {
+          const r = await API.destinations.getById(id);
+          base = (r && (r.data || r)) || null;
+        } else if (window.API && API.destinations && API.destinations.getAll) {
+          const r = await API.destinations.getAll();
+          const arr = Array.isArray(r) ? r : (r && Array.isArray(r.data) ? r.data : []);
+          base = arr.find(d => d._id === id || d.id === id) || null;
+        }
+      } catch (e) { /* fall through */ }
+
+      // Priority: hardcoded DETAILS > API > generated fallback
+      if (DETAILS[id]) {
+        dest = {
+          _id: id,
+          ...DETAILS[id],
+          // Allow API to override image + rating if provided
+          // Known destination records must not be overwritten by a mismatched API result.
+          image: DETAILS[id].gallery[0],
+          name: DETAILS[id].name,
+          location: DETAILS[id].location
+        };
+      } else {
+        dest = { _id: id, ...buildFallback(id, base) };
+      }
+
+      render();
+    }
+
+    function render() {
+      if (!dest) return;
+      document.title = dest.name + ' - SmartTravel';
+
+      document.getElementById('dtHero').style.backgroundImage = `url('${dest.gallery[0]}')`;
+      document.getElementById('dtLocation').textContent = dest.location;
+      document.getElementById('dtName').textContent = dest.name;
+      document.getElementById('dtDesc').textContent = dest.about.split('.')[0] + '.';
+      document.getElementById('dtRating').innerHTML = `<i class="fas fa-star" style="color:#FBBF24;font-size:0.85rem;"></i> ${dest.rating}`;
+      document.getElementById('dtBest').textContent = dest.bestTime;
+      document.getElementById('dtTemp').textContent = dest.temp;
+      document.getElementById('dtDays').textContent = dest.days + ' days';
+      document.getElementById('dtCurrency').textContent = dest.currency;
+
+      document.getElementById('dtGallery').innerHTML = dest.gallery.slice(0, 5).map((img, i) => `
+        <div onclick="openGallery(${i})"><img src="${img}" alt="${dest.name} photo ${i+1}" onerror="this.src='https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=800&q=80'"></div>
+      `).join('');
+
+      document.getElementById('dtAbout').textContent = dest.about;
+
+      let total = 0;
+      document.getElementById('dtCostGrid').innerHTML = Object.entries(dest.costs).map(([k, v]) => {
+        total += v;
+        const meta = COST_META[k] || COST_META.Activities;
+        return `
+          <div class="dt-cost-cell">
+            <div class="dt-cost-cell-icon" style="background:${meta.bg};color:${meta.color};">
+              <i class="fas ${meta.icon}"></i>
+            </div>
+            <div>
+              <div class="dt-cost-cell-amount">₹${v.toLocaleString()}</div>
+              <div class="dt-cost-cell-label">${k}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('dtDailyTotal').textContent = '₹' + total.toLocaleString();
+
+      document.getElementById('dtAttractions').innerHTML = dest.attractions.map(a => `
+        <div class="dt-attr">
+          <div class="dt-attr-icon"><i class="fas ${a.icon}"></i></div>
+          <div style="flex:1;">
+            <div style="font-weight:700;font-size:0.95rem;">${a.name}</div>
+            <div style="font-size:0.85rem;color:var(--text-secondary);margin-top:3px;">${a.desc}</div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('dtTips').innerHTML = dest.tips.map(t => `
+        <div style="display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:var(--bg-alt);border-radius:12px;">
+          <i class="fas fa-check-circle" style="color:var(--turquoise);margin-top:2px;"></i>
+          <span style="font-size:0.88rem;line-height:1.5;">${t}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('dtMapName').textContent = dest.name;
+      document.getElementById('dtMapLoc').textContent = dest.location;
+
+      document.getElementById('dtPrice').textContent = '₹' + (dest.price || 0).toLocaleString();
+      document.getElementById('dtDayTag').textContent = dest.days + ' days';
+      document.getElementById('dtWeatherCity').textContent = dest.name;
+      document.getElementById('dtWeatherTemp').textContent = (dest.temp || '25°C').replace('°C', '°');
+      document.getElementById('dtInfoCurrency').textContent = dest.currency;
+      document.getElementById('dtInfoLang').textContent = dest.language;
+      document.getElementById('dtInfoTz').textContent = dest.timezone;
+      document.getElementById('dtInfoVisa').textContent = dest.visa;
+
+      document.getElementById('dtEmergency').innerHTML = dest.emergency.map(e => `
+        <a href="tel:${e.value}" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--bg-alt);border-radius:10px;text-decoration:none;color:inherit;">
+          <span style="font-size:0.82rem;font-weight:600;">${e.label}</span>
+          <span style="font-weight:800;color:var(--danger);font-size:0.9rem;">
+            <i class="fas fa-phone" style="font-size:0.75rem;margin-right:4px;"></i>${e.value}
+          </span>
+        </a>
+      `).join('');
+
+      let fav = false;
+      try {
+        if (window.Store && typeof Store.isFavourite === 'function') fav = !!Store.isFavourite(dest._id);
+        else {
+          const list = JSON.parse(localStorage.getItem('st_favourites')) || [];
+          fav = list.some(x => (x.id || x._id) === dest._id);
+        }
+      } catch (e) {}
+      updateFavUI(fav);
+
+      if (window.innerWidth < 992) {
+        const row = document.querySelector('.dt-row');
+        if (row) row.style.gridTemplateColumns = '1fr';
+      }
+    }
+
+    function updateFavUI(fav) {
+      const icon = document.getElementById('dtFavIcon');
+      const text = document.getElementById('dtFavText');
+      const btn = document.getElementById('dtFavBtn');
+      if (fav) {
+        icon.style.color = 'var(--pink)';
+        text.textContent = 'Saved';
+        btn.style.borderColor = 'var(--pink)';
+        btn.style.color = 'var(--pink)';
+      } else {
+        icon.style.color = '';
+        text.textContent = 'Save to Favourites';
+        btn.style.borderColor = '';
+        btn.style.color = '';
+      }
+    }
+
+    async function toggleFav() {
+      if (!dest) return;
+      try {
+        let added;
+        if (window.Store && typeof Store.toggleFavourite === 'function') {
+          added = await Store.toggleFavourite({ id: dest._id, name: dest.name, image: dest.image });
+        } else {
+          const list = JSON.parse(localStorage.getItem('st_favourites')) || [];
+          const idx = list.findIndex(x => (x.id || x._id) === dest._id);
+          if (idx >= 0) { list.splice(idx, 1); added = false; }
+          else { list.push({ id: dest._id, name: dest.name, image: dest.image }); added = true; }
+          localStorage.setItem('st_favourites', JSON.stringify(list));
+        }
+        updateFavUI(added);
+        Toast.show(added ? '❤️ Saved to favourites' : 'Removed from favourites', added ? 'success' : 'info');
+      } catch (e) { Toast.show('Failed', 'error'); }
+    }
+
+    function openGallery(i) {
+      const img = dest.gallery[i];
+      const overlay = document.createElement('div');
+      overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;cursor:zoom-out;';
+      overlay.innerHTML = `<img src="${img}" style="max-width:100%;max-height:100%;border-radius:12px;">`;
+      overlay.onclick = () => overlay.remove();
+      document.body.appendChild(overlay);
+    }
+
+    async function boot() {
+      const sb = document.getElementById('sidebar-placeholder');
+      if (window.loadAllData) { try { await loadAllData(); } catch(e){ console.warn(e); } }
+      let done = false;
+      const start = () => { if (done) return; done = true; load(); };
+      const wait = setInterval(() => {
+        if (sb && sb.children.length) { clearInterval(wait); start(); }
+      }, 40);
+      setTimeout(() => { clearInterval(wait); start(); }, 1500);
+    }
+
+    document.addEventListener('DOMContentLoaded', boot);
+  </script>
+</body>
+</html>

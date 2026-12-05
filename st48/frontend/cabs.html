@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Book Cab - SmartTravel</title>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+
+  <link
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+    rel="stylesheet"
+  >
+
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/premium.css" rel="stylesheet">
+  <link href="css/dark-mode.css" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+  <aside class="sidebar" id="sidebar-placeholder"></aside>
+
+  <div class="sidebar-overlay"></div>
+
+  <div class="main-content">
+
+    <div class="topbar" id="topbar-placeholder"></div>
+
+    <div class="page-content">
+
+      <div class="page-header">
+        <h1 class="page-title">🚕 Book a Cab</h1>
+        <p class="page-subtitle">
+          Get an instant fare estimate
+        </p>
+      </div>
+
+      <div style="max-width:800px;margin:0 auto;">
+
+        <!-- ROUTE INPUT -->
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-body">
+
+            <div class="form-group">
+
+              <label class="form-label">
+                <i
+                  class="fas fa-circle-dot"
+                  style="color:var(--turquoise);"
+                ></i>
+
+                Pickup
+              </label>
+
+              <input
+                class="form-control"
+                id="pickup"
+                value="Mumbai"
+                onchange="updateSum()"
+                placeholder="Enter pickup location"
+              >
+
+            </div>
+
+
+            <div
+              class="form-group"
+              style="margin-bottom:0;"
+            >
+
+              <label class="form-label">
+
+                <i
+                  class="fas fa-map-pin"
+                  style="color:var(--danger);"
+                ></i>
+
+                Drop
+
+              </label>
+
+              <input
+                class="form-control"
+                id="dropoff"
+                value="Goa"
+                onchange="updateSum()"
+                placeholder="Enter drop location"
+              >
+
+            </div>
+
+          </div>
+        </div>
+
+
+        <!-- VEHICLES -->
+        <h3 style="margin-bottom:16px;">
+          Choose Your Ride
+        </h3>
+
+        <div
+          id="vehicles"
+          style="
+            display:grid;
+            grid-template-columns:
+              repeat(auto-fit,minmax(150px,1fr));
+            gap:16px;
+            margin-bottom:20px;
+          "
+        ></div>
+
+
+        <!-- FARE -->
+        <div
+          class="card"
+          style="margin-bottom:20px;"
+        >
+
+          <div class="card-body">
+
+            <h3 style="margin-bottom:16px;">
+              Fare Estimate
+            </h3>
+
+
+            <!-- DISTANCE -->
+            <div
+              style="
+                display:flex;
+                justify-content:space-between;
+                padding:8px 0;
+              "
+            >
+
+              <span>Distance:</span>
+
+              <strong id="sumDistance">
+                Calculating...
+              </strong>
+
+            </div>
+
+
+            <!-- VEHICLE -->
+            <div
+              style="
+                display:flex;
+                justify-content:space-between;
+                padding:8px 0;
+              "
+            >
+
+              <span>Vehicle:</span>
+
+              <strong id="sumVehicle">
+                Economy
+              </strong>
+
+            </div>
+
+
+            <!-- RATE -->
+            <div
+              style="
+                display:flex;
+                justify-content:space-between;
+                padding:8px 0;
+              "
+            >
+
+              <span>Rate:</span>
+
+              <strong id="sumRate">
+                ₹15/km
+              </strong>
+
+            </div>
+
+
+            <!-- TOTAL -->
+            <div
+              style="
+                display:flex;
+                justify-content:space-between;
+                padding:16px 0;
+                font-size:1.1rem;
+                font-weight:700;
+                border-top:1px solid var(--border);
+              "
+            >
+
+              <span>
+                Total (incl. 5% tax):
+              </span>
+
+              <span
+                id="sumTotal"
+                style="color:var(--turquoise);"
+              >
+                —
+              </span>
+
+            </div>
+
+
+            <!-- BOOK -->
+            <button
+              id="bookCabButton"
+              class="btn btn-primary"
+              style="width:100%;"
+              onclick="bookCab()"
+            >
+
+              <i class="fas fa-check-circle"></i>
+
+              Confirm Booking
+
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- PROJECT SCRIPTS -->
+
+<script src="js/api.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/main.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/sync.js"></script>
+
+
+<script>
+
+/* =========================================================
+   VEHICLES
+========================================================= */
+
+const VEHICLES = [
+
+  {
+    id: 'economy',
+    name: 'Economy',
+    icon: 'fa-car',
+    rate: 15,
+    seats: 4
+  },
+
+  {
+    id: 'sedan',
+    name: 'Sedan',
+    icon: 'fa-car-side',
+    rate: 18,
+    seats: 4
+  },
+
+  {
+    id: 'suv',
+    name: 'SUV',
+    icon: 'fa-truck-pickup',
+    rate: 22,
+    seats: 6
+  },
+
+  {
+    id: 'premium',
+    name: 'Premium',
+    icon: 'fa-car',
+    rate: 30,
+    seats: 4
+  }
+
+];
+
+
+/* =========================================================
+   STATE
+========================================================= */
+
+let selected = 'economy';
+
+let currentDistance = null;
+
+let calculating = false;
+
+
+/* =========================================================
+   GET DISTANCE FROM BACKEND
+========================================================= */
+
+async function getDistance() {
+
+  const pickup =
+    (
+      document.getElementById('pickup').value || ''
+    ).trim();
+
+  const dropoff =
+    (
+      document.getElementById('dropoff').value || ''
+    ).trim();
+
+
+  if (!pickup || !dropoff) {
+
+    throw new Error(
+      'Please enter both pickup and drop locations.'
+    );
+
+  }
+
+
+  if (
+    pickup.toLowerCase() ===
+    dropoff.toLowerCase()
+  ) {
+
+    throw new Error(
+      'Pickup and drop cannot be the same place.'
+    );
+
+  }
+
+
+  const url =
+    'http://localhost:5000/api/routes/distance' +
+    '?from=' +
+    encodeURIComponent(pickup) +
+    '&to=' +
+    encodeURIComponent(dropoff);
+
+
+  const response =
+    await fetch(url);
+
+
+  let data = null;
+
+
+  try {
+
+    data = await response.json();
+
+  } catch {
+
+    throw new Error(
+      'Invalid response from distance server.'
+    );
+
+  }
+
+
+  if (!response.ok) {
+
+    throw new Error(
+      data?.message ||
+      data?.error ||
+      'Unable to calculate distance.'
+    );
+
+  }
+
+
+  const distance =
+    Number(data.distanceKm);
+
+
+  if (
+    !Number.isFinite(distance) ||
+    distance <= 0
+  ) {
+
+    throw new Error(
+      'Invalid distance returned by server.'
+    );
+
+  }
+
+
+  currentDistance = distance;
+
+  return distance;
+
+}
+
+
+/* =========================================================
+   RENDER VEHICLES
+========================================================= */
+
+function render() {
+
+  const container =
+    document.getElementById('vehicles');
+
+
+  container.innerHTML =
+    VEHICLES.map(vehicle => {
+
+      const active =
+        selected === vehicle.id;
+
+
+      return `
+
+        <div
+          class="card"
+          onclick="selectVehicle('${vehicle.id}')"
+
+          style="
+            cursor:pointer;
+            text-align:center;
+            padding:20px;
+
+            border:2px solid
+            ${active
+              ? 'var(--turquoise)'
+              : 'var(--border)'};
+
+            background:
+            ${active
+              ? 'var(--turquoise-soft)'
+              : 'var(--card)'};
+
+            transition:all .2s;
+          "
+        >
+
+          <i
+            class="fas ${vehicle.icon}"
+
+            style="
+              font-size:2rem;
+              color:var(--turquoise);
+              margin-bottom:12px;
+              display:block;
+            "
+          ></i>
+
+
+          <div
+            style="
+              font-weight:700;
+              margin-bottom:6px;
+            "
+          >
+            ${vehicle.name}
+          </div>
+
+
+          <div
+            style="
+              font-size:.8rem;
+              color:var(--text-muted);
+              margin-bottom:10px;
+            "
+          >
+
+            <i class="fas fa-user"></i>
+
+            ${vehicle.seats} seats
+
+          </div>
+
+
+          <div
+            style="
+              font-size:1.3rem;
+              font-weight:800;
+              color:var(--turquoise);
+            "
+          >
+            ₹${vehicle.rate}/km
+          </div>
+
+        </div>
+
+      `;
+
+    }).join('');
+
+
+  updateSum();
+
+}
+
+
+/* =========================================================
+   SELECT VEHICLE
+========================================================= */
+
+function selectVehicle(id) {
+
+  selected = id;
+
+  render();
+
+}
+
+
+/* =========================================================
+   UPDATE FARE
+========================================================= */
+
+async function updateSum() {
+
+  if (calculating) {
+    return;
+  }
+
+
+  const vehicle =
+    VEHICLES.find(
+      item => item.id === selected
+    );
+
+
+  if (!vehicle) {
+    return;
+  }
+
+
+  const distanceElement =
+    document.getElementById('sumDistance');
+
+  const vehicleElement =
+    document.getElementById('sumVehicle');
+
+  const rateElement =
+    document.getElementById('sumRate');
+
+  const totalElement =
+    document.getElementById('sumTotal');
+
+
+  vehicleElement.textContent =
+    vehicle.name;
+
+
+  rateElement.textContent =
+    `₹${vehicle.rate}/km`;
+
+
+  distanceElement.textContent =
+    'Calculating...';
+
+
+  totalElement.textContent =
+    '—';
+
+
+  calculating = true;
+
+
+  try {
+
+    const distance =
+      await getDistance();
+
+
+    const base =
+      vehicle.rate * distance;
+
+
+    const tax =
+      Math.round(base * 0.05);
+
+
+    const total =
+      base + tax;
+
+
+    distanceElement.textContent =
+      distance.toLocaleString('en-IN') +
+      ' km';
+
+
+    totalElement.textContent =
+      Utils.formatCurrency(total);
+
+
+  } catch (error) {
+
+    currentDistance = null;
+
+
+    distanceElement.textContent =
+      'Unavailable';
+
+
+    totalElement.textContent =
+      '—';
+
+
+    console.warn(
+      'Cab distance:',
+      error.message
+    );
+
+  } finally {
+
+    calculating = false;
+
+  }
+
+}
+
+
+/* =========================================================
+   BOOK CAB
+========================================================= */
+
+async function bookCab() {
+
+  const pickup =
+    document.getElementById('pickup')
+      .value
+      .trim();
+
+
+  const dropoff =
+    document.getElementById('dropoff')
+      .value
+      .trim();
+
+
+  if (!pickup || !dropoff) {
+
+    Toast.show(
+      'Please enter pickup and drop locations.',
+      'error'
+    );
+
+    return;
+
+  }
+
+
+  const vehicle =
+    VEHICLES.find(
+      item => item.id === selected
+    );
+
+
+  if (!vehicle) {
+
+    Toast.show(
+      'Please select a vehicle.',
+      'error'
+    );
+
+    return;
+
+  }
+
+
+  let distance;
+
+
+  try {
+
+    distance =
+      await getDistance();
+
+  } catch (error) {
+
+    Toast.show(
+      error.message,
+      'error'
+    );
+
+    return;
+
+  }
+
+
+  const base =
+    vehicle.rate * distance;
+
+
+  const tax =
+    Math.round(base * 0.05);
+
+
+  const total =
+    base + tax;
+
+
+  const activeTripId =
+    localStorage.getItem(
+      'st_active_trip_id'
+    ) || '';
+
+
+  const today =
+    new Date()
+      .toISOString()
+      .split('T')[0];
+
+
+  const booking = {
+
+    id:
+      'b_' + Date.now(),
+
+    bookingType:
+      'Cab',
+
+    type:
+      'Cab',
+
+    destination:
+      `${pickup} → ${dropoff}`,
+
+    price:
+      total,
+
+    amount:
+      total,
+
+    status:
+      'confirmed',
+
+    icon:
+      'fa-taxi',
+
+    provider:
+      vehicle.name,
+
+    operator:
+      vehicle.name,
+
+    notes:
+      `Distance: ${distance} km`,
+
+    from:
+      pickup,
+
+    bookingDate:
+      today,
+
+    tripId:
+      activeTripId
+
+  };
+
+
+  const button =
+    document.getElementById(
+      'bookCabButton'
+    );
+
+
+  if (button) {
+
+    button.disabled = true;
+
+    button.innerHTML = `
+      <i class="fas fa-spinner fa-spin"></i>
+      Booking...
+    `;
+
+  }
+
+
+  try {
+
+    /*
+      Store.addBooking() sends the booking
+      to the backend.
+
+      The backend now automatically creates
+      the linked expense.
+
+      Therefore DO NOT create another
+      expense here.
+    */
+
+    if (
+      window.Store &&
+      typeof Store.addBooking === 'function'
+    ) {
+
+      await Store.addBooking(
+        booking
+      );
+
+    } else {
+
+      /*
+        Local fallback only.
+        No separate expense is created.
+      */
+
+      const list =
+        JSON.parse(
+          localStorage.getItem(
+            'st_bookings'
+          )
+        ) || [];
+
+
+      list.push(booking);
+
+
+      localStorage.setItem(
+        'st_bookings',
+        JSON.stringify(list)
+      );
+
+    }
+
+
+    Toast.show(
+      `Booked ${vehicle.name}!`,
+      'success'
+    );
+
+
+    setTimeout(
+      () => {
+        location.href =
+          'bookings.html';
+      },
+      800
+    );
+
+
+  } catch (error) {
+
+    console.error(
+      'Cab booking error:',
+      error
+    );
+
+
+    Toast.show(
+      error.message ||
+      'Unable to complete booking.',
+      'error'
+    );
+
+
+    if (button) {
+
+      button.disabled = false;
+
+      button.innerHTML = `
+        <i class="fas fa-check-circle"></i>
+        Confirm Booking
+      `;
+
+    }
+
+  }
+
+}
+
+
+/* =========================================================
+   PAGE LOAD
+========================================================= */
+
+document.addEventListener(
+  'DOMContentLoaded',
+  async () => {
+
+    try {
+
+      if (window.loadAllData) {
+
+        await loadAllData();
+
+      }
+
+    } catch (error) {
+
+      console.warn(
+        'Initial sync failed:',
+        error.message
+      );
+
+    }
+
+
+    render();
+
+  }
+);
+
+</script>
+
+</body>
+</html>

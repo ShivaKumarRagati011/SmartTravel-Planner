@@ -1,0 +1,328 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - SmartTravel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/premium.css" rel="stylesheet">
+  <link href="css/dark-mode.css" rel="stylesheet">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar-placeholder"></aside>
+    <div class="sidebar-overlay"></div>
+
+    <div class="main-content">
+      <div class="topbar" id="topbar-placeholder"></div>
+
+      <div class="page-content">
+
+        <div class="pr-hero" id="heroBanner" style="background-image:url('https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=1600&q=80');margin-bottom:22px;">
+          <div class="pr-hero-inner">
+            <span class="pr-hero-chip"><i class="fas fa-sun"></i> <span id="greetTime">Good Morning</span></span>
+            <h1 id="greetName">Hello, Traveler 👋</h1>
+            <p>Your next adventure is waiting. Here's everything happening with your trips today.</p>
+
+            <div class="pr-hero-actions">
+              <a href="planner.html" class="btn btn-orange"><i class="fas fa-wand-magic-sparkles"></i> Plan New Trip</a>
+              <a href="explore.html" class="btn btn-ghost"><i class="fas fa-compass"></i> Explore</a>
+              <button class="btn btn-ghost" onclick="openQuickExpense()"><i class="fas fa-plus"></i> Quick Expense</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pr-kpis" style="margin-bottom:22px;">
+          <div class="pr-kpi">
+            <div class="pr-kpi-icon" style="background:var(--turquoise-soft);color:var(--turquoise);"><i class="fas fa-globe-americas"></i></div>
+            <div class="pr-kpi-value" id="kpiCountries">0</div>
+            <div class="pr-kpi-label">Countries Visited</div>
+            <div class="pr-kpi-trend up"><i class="fas fa-arrow-trend-up"></i> +2 this year</div>
+          </div>
+          <div class="pr-kpi">
+            <div class="pr-kpi-icon" style="background:var(--orange-soft);color:var(--orange);"><i class="fas fa-suitcase-rolling"></i></div>
+            <div class="pr-kpi-value" id="kpiTrips">0</div>
+            <div class="pr-kpi-label">Trips Completed</div>
+            <div class="pr-kpi-trend up"><i class="fas fa-arrow-trend-up"></i> On track</div>
+          </div>
+          <div class="pr-kpi">
+            <div class="pr-kpi-icon" style="background:var(--sky-soft);color:var(--sky);"><i class="fas fa-route"></i></div>
+            <div class="pr-kpi-value" id="kpiDistance">0 km</div>
+            <div class="pr-kpi-label">Total Distance</div>
+            <div class="pr-kpi-trend up"><i class="fas fa-arrow-trend-up"></i> This year</div>
+          </div>
+          <div class="pr-kpi">
+            <div class="pr-kpi-icon" style="background:rgba(139,92,246,0.12);color:var(--purple);"><i class="fas fa-wallet"></i></div>
+            <div class="pr-kpi-value" id="kpiSpend">₹0</div>
+            <div class="pr-kpi-label">Total Travel Spend</div>
+            <div class="pr-kpi-trend" id="kpiSpendTrend"><i class="fas fa-arrow-trend-down"></i> Within budget</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:22px;">
+          <div class="card-body" style="padding:20px;">
+            <div class="pr-section-title" style="margin-bottom:16px;">
+              <i class="fas fa-bolt" style="color:var(--orange);"></i>
+              <span style="font-size:1rem;">Quick Actions</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;">
+              <a href="planner.html" class="pr-qa" data-color="turq"><i class="fas fa-wand-magic-sparkles"></i><span>Plan Trip</span></a>
+              <a href="explore.html" class="pr-qa" data-color="sky"><i class="fas fa-compass"></i><span>Explore</span></a>
+              <a href="expenses.html" class="pr-qa" data-color="orange"><i class="fas fa-receipt"></i><span>Add Expense</span></a>
+              <a href="packing.html" class="pr-qa" data-color="purple"><i class="fas fa-clipboard-list"></i><span>Packing</span></a>
+              <a href="emergency.html" class="pr-qa" data-color="pink"><i class="fas fa-triangle-exclamation"></i><span>Emergency</span></a>
+            </div>
+          </div>
+        </div>
+
+        <style>
+          .pr-qa { display:flex; flex-direction:column; align-items:center; gap:8px; padding:16px 10px; border-radius:14px; background:var(--bg-alt); color:var(--text); font-weight:600; font-size:0.82rem; transition:var(--t); text-align:center; }
+          .pr-qa i { font-size:1.4rem; }
+          .pr-qa:hover { transform:translateY(-4px); background:var(--grad-primary); color:#fff; }
+          .pr-qa[data-color="orange"]:hover { background:var(--grad-sunset); }
+          .pr-qa[data-color="sky"]:hover    { background:linear-gradient(135deg,#38BDF8,#0EA5E9); }
+          .pr-qa[data-color="purple"]:hover { background:linear-gradient(135deg,#8B5CF6,#EC4899); }
+          .pr-qa[data-color="pink"]:hover   { background:linear-gradient(135deg,#EC4899,#BE185D); }
+        </style>
+
+        <div class="pr-dash">
+
+          <div class="pr-span-8">
+            <div class="card" style="border:none;">
+              <div class="pr-hero" id="upcomingHero" style="min-height:260px;background-image:url('https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=1400&q=80');">
+                <div class="pr-hero-inner">
+                  <span class="pr-hero-chip"><i class="fas fa-plane-departure"></i> Upcoming Trip</span>
+                  <h2 id="utTitle" style="font-size:1.8rem;">No upcoming trips yet</h2>
+                  <p id="utSub" style="margin-bottom:16px;">Plan your next adventure to see it here.</p>
+                  <div class="pr-countdown" id="utCountdown"></div>
+                  <div class="pr-hero-actions" id="utActions">
+                    <a href="planner.html" class="btn btn-orange"><i class="fas fa-wand-magic-sparkles"></i> Plan a Trip</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pr-span-4">
+            <div class="pr-weather" style="margin-bottom:16px;">
+              <div class="pr-weather-inner" id="weatherWidget">
+                <div style="padding:20px;text-align:center;color:rgba(255,255,255,0.8);font-size:0.85rem;">
+                  <i class="fas fa-spinner fa-spin"></i> Loading weather…
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-body" style="padding:18px;">
+                <div style="font-size:0.95rem;font-weight:800;margin-bottom:12px;">
+                  <i class="fas fa-bell" style="color:var(--orange);"></i> Reminders
+                </div>
+                <div id="reminderList"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pr-span-7">
+            <div class="card" style="height:100%;">
+              <div class="card-body">
+                <div class="pr-between" style="margin-bottom:6px;">
+                  <div class="pr-section-title" style="margin:0;">
+                    <i class="fas fa-chart-column" style="color:var(--turquoise);"></i>
+                    <span style="font-size:1rem;">Spending — Last 7 Days</span>
+                  </div>
+                  <span class="pr-tag turq" id="weekSpendTag">₹0</span>
+                </div>
+                <div class="pr-section-sub">Daily expense breakdown</div>
+                <div class="pr-bars" id="spendBars"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pr-span-5">
+            <div class="card" style="height:100%;">
+              <div class="card-body">
+                <div class="pr-section-title" style="margin-bottom:6px;">
+  <i class="fas fa-circle-notch" style="color:var(--orange);"></i>
+  <span style="font-size:1rem;">Budget Used vs Remaining</span>
+</div>
+
+<div class="pr-section-sub">Across all active trips</div>
+
+<div id="budgetAlert"
+     style="margin-top:14px;margin-bottom:14px;padding:14px 16px;border-radius:12px;
+            border:1px solid var(--border);display:none;">
+</div>
+                <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:center;margin-top:10px;">
+                  <div class="pr-donut" id="budgetDonut">
+                    <svg width="180" height="180" viewBox="0 0 180 180">
+                      <circle cx="90" cy="90" r="70" fill="none" stroke="var(--bg-alt)" stroke-width="18"/>
+                      <circle id="donutArc" cx="90" cy="90" r="70" fill="none"
+                              stroke="url(#donutGrad)" stroke-width="18"
+                              stroke-linecap="round"
+                              stroke-dasharray="439.8"
+                              stroke-dashoffset="439.8"
+                              style="transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1);"/>
+                      <defs>
+                        <linearGradient id="donutGrad" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stop-color="#0EA5E9"/>
+                          <stop offset="100%" stop-color="#14B8A6"/>
+                        </linearGradient>
+                      </defs>
+                    </svg>
+                    <div class="pr-donut-center">
+                      <div class="pr-donut-value" id="donutPct">0%</div>
+                      <div class="pr-donut-label">Used</div>
+                    </div>
+                  </div>
+                  <div style="flex:1;min-width:140px;">
+                    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+                      <span style="color:var(--text-secondary);font-size:0.82rem;">Budget</span>
+                      <strong id="bdBudget" style="font-size:0.9rem;">₹0</strong>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+                      <span style="color:var(--text-secondary);font-size:0.82rem;">Spent</span>
+                      <strong id="bdSpent" style="font-size:0.9rem;color:var(--orange);">₹0</strong>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;padding:8px 0;">
+                      <span style="color:var(--text-secondary);font-size:0.82rem;">Remaining</span>
+                      <strong id="bdLeft" style="font-size:0.9rem;color:var(--success);">₹0</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pr-span-8">
+            <div class="pr-between" style="margin-bottom:14px;">
+              <div>
+                <div class="pr-section-title" style="margin:0;">
+                  <i class="fas fa-plane-departure" style="color:var(--turquoise);"></i>
+                  <span style="font-size:1.05rem;">Your Recent Trips</span>
+                </div>
+                <div class="pr-section-sub" style="margin:4px 0 0;">Continue planning or review past adventures</div>
+              </div>
+              <a href="my-trips.html" class="btn btn-outline btn-sm">View All <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div id="recentTrips" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;"></div>
+          </div>
+
+          <div class="pr-span-4">
+            <div class="card" style="margin-bottom:16px;">
+              <div class="card-body" style="padding:20px;">
+                <div class="pr-between" style="margin-bottom:14px;">
+                  <div style="font-weight:800;font-size:0.95rem;">
+                    <i class="fas fa-clipboard-list" style="color:var(--purple);"></i> Packing
+                  </div>
+                  <a href="packing.html" class="pr-tag purple" style="text-decoration:none;">Open</a>
+                </div>
+                <div class="pr-meter">
+                  <div class="pr-between">
+                    <span style="font-size:0.82rem;color:var(--text-secondary);" id="packLabel">0 / 0 items packed</span>
+                    <strong id="packPct" style="font-size:0.9rem;color:var(--turquoise);">0%</strong>
+                  </div>
+                  <div class="pr-meter-track"><div class="pr-meter-fill" id="packFill" style="width:0%;"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-body" style="padding:20px;">
+                <div class="pr-between" style="margin-bottom:14px;">
+                  <div style="font-weight:800;font-size:0.95rem;">
+                    <i class="fas fa-users" style="color:var(--sky);"></i> Group Split
+                  </div>
+                  <a href="group-split.html" class="pr-tag sky" style="text-decoration:none;">Open</a>
+                </div>
+                <div class="pr-avatars" style="margin-bottom:14px;">
+                  <div class="pr-avatar">RS</div>
+                  <div class="pr-avatar orange">SK</div>
+                  <div class="pr-avatar sky">AM</div>
+                  <div class="pr-avatar purple">PP</div>
+                  <div class="pr-avatar more">+2</div>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+                  <span style="color:var(--text-secondary);font-size:0.82rem;">Group Total</span>
+                  <strong id="gsTotal" style="font-size:0.9rem;">₹0</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:8px 0;">
+                  <span style="color:var(--text-secondary);font-size:0.82rem;">You Owe</span>
+                  <strong id="gsOwe" style="font-size:0.9rem;color:var(--danger);">₹0</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pr-span-6">
+            <div class="card" style="height:100%;">
+              <div class="card-body">
+                <div class="pr-between" style="margin-bottom:14px;">
+                  <div class="pr-section-title" style="margin:0;">
+                    <i class="fas fa-ticket-alt" style="color:var(--sky);"></i>
+                    <span style="font-size:1rem;">Upcoming Bookings</span>
+                  </div>
+                  <a href="bookings.html" class="btn btn-outline btn-sm">All</a>
+                </div>
+                <div id="bookingList"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pr-span-6">
+            <div class="card" style="height:100%;">
+              <div class="card-body">
+                <div class="pr-section-title" style="margin-bottom:14px;">
+                  <i class="fas fa-wave-square" style="color:var(--orange);"></i>
+                  <span style="font-size:1rem;">Recent Activity</span>
+                </div>
+                <div class="pr-feed" id="activityFeed"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pr-span-12">
+            <div class="pr-between" style="margin-bottom:16px;">
+              <div>
+                <div class="pr-section-title" style="margin:0;">
+                  <i class="fas fa-lightbulb" style="color:var(--orange);"></i>
+                  <span style="font-size:1.15rem;">Travel Inspiration</span>
+                </div>
+                <div class="pr-section-sub" style="margin:4px 0 0;">Handpicked destinations from around the world</div>
+              </div>
+              <a href="explore.html" class="btn btn-outline btn-sm">Explore All <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div id="inspiration" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;"></div>
+          </div>
+
+          <div class="pr-span-12">
+            <div class="pr-between" style="margin-bottom:16px;">
+              <div>
+                <div class="pr-section-title" style="margin:0;">
+                  <i class="fas fa-heart" style="color:var(--pink);"></i>
+                  <span style="font-size:1.15rem;">Saved Moments</span>
+                </div>
+                <div class="pr-section-sub" style="margin:4px 0 0;">Your favourite travel photos</div>
+              </div>
+              <a href="gallery.html" class="btn btn-outline btn-sm">Gallery <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="pr-masonry" id="favMasonry"></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- JavaScript -->
+  <script src="js/api.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/main.js?v=3"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/sync.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/dashboard.js"></script>
+  
+
+</body>
+</html>

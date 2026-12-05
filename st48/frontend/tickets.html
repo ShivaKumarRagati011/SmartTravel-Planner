@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Transport - SmartTravel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/dark-mode.css" rel="stylesheet">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar-placeholder"></aside>
+    <div class="sidebar-overlay"></div>
+    <div class="main-content">
+      <div class="topbar" id="topbar-placeholder"></div>
+      <div class="page-content">
+        <div class="page-header"><h1 class="page-title">Book Transport</h1><p class="page-subtitle">Compare flights, trains, buses</p></div>
+        <div id="ticketList" class="grid" style="gap:12px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/sync.js"></script>
+  <script>
+    const TICKETS = [
+      { op: 'IndiGo', code: '6E-2045', type: 'Flight', icon: 'fa-plane', dep: '06:00', arr: '07:30', dur: '1h 30m', price: 4500, from: 'Mumbai', to: 'Goa' },
+      { op: 'Air India', code: 'AI-807', type: 'Flight', icon: 'fa-plane', dep: '08:15', arr: '09:50', dur: '1h 35m', price: 5200, from: 'Mumbai', to: 'Goa' },
+      { op: 'Rajdhani Express', code: '12951', type: 'Train', icon: 'fa-train', dep: '16:35', arr: '05:40', dur: '13h', price: 2850, from: 'Mumbai', to: 'Delhi' },
+      { op: 'Tejas Express', code: '22119', type: 'Train', icon: 'fa-train', dep: '05:50', arr: '14:00', dur: '8h 10m', price: 1750, from: 'Mumbai', to: 'Goa' },
+      { op: 'VRL Travels', code: 'VRL-901', type: 'Bus', icon: 'fa-bus', dep: '20:00', arr: '08:00', dur: '12h', price: 1200, from: 'Mumbai', to: 'Goa' },
+      { op: 'Orange Tours', code: 'OT-808', type: 'Bus', icon: 'fa-bus', dep: '22:00', arr: '10:00', dur: '12h', price: 1600, from: 'Mumbai', to: 'Goa' }
+    ];
+
+    function render() {
+      const list = document.getElementById('ticketList');
+      // Use the current trip's actual route instead of showing unrelated sample routes.
+      let trip = {};
+      try { trip = JSON.parse(localStorage.getItem('st_pending_booking') || '{}') || {}; } catch (_) {}
+      const routeFrom = String(trip.from || '').trim();
+      const routeTo = String(trip.destination || '').trim();
+      const options = routeFrom && routeTo
+        ? TICKETS.map(t => ({ ...t, from: routeFrom, to: routeTo }))
+        : TICKETS;
+      list.innerHTML = options.map((t, i) => `
+        <div class="card">
+          <div class="card-body" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+            <div style="width:52px;height:52px;border-radius:12px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:1.3rem;">
+              <i class="fas ${t.icon}"></i>
+            </div>
+            <div style="flex:1;min-width:150px;">
+              <div style="font-weight:700;">${t.op}</div>
+              <div style="font-size:.75rem;color:var(--text-muted);">${t.code} · ${t.type}</div>
+            </div>
+            <div style="text-align:center;"><strong>${t.dep}</strong><br><small>${t.from}</small></div>
+            <div style="text-align:center;font-size:.8rem;color:var(--text-muted);">—— ${t.dur} ——</div>
+            <div style="text-align:center;"><strong>${t.arr}</strong><br><small>${t.to}</small></div>
+            <div style="text-align:right;">
+              <div style="font-size:1.4rem;font-weight:800;color:var(--primary);">${Utils.formatCurrency(t.price)}</div>
+              <button class="btn btn-primary btn-sm" style="margin-top:6px;" onclick="book(${i})">Book</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function book(i) {
+      let trip = {};
+      try { trip = JSON.parse(localStorage.getItem('st_pending_booking') || '{}') || {}; } catch (_) {}
+      const routeFrom = String(trip.from || '').trim();
+      const routeTo = String(trip.destination || '').trim();
+      const t = { ...TICKETS[i] };
+      if (routeFrom && routeTo) { t.from = routeFrom; t.to = routeTo; }
+      const activeTripId = localStorage.getItem('st_active_trip_id') || '';
+
+      const booking = {
+        bookingType: t.type,
+        type: t.type,
+        destination: `${t.from} → ${t.to}`,
+        price: t.price,
+        amount: t.price,
+        status: 'confirmed',
+        icon: t.icon,
+        provider: t.op,
+        operator: t.op,
+        notes: t.code,
+        code: t.code,
+        from: t.from,
+        bookingDate: new Date().toISOString().split('T')[0],
+        tripId: activeTripId
+      };
+
+      const expense = {
+        id: 'e_' + Date.now(),
+        title: `${t.op} - ${t.from} to ${t.to}`,
+        category: 'Transport',
+        amount: t.price,
+        date: new Date().toISOString().split('T')[0],
+        tripId: activeTripId
+      };
+
+      /* Save booking — prefer Store, fall back to localStorage */
+      try {
+        if (window.Store && typeof Store.addBooking === 'function') {
+          await Store.addBooking(booking);
+        } else {
+          const list = JSON.parse(localStorage.getItem('st_bookings')) || [];
+          list.push({ ...booking, id: 'b_' + Date.now() });
+          localStorage.setItem('st_bookings', JSON.stringify(list));
+        }
+      } catch (e) {
+        const list = JSON.parse(localStorage.getItem('st_bookings')) || [];
+        list.push({ ...booking, id: 'b_' + Date.now() });
+        localStorage.setItem('st_bookings', JSON.stringify(list));
+      }
+
+      /* Keep the transport expense visible locally; dedupe by id to avoid duplicate totals. */
+      try {
+        const expenses = JSON.parse(localStorage.getItem('st_expenses') || '[]');
+        if (!expenses.some(e => e.id === expense.id)) {
+          expenses.push(expense);
+          localStorage.setItem('st_expenses', JSON.stringify(expenses));
+        }
+      } catch (_) {}
+
+      /* Recommend hotels after transport booking; never book a hotel without explicit user confirmation. */
+      try {
+        localStorage.setItem('st_hotel_recommendation_context', JSON.stringify({
+          destination: t.to, from: t.from, transportType: t.type,
+          transportProvider: t.op, createdAt: new Date().toISOString()
+        }));
+      } catch (_) {}
+      Toast.show(`Booked ${t.op}! Choose a hotel for ${t.to} next.`, 'success');
+      setTimeout(() => location.href = 'hotels.html?destination=' + encodeURIComponent(t.to), 800);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (window.loadAllData) { try { await loadAllData(); } catch (e) {} }
+      render();
+    });
+  </script>
+</body>
+</html>

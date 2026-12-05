@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore - SmartTravel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/premium.css" rel="stylesheet">
+  <link href="css/dark-mode.css" rel="stylesheet">
+  <style>
+    .ex-search-hero { background-image: url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1600&q=80'); }
+    .ex-coverflow { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 32px; }
+    .ex-coverflow > .pr-imgcard:first-child .pr-imgcard-img { height: 380px; }
+    .ex-coverflow > .pr-imgcard .pr-imgcard-img { height: 180px; }
+    .ex-coverflow > .pr-imgcard:first-child { grid-row: span 2; }
+    @media (max-width: 900px) {
+      .ex-coverflow { grid-template-columns: 1fr; }
+      .ex-coverflow > .pr-imgcard:first-child { grid-row: auto; }
+      .ex-coverflow > .pr-imgcard:first-child .pr-imgcard-img { height: 260px; }
+    }
+    .ex-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 40px 0 18px; flex-wrap: wrap; }
+    .ex-section-head h2 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; display: flex; align-items: center; gap: 10px; }
+    .ex-section-head h2 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--grad-primary); box-shadow: 0 0 0 5px var(--turquoise-soft); }
+    .ex-section-head p { font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; }
+    .ex-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+    .ex-horizontal { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
+    .ex-horizontal > * { flex: 0 0 280px; scroll-snap-align: start; }
+    .ex-horizontal::-webkit-scrollbar { height: 8px; }
+    .ex-horizontal::-webkit-scrollbar-thumb { background: var(--grad-primary); border-radius: 50px; }
+    .ex-filterbar { position: sticky; top: 72px; z-index: 50; background: var(--card); backdrop-filter: blur(20px); padding: 14px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 24px; box-shadow: var(--sh-sm); }
+    [data-theme="dark"] .ex-filterbar { background: rgba(15,23,41,0.92); }
+    .ex-searchbox { display: flex; gap: 10px; align-items: center; background: var(--bg-alt); border: 1.5px solid var(--border); padding: 6px 6px 6px 18px; border-radius: 50px; transition: var(--t); }
+    .ex-searchbox:focus-within { border-color: var(--turquoise); box-shadow: 0 0 0 3px var(--turquoise-soft); }
+    .ex-searchbox i { color: var(--text-muted); }
+    .ex-searchbox input { flex: 1; border: none; background: transparent; outline: none; font-family: inherit; font-size: 0.9rem; color: var(--text); padding: 12px 0; }
+    .ex-badge-float { position: absolute; top: 12px; left: 12px; z-index: 2; background: rgba(255,255,255,0.95); color: var(--navy-800); padding: 5px 12px; border-radius: 50px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    .ex-badge-float.gem    { background: linear-gradient(135deg,#EC4899,#BE185D); color: #fff; }
+    .ex-badge-float.budget { background: linear-gradient(135deg,#22C55E,#16A34A); color: #fff; }
+    .ex-badge-float.hot    { background: linear-gradient(135deg,#F59E0B,#D97706); color: #fff; }
+    .ex-price-chip { position: absolute; top: 12px; right: 12px; z-index: 2; background: rgba(10,15,28,0.75); backdrop-filter: blur(10px); color: #fff; padding: 5px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 800; }
+    .ex-meta-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--text-muted); padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar-placeholder"></aside>
+    <div class="sidebar-overlay"></div>
+
+    <div class="main-content">
+      <div class="topbar" id="topbar-placeholder"></div>
+
+      <div class="page-content">
+
+        <div class="pr-hero ex-search-hero" style="min-height: 200px; margin-bottom: 22px;">
+          <div class="pr-hero-inner">
+            <span class="pr-hero-chip"><i class="fas fa-compass"></i> Discover the World</span>
+            <h1 style="font-size: 2rem;">Where will you go next?</h1>
+            <p>Browse 500+ handpicked destinations — from hidden gems to iconic wonders.</p>
+          </div>
+        </div>
+
+        <div class="ex-filterbar">
+          <div class="ex-searchbox" style="margin-bottom: 14px;">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search destinations, countries, or vibes...">
+            <button class="btn btn-primary btn-sm" onclick="document.getElementById('searchInput').focus()">
+              <i class="fas fa-arrow-right"></i>
+            </button>
+          </div>
+
+          <div class="pr-chips" id="catChips">
+            <button class="pr-chip active" data-cat="all">🌍 All</button>
+            <button class="pr-chip" data-cat="beach">🏖️ Beach</button>
+            <button class="pr-chip" data-cat="mountain">🏔️ Mountain</button>
+            <button class="pr-chip" data-cat="cultural">🏛️ Cultural</button>
+            <button class="pr-chip" data-cat="island">🏝️ Island</button>
+            <button class="pr-chip" data-cat="adventure">🎯 Adventure</button>
+            <button class="pr-chip" data-cat="city">🏙️ City</button>
+            <button class="pr-chip" data-cat="nature">🌿 Nature</button>
+          </div>
+        </div>
+
+        <div class="ex-coverflow" id="coverflow"></div>
+
+        <div class="ex-section-head">
+          <div>
+            <h2><span class="dot"></span> Trending Now</h2>
+            <p>What travelers are booking this week</p>
+          </div>
+        </div>
+        <div class="ex-horizontal" id="trendingStrip"></div>
+
+        <div class="ex-section-head">
+          <div>
+            <h2><span class="dot" style="background: linear-gradient(135deg,#EC4899,#BE185D); box-shadow: 0 0 0 5px rgba(236,72,153,0.12);"></span> Hidden Gems</h2>
+            <p>Under-the-radar places worth the detour</p>
+          </div>
+        </div>
+        <div class="ex-strip" id="gemsGrid"></div>
+
+        <div class="ex-section-head">
+          <div>
+            <h2><span class="dot" style="background: linear-gradient(135deg,#22C55E,#16A34A); box-shadow: 0 0 0 5px rgba(34,197,94,0.12);"></span> Budget-Friendly</h2>
+            <p>Amazing trips under ₹15,000 per person</p>
+          </div>
+        </div>
+        <div class="ex-strip" id="budgetGrid"></div>
+
+        <div class="ex-section-head">
+          <div>
+            <h2><span class="dot"></span> All Destinations</h2>
+            <p id="allCount">Loading...</p>
+          </div>
+        </div>
+        <div id="allGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px;"></div>
+
+        <div id="emptyState" style="display: none;">
+          <div class="empty-state" style="padding: 60px 20px;">
+            <div class="empty-state-icon"><i class="fas fa-search"></i></div>
+            <h4>No destinations found</h4>
+            <p>Try a different search term or category filter.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/sync.js"></script>
+
+  <script>
+    const FALLBACK = [
+      { _id:'goa',       name:'Goa',         location:'India',           category:'beach',     image:'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=1000&q=80', price:15000, days:4, rating:4.7, bestTime:'Nov–Feb', temp:'28°C', tag:'Trending', desc:'Sun, sand, Portuguese villas, and the best beach shacks in India.' },
+      { _id:'manali',    name:'Manali',      location:'Himachal, India', category:'mountain',  image:'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=1000&q=80', price:12000, days:5, rating:4.8, bestTime:'Mar–Jun', temp:'12°C', tag:'Trending', desc:'Snow peaks, pine forests, and riverside cafés in the Himalayas.' },
+      { _id:'kerala',    name:'Kerala',      location:'India',           category:'nature',    image:'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=1000&q=80', price:18000, days:6, rating:4.9, bestTime:'Sep–Mar', temp:'27°C', tag:'Hot', desc:"God's Own Country — backwaters, houseboats, and spice gardens." },
+      { _id:'jaipur',    name:'Jaipur',      location:'Rajasthan, India',category:'cultural',  image:'https://images.unsplash.com/photo-1599661046827-dacde6976549?w=1000&q=80', price:13000, days:4, rating:4.6, bestTime:'Oct–Mar', temp:'25°C', tag:'', desc:'The Pink City — forts, palaces, bazaars, and royal heritage.' },
+      { _id:'andaman',   name:'Andaman',     location:'Bay of Bengal',   category:'island',    image:'https://images.unsplash.com/photo-1589308078059-be1415eab4c3?w=1000&q=80', price:22000, days:6, rating:4.8, bestTime:'Oct–May', temp:'29°C', tag:'', desc:'Crystal-clear water, coral reefs, and untouched beaches.' },
+      { _id:'ladakh',    name:'Ladakh',      location:'J&K, India',      category:'adventure', image:'https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?w=1000&q=80', price:25000, days:7, rating:4.9, bestTime:'Jun–Sep', temp:'8°C', tag:'Trending', desc:'High-altitude desert, monasteries, and dramatic mountain passes.' },
+      { _id:'rishikesh', name:'Rishikesh',   location:'Uttarakhand',     category:'adventure', image:'https://images.unsplash.com/photo-1591019479261-1a103585c559?w=1000&q=80', price:9000,  days:3, rating:4.6, bestTime:'Sep–Apr', temp:'22°C', tag:'Budget', desc:'Yoga capital of the world — rafting, camping, and Ganga aarti.' },
+      { _id:'udaipur',   name:'Udaipur',     location:'Rajasthan',       category:'cultural',  image:'https://images.unsplash.com/photo-1587295656905-7545a9d9e3f8?w=1000&q=80', price:16000, days:4, rating:4.8, bestTime:'Sep–Mar', temp:'24°C', tag:'Gem', desc:'City of Lakes — romantic palaces and sunset boat rides.' },
+      { _id:'pondicherry',name:'Pondicherry',location:'Tamil Nadu',      category:'beach',     image:'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=1000&q=80', price:11000, days:3, rating:4.5, bestTime:'Oct–Mar', temp:'28°C', tag:'Gem', desc:'French Quarter charm, quiet beaches, and Auroville vibes.' },
+      { _id:'munnar',    name:'Munnar',      location:'Kerala',          category:'nature',    image:'https://images.unsplash.com/photo-1626019255696-64e8d1caa2a0?w=1000&q=80', price:12000, days:4, rating:4.7, bestTime:'Sep–Mar', temp:'20°C', tag:'Gem', desc:'Rolling tea estates and misty hills of the Western Ghats.' },
+      { _id:'darjeeling',name:'Darjeeling',  location:'West Bengal',     category:'mountain',  image:'https://images.unsplash.com/photo-1544413660-299165566b1d?w=1000&q=80', price:10000, days:4, rating:4.6, bestTime:'Mar–May', temp:'15°C', tag:'Budget', desc:'Tea gardens, toy train, and Kanchenjunga views.' },
+      { _id:'hampi',     name:'Hampi',       location:'Karnataka',       category:'cultural',  image:'https://images.unsplash.com/photo-1609920658906-8223bd289001?w=1000&q=80', price:8000,  days:3, rating:4.5, bestTime:'Nov–Feb', temp:'26°C', tag:'Budget', desc:'Ancient boulder-strewn ruins of a forgotten empire.' }
+    ];
+
+    let ALL = [];
+    let cat = 'all';
+    let q = '';
+    let searchDebounce;
+    let wired = false;
+
+    function guessCategory(name) {
+      const n = (name || '').toLowerCase();
+      if (/beach|goa|pondi|palolem/.test(n)) return 'beach';
+      if (/manali|munnar|darjeeling|ladak|alps|hill/.test(n)) return 'mountain';
+      if (/jaipur|hampi|udaipur|kyoto|rajasthan|temple|fort/.test(n)) return 'cultural';
+      if (/andaman|island|bali|maldives/.test(n)) return 'island';
+      if (/rishikesh|trek|ladak|adventure|rafting/.test(n)) return 'adventure';
+      if (/mumbai|delhi|bangalore|tokyo|paris|dubai/.test(n)) return 'city';
+      return 'nature';
+    }
+    function guessTemp(c) {
+      return { beach:'28°C', mountain:'14°C', cultural:'24°C', island:'30°C', adventure:'18°C', city:'25°C', nature:'22°C' }[c] || '25°C';
+    }
+
+    /* ── Favourite check — never throws ── */
+    function isFav(id) {
+      try {
+        const list = JSON.parse(localStorage.getItem('st_favourites') || '[]');
+        return list.some(f => String(f.itemId || f.id || f._id) === String(id));
+      } catch { return false; }
+    }
+
+    async function load() {
+      try {
+        const r = await API.destinations.getAll();
+        const data = Array.isArray(r) ? r : (r && Array.isArray(r.data) ? r.data : []);
+        // Prefer curated destination-specific records over mismatched API data.
+        const curatedByName = new Map(FALLBACK.map(item => [String(item.name).toLowerCase(), item]));
+        ALL = data.length ? data.map(item => {
+          const curated = curatedByName.get(String(item.name || '').toLowerCase());
+          return curated ? { ...item, ...curated, _id: item._id || curated._id } : item;
+        }) : FALLBACK;
+      } catch (e) {
+        ALL = FALLBACK;
+      }
+
+      ALL = ALL.map(d => {
+        const category = d.category || guessCategory(d.name);
+        return {
+          ...d,
+          category,
+          tag: d.tag || '',
+          temp: d.temp || guessTemp(category),
+          desc: d.desc || d.description || ''
+        };
+      });
+
+      render();
+    }
+
+    // Use stable destination slugs on detail links. Mongo IDs do not match
+    // the destination detail page's known IDs (e.g. Manali, Kerala, Goa).
+    function destinationSlug(d) {
+      const raw = String(d && (d.slug || d.name || d._id) || 'goa').trim().toLowerCase();
+      const known = ['goa','manali','kerala','jaipur','andaman','ladakh','rishikesh','udaipur','pondicherry','munnar','darjeeling','hampi','mumbai','delhi','shimla'];
+      const slug = raw.normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      return known.includes(slug) ? slug : slug;
+    }
+
+    function card(d, opts = {}) {
+      const fav = isFav(d._id);
+      const big = opts.big === true;
+      const tagHtml = d.tag
+        ? `<span class="ex-badge-float ${d.tag === 'Gem' ? 'gem' : d.tag === 'Budget' ? 'budget' : 'hot'}">${d.tag}</span>`
+        : '';
+
+      return `
+        <div class="pr-imgcard" onclick="location.href='destination.html?id=${encodeURIComponent(destinationSlug(d))}'">
+          <div class="pr-imgcard-img" style="${big ? 'height:380px;' : ''}">
+            <img src="${d.image || ''}" alt="${d.name}" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1000&q=80';this.alt='Destination image unavailable for ${String(d.name || 'destination').replace(/['"<>]/g, '')}'">
+            ${tagHtml}
+            <span class="ex-price-chip">₹${(d.price || 0).toLocaleString()}</span>
+            <div class="pr-imgcard-info">
+              <h4 style="${big ? 'font-size:1.4rem;' : ''}">${d.name}</h4>
+              <small><i class="fas fa-map-marker-alt"></i> ${d.location} · <i class="fas fa-star" style="color:#FBBF24;"></i> ${d.rating}</small>
+            </div>
+          </div>
+          <div class="pr-imgcard-body">
+            ${d.desc ? `<p style="font-size:0.82rem;color:var(--text-secondary);line-height:1.5;margin-bottom:8px;">${d.desc}</p>` : ''}
+            <div class="ex-meta-row">
+              <span><i class="fas fa-clock"></i> ${d.days}d · ${d.bestTime}</span>
+              <span><i class="fas fa-temperature-half"></i> ${d.temp}</span>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:12px;">
+              <button class="btn btn-primary btn-sm" style="flex:1;" onclick="event.stopPropagation();location.href='destination.html?id=${encodeURIComponent(destinationSlug(d))}'">
+                View <i class="fas fa-arrow-right"></i>
+              </button>
+              <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();toggleFav('${d._id}', this)" title="Favourite">
+                <i class="fas fa-heart" style="${fav ? 'color:var(--pink);' : ''}"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const filterFn = d =>
+        (cat === 'all' || d.category === cat) &&
+        (!q || (d.name + ' ' + d.location).toLowerCase().includes(q.toLowerCase()));
+
+      const filtered = ALL.filter(filterFn);
+
+      const featured = ALL.filter(d => cat === 'all' || d.category === cat).slice(0, 3);
+      document.getElementById('coverflow').innerHTML = featured.map((d, i) => {
+        const big = i === 0;
+        const fav = isFav(d._id);
+        return `
+          <div class="pr-imgcard" onclick="location.href='destination.html?id=${encodeURIComponent(destinationSlug(d))}'">
+            <div class="pr-imgcard-img">
+              <img src="${d.image || ''}" alt="${d.name}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1000&q=80'">
+              ${d.tag ? `<span class="ex-badge-float ${d.tag === 'Gem' ? 'gem' : d.tag === 'Budget' ? 'budget' : 'hot'}">${d.tag}</span>` : ''}
+              <span class="ex-price-chip">₹${(d.price || 0).toLocaleString()}</span>
+              <div class="pr-imgcard-info">
+                <h4 style="${big ? 'font-size:1.6rem;' : ''}">${d.name}</h4>
+                <small><i class="fas fa-map-marker-alt"></i> ${d.location} · <i class="fas fa-star" style="color:#FBBF24;"></i> ${d.rating}</small>
+              </div>
+            </div>
+            ${big ? `
+              <div class="pr-imgcard-body">
+                <p style="font-size:0.88rem;color:var(--text-secondary);line-height:1.6;margin-bottom:14px;">${d.desc}</p>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn btn-primary btn-sm" style="flex:1;" onclick="event.stopPropagation();location.href='destination.html?id=${encodeURIComponent(destinationSlug(d))}'">
+                    View Details <i class="fas fa-arrow-right"></i>
+                  </button>
+                  <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();toggleFav('${d._id}', this)">
+                    <i class="fas fa-heart" style="${fav ? 'color:var(--pink);' : ''}"></i>
+                  </button>
+                </div>
+              </div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const trending = ALL.filter(d => d.tag === 'Trending' || d.tag === 'Hot').slice(0, 8);
+      document.getElementById('trendingStrip').innerHTML = (trending.length ? trending : ALL.slice(0, 6)).map(d => card(d)).join('');
+
+      const gems = ALL.filter(d => d.tag === 'Gem').slice(0, 6);
+      document.getElementById('gemsGrid').innerHTML = gems.length ? gems.map(d => card(d)).join('') : '<p style="color:var(--text-muted);grid-column:1/-1;">No gems tagged yet.</p>';
+
+      const budget = ALL.filter(d => (d.price || 0) <= 15000).slice(0, 6);
+      document.getElementById('budgetGrid').innerHTML = budget.length ? budget.map(d => card(d)).join('') : '<p style="color:var(--text-muted);grid-column:1/-1;">No budget picks yet.</p>';
+
+      document.getElementById('allCount').textContent = `${filtered.length} destination${filtered.length === 1 ? '' : 's'}`;
+      const allEl = document.getElementById('allGrid');
+      const emptyEl = document.getElementById('emptyState');
+      if (filtered.length === 0) {
+        allEl.innerHTML = '';
+        emptyEl.style.display = 'block';
+      } else {
+        emptyEl.style.display = 'none';
+        allEl.innerHTML = filtered.map(d => card(d)).join('');
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       TOGGLE FAVOURITE — FIXED
+       ─────────────────────────────────────────────────────
+       • Optimistic local update first (instant UI feedback)
+       • Local list is source of truth for rendering
+       • Backend sync is best-effort, doesn't overwrite local list
+       • Never pushes null
+       • Uses correct /api/favourites/toggle endpoint
+    ═══════════════════════════════════════════════════════ */
+    async function toggleFav(id, btn) {
+      const d = ALL.find(x => x._id === id);
+      if (!d) return;
+
+      const token = localStorage.getItem('st_token');
+
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem('st_favourites') || '[]'); } catch {}
+
+      const exists = list.some(f => String(f.itemId || f.id || f._id) === String(id));
+
+      if (exists) {
+        /* ── REMOVE ── */
+        list = list.filter(f => String(f.itemId || f.id || f._id) !== String(id));
+        localStorage.setItem('st_favourites', JSON.stringify(list));
+        Toast.show('Removed from favourites', 'info');
+        render();
+      } else {
+        /* ── ADD ── */
+        list.push({
+          id: d._id,
+          itemId: d._id,
+          name: d.name,
+          location: d.location || '',
+          type: 'destinations',
+          image: d.image || '',
+          price: d.price || 0,
+          rating: d.rating || 0,
+          tag: d.tag || ''
+        });
+        localStorage.setItem('st_favourites', JSON.stringify(list));
+        Toast.show('❤️ Added to favourites', 'success');
+        render();
+      }
+
+      /* ── Backend sync (best-effort) ── */
+      if (!token) return;
+      try {
+        await fetch('http://localhost:5000/api/favourites/toggle', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({
+            itemId: d._id,
+            name: d.name,
+            location: d.location || '',
+            image: d.image || '',
+            price: d.price || 0,
+            rating: d.rating || 0,
+            tag: d.tag || '',
+            type: 'destinations'
+          })
+        });
+      } catch (e) {
+        console.warn('Favourite backend sync skipped:', e.message);
+      }
+    }
+
+    function wire() {
+      if (wired) return;
+      wired = true;
+
+      const chips = document.getElementById('catChips');
+      if (chips) {
+        chips.addEventListener('click', (e) => {
+          const chip = e.target.closest('.pr-chip');
+          if (!chip) return;
+          document.querySelectorAll('#catChips .pr-chip').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          cat = chip.dataset.cat;
+          render();
+        });
+      }
+
+      const si = document.getElementById('searchInput');
+      if (si) {
+        si.addEventListener('input', (e) => {
+          clearTimeout(searchDebounce);
+          searchDebounce = setTimeout(() => {
+            q = e.target.value.trim();
+            render();
+          }, 180);
+        });
+      }
+    }
+
+    async function boot() {
+      const sb = document.getElementById('sidebar-placeholder');
+      if (window.loadAllData) { try { await loadAllData(); } catch(e){ console.warn(e); } }
+
+      let done = false;
+      const start = () => {
+        if (done) return;
+        done = true;
+        load();
+        wire();
+      };
+
+      const wait = setInterval(() => {
+        if (sb && sb.children.length) { clearInterval(wait); start(); }
+      }, 40);
+      setTimeout(() => { clearInterval(wait); start(); }, 1500);
+    }
+
+    document.addEventListener('DOMContentLoaded', boot);
+  </script>
+</body>
+</html>

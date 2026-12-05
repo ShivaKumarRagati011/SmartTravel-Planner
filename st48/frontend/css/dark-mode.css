@@ -1,0 +1,31 @@
+[data-theme="dark"] {
+  --bg: #0A0F1C;
+  --bg-alt: #16213E;
+  --card: #0F1729;
+  --border: #1E2A47;
+  --text: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+
+  /* Compatibility aliases */
+  --text-primary: var(--text);
+  --input-bg: var(--bg-alt);
+  --bg-secondary: var(--bg-alt);
+  --card-bg: var(--card);
+  --background: var(--bg);
+  --muted: var(--text-muted);
+  --sidebar: #050810;
+  --sidebar-hover: #16213E;
+  --primary-dark: var(--turquoise-dark);
+  --accent: var(--orange);
+}
+
+[data-theme="dark"] body { background: var(--bg); color: var(--text); }
+[data-theme="dark"] .topbar { background: rgba(15,23,41,0.85); backdrop-filter: blur(20px); }
+[data-theme="dark"] .sidebar { background: #050810; }
+[data-theme="dark"] .form-control { background: var(--bg-alt); border-color: var(--border); color: var(--text); }
+[data-theme="dark"] .topbar-search input { background: var(--bg-alt); color: var(--text); }
+[data-theme="dark"] .hero-search { background: var(--card); }
+[data-theme="dark"] .hero-search input { color: var(--text); }
+[data-theme="dark"] .hero-float { background: rgba(15,23,41,0.95); color: var(--text); }
+[data-theme="dark"] .auth-form-wrapper { background: var(--card); }

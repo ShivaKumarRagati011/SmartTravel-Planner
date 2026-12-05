@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - SmartTravel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/premium.css" rel="stylesheet">
+  <link href="css/dark-mode.css" rel="stylesheet">
+  <style>
+    .st-grid { display: grid; grid-template-columns: 240px 1fr; gap: 22px; align-items: start; }
+    @media (max-width: 900px) { .st-grid { grid-template-columns: 1fr; } }
+
+    .st-nav {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 10px;
+      position: sticky;
+      top: 90px;
+    }
+    .st-nav a {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px; border-radius: 12px;
+      color: var(--text-secondary); text-decoration: none;
+      font-weight: 600; font-size: 0.86rem;
+      transition: var(--t);
+    }
+    .st-nav a i { width: 18px; text-align: center; font-size: 0.9rem; }
+    .st-nav a:hover { background: var(--bg-alt); color: var(--text); }
+    .st-nav a.active {
+      background: var(--grad-primary); color: #fff;
+      box-shadow: 0 6px 18px rgba(20,184,166,0.28);
+    }
+
+    .st-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 26px;
+      margin-bottom: 18px;
+      scroll-margin-top: 90px;
+    }
+    .st-card h3 {
+      font-size: 1.05rem; font-weight: 800;
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 4px;
+    }
+    .st-card h3 i { color: var(--turquoise); }
+    .st-card .st-sub {
+      font-size: 0.82rem; color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .st-row {
+      display: flex; align-items: center; gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .st-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .st-row .st-row-info { flex: 1; min-width: 0; }
+    .st-row .st-row-title { font-weight: 700; font-size: 0.9rem; }
+    .st-row .st-row-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 3px; line-height: 1.5; }
+
+    .st-avatar-wrap { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 22px; }
+    .st-avatar {
+      width: 84px; height: 84px; border-radius: 24px;
+      background: var(--grad-primary); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; font-weight: 900; flex-shrink: 0;
+      box-shadow: 0 10px 26px rgba(20,184,166,0.3);
+      position: relative; overflow: hidden;
+    }
+    .st-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Toggle switch */
+    .st-switch { position: relative; display: inline-block; width: 50px; height: 28px; flex-shrink: 0; }
+    .st-switch input { opacity: 0; width: 0; height: 0; }
+    .st-slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: var(--bg-alt); border-radius: 50px;
+      transition: var(--t);
+      border: 1px solid var(--border);
+    }
+    .st-slider::before {
+      content: ''; position: absolute;
+      height: 20px; width: 20px; left: 4px; bottom: 3px;
+      background: #fff; border-radius: 50%;
+      transition: var(--t);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    }
+    .st-switch input:checked + .st-slider {
+      background: var(--grad-primary); border-color: transparent;
+    }
+    .st-switch input:checked + .st-slider::before {
+      transform: translateX(22px);
+    }
+
+    .st-theme-grid { display: flex; gap: 12px; flex-wrap: wrap; }
+    .st-theme-opt {
+      flex: 1; min-width: 130px;
+      border: 2px solid var(--border);
+      border-radius: 14px; padding: 14px;
+      cursor: pointer; transition: var(--t);
+      text-align: center;
+    }
+    .st-theme-opt:hover { border-color: var(--turquoise); transform: translateY(-2px); }
+    .st-theme-opt.active { border-color: var(--turquoise); box-shadow: 0 0 0 4px var(--turquoise-soft); }
+    .st-theme-opt .swatch {
+      height: 46px; border-radius: 10px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+    .st-theme-opt .name { font-size: 0.82rem; font-weight: 700; }
+
+    .st-danger {
+      border-color: rgba(239,68,68,0.35);
+      background: linear-gradient(180deg, rgba(239,68,68,0.05), transparent);
+    }
+    .st-danger h3 i { color: var(--danger); }
+
+    .st-about-row {
+      display: flex; justify-content: space-between;
+      padding: 10px 0; font-size: 0.86rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .st-about-row:last-child { border-bottom: none; }
+    .st-about-row span:first-child { color: var(--text-muted); }
+    .st-about-row span:last-child { font-weight: 700; }
+
+    @media (max-width: 700px) {
+      .st-form-grid { grid-template-columns: 1fr !important; }
+      .st-card { padding: 20px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar-placeholder"></aside>
+    <div class="sidebar-overlay"></div>
+
+    <div class="main-content">
+      <div class="topbar" id="topbar-placeholder"></div>
+
+      <div class="page-content">
+
+        <div class="pr-between" style="margin-bottom:22px;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h1 class="page-title">⚙️ Settings</h1>
+            <p class="page-subtitle">Manage your profile, preferences and data</p>
+          </div>
+          <button class="btn btn-primary" onclick="saveAllSettings()">
+            <i class="fas fa-floppy-disk"></i> Save Changes
+          </button>
+        </div>
+
+        <div class="st-grid">
+
+          <!-- Side nav -->
+          <nav class="st-nav" id="stNav">
+            <a href="#sec-profile"       class="active" data-sec="sec-profile"><i class="fas fa-user"></i> Profile</a>
+            <a href="#sec-preferences"   data-sec="sec-preferences"><i class="fas fa-sliders"></i> Preferences</a>
+            <a href="#sec-appearance"    data-sec="sec-appearance"><i class="fas fa-palette"></i> Appearance</a>
+            <a href="#sec-notifications" data-sec="sec-notifications"><i class="fas fa-bell"></i> Notifications</a>
+            <a href="#sec-data"          data-sec="sec-data"><i class="fas fa-database"></i> Data &amp; Privacy</a>
+            <a href="#sec-about"         data-sec="sec-about"><i class="fas fa-circle-info"></i> About</a>
+          </nav>
+
+          <div>
+
+            <!-- ─────────── PROFILE ─────────── -->
+            <section class="st-card" id="sec-profile">
+              <h3><i class="fas fa-user"></i> Profile</h3>
+              <div class="st-sub">Your basic information. This is used to personalise your dashboard.</div>
+
+              <div class="st-avatar-wrap">
+                <div class="st-avatar" id="stAvatar">T</div>
+                <div style="flex:1;min-width:200px;">
+                  <div style="font-weight:800;font-size:1.05rem;" id="stProfileName">Traveler</div>
+                  <div style="font-size:0.82rem;color:var(--text-muted);margin-top:2px;" id="stProfileEmail">traveler@smarttravel.app</div>
+                  <button class="btn btn-outline btn-sm" style="margin-top:12px;" onclick="changeAvatar()">
+                    <i class="fas fa-camera"></i> Change Photo
+                  </button>
+                </div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;" class="st-form-grid">
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label">Full Name</label>
+                  <input class="form-control" id="stName" placeholder="Your name">
+                </div>
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label">Email</label>
+                  <input type="email" class="form-control" id="stEmail" placeholder="you@example.com">
+                </div>
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label">Phone</label>
+                  <input class="form-control" id="stPhone" placeholder="+91 98765 43210">
+                </div>
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label">Home City</label>
+                  <input class="form-control" id="stCity" placeholder="Mumbai">
+                </div>
+              </div>
+            </section>
+
+            <!-- ─────────── PREFERENCES ─────────── -->
+            <section class="st-card" id="sec-preferences">
+              <h3><i class="fas fa-sliders"></i> Preferences</h3>
+              <div class="st-sub">Currency, units and language used across the app.</div>
+
+              <div class="st-row">
+                <div class="st-row-info">
+                  <div class="st-row-title">Currency</div>
+                  <div class="st-row-desc">Used for budgets and expense totals</div>
+                </div>
+                <select class="form-control" id="stCurrency" style="max-width:180px;">
+                  <option value="INR">₹ INR — Rupee</option>
+                  <option value="USD">$ USD — Dollar</option>
+                  <option value="EUR">€ EUR — Euro</option>
+                  <option value="GBP">£ GBP — Pound</option>
+                  <option value="AED">د.إ AED — Dirham</option>
+                  <option value="SGD">S$ SGD — Singapore Dollar</option>
+                  <option value="JPY">¥ JPY — Yen</option>
+                  <option value="AUD">A$ AUD — Australian Dollar</option>
+                </select>
+              </div>
+
+              <div class="st-row">
+                <div class="st-row-info">
+                  <div class="st-row-title">Language</div>
+                  <div class="st-row-desc">Interface language</div>
+                </div>
+                <select class="form-control" id="stLanguage" style="max-width:180px;">
+                  <option value="en">English</option>
+                  <option value="hi">हिन्दी (Hindi)</option>
+                  <option value="ta">தமிழ் (Tamil)</option>
+                  <option value="mr">मराठी (Marathi)</option>
+                  <option value="bn">বাংলা (Bengali)</option>
+                </select>
+              </div>
+
+              <div class="st-row">
+                <div class="st-row-info">
+                  <div class="st-row-title">Distance Unit</div>
+                  <div class="st-row-desc">For routes and trip distances</div>
+                </div>
+                <select class="form-control" id="stDistance" style="max-width:180px;">
+                  <option value="km">Kilometres (km)</option>
+                  <option value="mi">Miles (mi)</option>
+                </select>
+              </div>
+
+              <div class="st-row">
+                <div class="st-row-info">
+                  <div class="st-row-title">Temperature</div>
+                  <div class="st-row-desc">Weather widget display</div>
+                </div>
+                <select class="form-control" id="stTemp" style="max-width:180px;">
+                  <option value="c">Celsius (°C)</option>
+                  <option value="f">Fahrenheit (°F)</option>
+                </select>
+              </div>
+
+              <div class="st-row">
+                <div class="st-row-info">
+                  <div class="st-row-title">Week Starts On</div>
+                  <div class="st-row-desc">Affects calendar and charts</div>
+                </div>
+                <select class="form-control" id="stWeekStart" style="max-width:180px;">
+                  <option value="1">Monday</option>
+                  <option value="0">Sunday</option>
+                </select>
+              </div>
+            </section>
+
+            <!-- ─────────── APPEARANCE ─────────── -->
+            <section class="st-card" id="sec-appearance">
+              <h3><i class="fas fa-palette"></i> Appearance</h3>
+              <div class="st-sub">Choose how SmartTravel looks on your device.</div>
+
+              <div class="st-theme-grid" style="margin-bottom:22px;">
+                <div class="st-theme-opt" data-theme="light" onclick="setTheme('light')">
+                  <div class="swatch" style="background:linear-gradient(135deg,#F8FAFC,#E2E8F0);color:#0F172A;">
+                    <i class="fas fa-sun"></i>
+                  </div>
+                  <div class="name">Light</div>
+                </div>
+                <div class="st-theme-opt" data-theme="dark" onclick="setTheme('dark')">
+                  <div class="swatch" style="background:linear-gradient(135deg,#0F172A,#1E293B);color:#F8FAFC;">
+                    <i class="fas fa-moon"></i>
+                  </div>
+                  <div class="name">Dark</div>
+                </div>
+                <div class="st-theme-opt" data-theme="system" onclick="setTheme('system')">
+                  <div class="swatch" style="background:linear-gradient(135deg,#F8FAFC 50%,#0F172A 50%);color:#14B8A6;">
+                    <i class="fas fa-circle-half-stroke"></i>
+                  </div>
+                  <div class="name">System</div>
+                </div>
+              </div>
+
+              <div class="st-row">
+                <div class="st-row-info">
+                  <div class="st-row-title">Reduce Motion</div>
+                  <div class="st-row-desc">Disable animations and transitions</div>
+                </div>
+                <label class="st-switch">
+                  <input type="checkbox" id="stReduceMotion" onchange="applyReduceMotion()">
+                  <span class="st-slider"></span>
+                </label>
+              </div>
+
+              <div class="st-row">
+                <div class="st-row-info">
+                  <div class="st-row-title">Compact Layout</div>
+                  <div class="st-row-desc">Fit more content on screen</div>
+                </div>
+                <label class="st-switch">
+                  <input type="checkbox" id="stCompact" onchange="applyCompact()">
+                  <span class="st-slider"></span>
+                </label>
+              </div>
+            </section>
+
+            <!-- ─────────── NOTIFICATIONS ─────────── -->
+            <section class="st-card" id="sec-notifications">
+              <h3><i class="fas fa-bell"></i> Notifications</h3>
+              <div class="st-sub">Control what SmartTravel tells you about.</div>
+
+              <div class="st-row">
+                <div class="st-row-info">
+                  <div class="st-row-title">Trip Reminders</div>
+                  <div class="st-row-desc">Check-in alerts and departure countdowns</div>
+                </div>
+                <label class="st-switch">
+                  <input type="checkbox" id="stNotifTrips">
+                  <span class="st-slider"></span>
+                </label>
+              </div>
+
+              <div class="st-row">
+                <div class="st-row-info">
+                  <div class="st-row-title">Budget Alerts</div>
+                  <div class="st-row-desc">Warn me when a trip crosses 80% of budget</div>
+                </div>
+                <label class="st-switch">
+                  <input type="checkbox" id="stNotifBudget">
+                  <span class="st-slider"></span>
+                </label>
+              </div>
+
+              <div class="st-row">
+                <div class="st-row-info">
+                  <div class="st-row-title">Weekly Digest</div>
+                  <div class="st-row-desc">A summary of spending and upcoming plans</div>
+                </div>
+                <label class="st-switch">
+                  <input type="checkbox" id="stNotifDigest">
+                  <span class="st-slider"></span>
+                </label>
+              </div>
+
+              <div class="st-row">
+                <div class="st-row-info">
+                  <div class="st-row-title">Packing Checklist Nudges</div>
+                  <div class="st-row-desc">Remind me 2 days before departure</div>
+                </div>
+                <label class="st-switch">
+                  <input type="checkbox" id="stNotifPacking">
+                  <span class="st-slider"></span>
+                </label>
+              </div>
+
+              <div class="st-row">
+                <div class="st-row-info">
+                  <div class="st-row-title">Email Notifications</div>
+                  <div class="st-row-desc">Send the above to my email as well</div>
+                </div>
+                <label class="st-switch">
+                  <input type="checkbox" id="stNotifEmail">
+                  <span class="st-slider"></span>
+                </label>
+              </div>
+            </section>
+
+            <!-- ─────────── DATA & PRIVACY ─────────── -->
+            <section class="st-card" id="sec-data">
+              <h3><i class="fas fa-database"></i> Data &amp; Privacy</h3>
+              <div class="st-sub">Your data lives in this browser. Export it any time.</div>
+
+              <div class="st-row">
+                <div class="st-row-info">
+                  <div class="st-row-title">Export My Data</div>
+                  <div class="st-row-desc">Download all trips, expenses and settings as JSON</div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="exportData()">
+                  <i class="fas fa-download"></i> Export
+                </button>
+              </div>
+
+              <div class="st-row">
+                <div class="st-row-info">
+                  <div class="st-row-title">Import Data</div>
+                  <div class="st-row-desc">Restore from a previously exported JSON file</div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="document.getElementById('importFile').click()">
+                  <i class="fas fa-upload"></i> Import
+                </button>
+                <input type="file" id="importFile" accept="application/json,.json" style="display:none;" onchange="importData(event)">
+              </div>
+
+              <div class="st-row">
+                <div class="st-row-info">
+                  <div class="st-row-title">Storage Used</div>
+                  <div class="st-row-desc" id="stStorageDesc">Calculating…</div>
+                </div>
+                <span class="pr-tag turq" id="stStorageSize">—</span>
+              </div>
+            </section>
+
+            <!-- ─────────── DANGER ZONE ─────────── -->
+            <section class="st-card st-danger" id="sec-danger">
+              <h3><i class="fas fa-triangle-exclamation"></i> Danger Zone</h3>
+              <div class="st-sub">These actions cannot be undone.</div>
+
+              <div class="st-row">
+                <div class="st-row-info">
+                  <div class="st-row-title">Reset Preferences</div>
+                  <div class="st-row-desc">Restore all settings on this page to their defaults</div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="resetPreferences()">
+                  <i class="fas fa-rotate-left"></i> Reset
+                </button>
+              </div>
+
+              <div class="st-row">
+                <div class="st-row-info">
+                  <div class="st-row-title" style="color:var(--danger);">Delete All App Data</div>
+                  <div class="st-row-desc">Erase trips, expenses, packing lists, group splits and settings</div>
+                </div>
+                <button class="btn btn-sm" style="background:var(--danger);color:#fff;" onclick="wipeAllData()">
+                  <i class="fas fa-trash"></i> Delete Everything
+                </button>
+              </div>
+            </section>
+
+            <!-- ─────────── ABOUT ─────────── -->
+            <section class="st-card" id="sec-about">
+              <h3><i class="fas fa-circle-info"></i> About</h3>
+              <div class="st-sub">SmartTravel — Plan Smarter. Travel Better.</div>
+
+              <div class="st-about-row"><span>Version</span><span>2.4.0</span></div>
+              <div class="st-about-row"><span>Build</span><span id="stBuild">—</span></div>
+              <div class="st-about-row"><span>Last Updated</span><span id="stUpdated">—</span></div>
+              <div class="st-about-row"><span>Storage Mode</span><span>Local (browser)</span></div>
+
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
+                <a href="emergency.html" class="btn btn-outline btn-sm"><i class="fas fa-triangle-exclamation"></i> Emergency Center</a>
+                <a href="dashboard.html" class="btn btn-outline btn-sm"><i class="fas fa-chart-line"></i> Dashboard</a>
+                <button class="btn btn-outline btn-sm" onclick="Toast.show('Thanks for using SmartTravel!','success')">
+                  <i class="fas fa-heart" style="color:var(--pink);"></i> Say Thanks
+                </button>
+              </div>
+            </section>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/sync.js"></script>
+
+  <script>
+    // ============================================
+    // SETTINGS
+    // ============================================
+
+    const SETTINGS_KEY = 'st_settings';
+    const APP_PREFIX    = 'st_';
+
+    const DEFAULTS = {
+      name: '', email: '', phone: '', city: '',
+      currency: 'INR', language: 'en', distance: 'km', temp: 'c', weekStart: '1',
+      theme: 'system', reduceMotion: false, compact: false,
+      notifTrips: true, notifBudget: true, notifDigest: true,
+      notifPacking: true, notifEmail: false,
+      avatar: ''
+    };
+
+    let settings = { ...DEFAULTS };
+
+    // ---------- persistence ----------
+    function loadSettings() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+        if (raw && typeof raw === 'object') settings = { ...DEFAULTS, ...raw };
+      } catch (e) {}
+      try {
+        const u = (window.Store && Store.getUser && Store.getUser()) || {};
+        if (u.name && !settings.name)   settings.name  = u.name;
+        if (u.email && !settings.email) settings.email = u.email;
+      } catch (e) {}
+    }
+
+    function persist() {
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
+      try { if (window.Store && Store.saveSettings) Store.saveSettings(settings); } catch (e) {}
+    }
+
+    // ---------- render ----------
+    function fillForm() {
+      document.getElementById('stName').value        = settings.name;
+      document.getElementById('stEmail').value       = settings.email;
+      document.getElementById('stPhone').value       = settings.phone;
+      document.getElementById('stCity').value        = settings.city;
+
+      document.getElementById('stCurrency').value    = settings.currency;
+      document.getElementById('stLanguage').value    = settings.language;
+      document.getElementById('stDistance').value    = settings.distance;
+      document.getElementById('stTemp').value        = settings.temp;
+      document.getElementById('stWeekStart').value   = settings.weekStart;
+
+      document.getElementById('stReduceMotion').checked = !!settings.reduceMotion;
+      document.getElementById('stCompact').checked      = !!settings.compact;
+
+      document.getElementById('stNotifTrips').checked   = !!settings.notifTrips;
+      document.getElementById('stNotifBudget').checked  = !!settings.notifBudget;
+      document.getElementById('stNotifDigest').checked  = !!settings.notifDigest;
+      document.getElementById('stNotifPacking').checked = !!settings.notifPacking;
+      document.getElementById('stNotifEmail').checked   = !!settings.notifEmail;
+
+      paintProfile();
+      paintThemeSelection();
+    }
+
+    function paintProfile() {
+      const name = settings.name || 'Traveler';
+      document.getElementById('stProfileName').textContent  = name;
+      document.getElementById('stProfileEmail').textContent = settings.email || 'traveler@smarttravel.app';
+
+      const av = document.getElementById('stAvatar');
+      if (settings.avatar) {
+        av.innerHTML = `<img src="${settings.avatar}" alt="avatar">`;
+      } else {
+        av.textContent = name.charAt(0).toUpperCase();
+      }
+    }
+
+    function readForm() {
+      settings.name      = document.getElementById('stName').value.trim();
+      settings.email     = document.getElementById('stEmail').value.trim();
+      settings.phone     = document.getElementById('stPhone').value.trim();
+      settings.city      = document.getElementById('stCity').value.trim();
+
+      settings.currency  = document.getElementById('stCurrency').value;
+      settings.language  = document.getElementById('stLanguage').value;
+      settings.distance  = document.getElementById('stDistance').value;
+      settings.temp      = document.getElementById('stTemp').value;
+      settings.weekStart = document.getElementById('stWeekStart').value;
+
+      settings.reduceMotion = document.getElementById('stReduceMotion').checked;
+      settings.compact      = document.getElementById('stCompact').checked;
+
+      settings.notifTrips   = document.getElementById('stNotifTrips').checked;
+      settings.notifBudget  = document.getElementById('stNotifBudget').checked;
+      settings.notifDigest  = document.getElementById('stNotifDigest').checked;
+      settings.notifPacking = document.getElementById('stNotifPacking').checked;
+      settings.notifEmail   = document.getElementById('stNotifEmail').checked;
+    }
+
+    function saveAllSettings() {
+      readForm();
+      persist();
+
+      try {
+        if (window.Store && Store.saveUser) {
+          Store.saveUser({ name: settings.name, email: settings.email });
+        }
+      } catch (e) {}
+
+      paintProfile();
+      applyCompact();
+      Toast.show('Settings saved', 'success');
+    }
+
+    // ---------- theme ----------
+    function setTheme(mode) {
+      settings.theme = mode;
+      persist();
+      paintThemeSelection();
+      applyTheme();
+    }
+
+    function paintThemeSelection() {
+      document.querySelectorAll('.st-theme-opt').forEach(el => {
+        el.classList.toggle('active', el.dataset.theme === settings.theme);
+      });
+    }
+
+    function applyTheme() {
+      const prefersDark = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const dark = settings.theme === 'dark' || (settings.theme === 'system' && prefersDark);
+
+      document.documentElement.classList.toggle('dark-mode', dark);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      if (document.body) document.body.classList.toggle('dark-mode', dark);
+    }
+
+    function applyReduceMotion() {
+      settings.reduceMotion = document.getElementById('stReduceMotion').checked;
+      persist();
+      document.documentElement.classList.toggle('reduce-motion', settings.reduceMotion);
+    }
+
+    function applyCompact() {
+      settings.compact = document.getElementById('stCompact').checked;
+      persist();
+      document.documentElement.classList.toggle('compact-layout', settings.compact);
+    }
+
+    // ---------- avatar ----------
+    function changeAvatar() {
+      const url = prompt('Paste an image URL for your avatar:', settings.avatar || '');
+      if (url === null) return;
+      settings.avatar = url.trim();
+      persist();
+      paintProfile();
+      Toast.show(settings.avatar ? 'Avatar updated' : 'Avatar cleared', 'success');
+    }
+
+    // ---------- storage info ----------
+    function computeStorage() {
+      let bytes = 0, keys = 0;
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k || !k.startsWith(APP_PREFIX)) continue;
+          keys++;
+          bytes += (k.length + (localStorage.getItem(k) || '').length) * 2;
+        }
+      } catch (e) {}
+      const kb = bytes / 1024;
+      const size = kb > 1024 ? (kb / 1024).toFixed(2) + ' MB' : Math.max(1, Math.round(kb)) + ' KB';
+      document.getElementById('stStorageSize').textContent = size;
+      document.getElementById('stStorageDesc').textContent =
+        `${keys} SmartTravel record${keys === 1 ? '' : 's'} stored in this browser`;
+    }
+
+    // ---------- export / import ----------
+    function exportData() {
+      const dump = { app: 'SmartTravel', version: '2.4.0', exportedAt: new Date().toISOString(), data: {} };
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(APP_PREFIX)) dump.data[k] = localStorage.getItem(k);
+        }
+      } catch (e) {}
+
+      const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `smarttravel-backup-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(a.href);
+      Toast.show('Backup downloaded', 'success');
+    }
+
+    function importData(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const data = parsed && parsed.data ? parsed.data : parsed;
+          if (!data || typeof data !== 'object') throw new Error('bad file');
+
+          let restored = 0;
+          Object.entries(data).forEach(([k, v]) => {
+            if (!k.startsWith(APP_PREFIX)) return;
+            localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+            restored++;
+          });
+          if (!restored) throw new Error('nothing to import');
+
+          Toast.show(`Imported ${restored} records`, 'success');
+          loadSettings();
+          fillForm();
+          applyTheme();
+          applyCompact();
+          computeStorage();
+        } catch (e) {
+          Toast.show('Invalid backup file', 'error');
+        } finally {
+          ev.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ---------- reset / wipe ----------
+    function resetPreferences() {
+      if (!confirm('Reset all preferences on this page to defaults?')) return;
+      settings = { ...DEFAULTS, name: settings.name, email: settings.email, avatar: settings.avatar };
+      persist();
+      fillForm();
+      applyTheme();
+      applyCompact();
+      document.documentElement.classList.remove('reduce-motion');
+      Toast.show('Preferences reset', 'info');
+    }
+
+    function wipeAllData() {
+      if (!confirm('Delete ALL SmartTravel data? This cannot be undone.')) return;
+      if (!confirm('Are you absolutely sure? Trips, expenses and settings will be gone.')) return;
+
+      const keys = [];
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(APP_PREFIX)) keys.push(k);
+        }
+      } catch (e) {}
+      keys.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+
+      settings = { ...DEFAULTS };
+      fillForm();
+      applyTheme();
+      computeStorage();
+      Toast.show('All data deleted', 'info', 'Reset complete');
+    }
+
+    // ---------- section nav ----------
+    function initNav() {
+      const links = document.querySelectorAll('#stNav a');
+      links.forEach(a => {
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          const target = document.getElementById(a.dataset.sec);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          links.forEach(l => l.classList.remove('active'));
+          a.classList.add('active');
+        });
+      });
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          if (!en.isIntersecting) return;
+          links.forEach(l => l.classList.toggle('active', l.dataset.sec === en.target.id));
+        });
+      }, { rootMargin: '-30% 0px -60% 0px' });
+
+      ['sec-profile','sec-preferences','sec-appearance','sec-notifications','sec-data','sec-about']
+        .forEach(id => { const el = document.getElementById(id); if (el) observer.observe(el); });
+    }
+
+    // ---------- boot ----------
+    function boot() {
+      loadSettings();
+      fillForm();
+      applyTheme();
+      applyCompact();
+      document.documentElement.classList.toggle('reduce-motion', !!settings.reduceMotion);
+      computeStorage();
+      initNav();
+
+      const buildEl = document.getElementById('stBuild');
+      const upEl    = document.getElementById('stUpdated');
+      if (buildEl) buildEl.textContent = 'st-' + new Date().getFullYear() + '.02';
+      if (upEl)    upEl.textContent    = new Date().toLocaleDateString('en-IN', {
+        day: 'numeric', month: 'short', year: 'numeric'
+      });
+
+      if (window.matchMedia) {
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+          if (settings.theme === 'system') applyTheme();
+        });
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const sb = document.getElementById('sidebar-placeholder');
+      if (window.loadAllData) { try { loadAllData(); } catch (e) {} }
+      const wait = setInterval(() => {
+        if (sb && sb.children.length) { clearInterval(wait); boot(); }
+      }, 40);
+      setTimeout(() => { clearInterval(wait); boot(); }, 1500);
+    });
+
+    // Ctrl/Cmd + S saves
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveAllSettings();
+      }
+    });
+  </script>
+</body>
+</html>

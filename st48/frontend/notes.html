@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes - SmartTravel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/premium.css" rel="stylesheet">
+  <link href="css/dark-mode.css" rel="stylesheet">
+  <style>
+    .nt-hero {
+      background: linear-gradient(135deg, #F59E0B 0%, #EC4899 55%, #8B5CF6 100%);
+      border-radius: 24px;
+      padding: 32px 36px;
+      color: #fff;
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    .nt-hero::before {
+      content: ''; position: absolute; top: -80px; right: -60px;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, transparent 65%);
+    }
+    .nt-hero-inner { position: relative; z-index: 1; }
+    .nt-hero h1 { font-size: 2rem; font-weight: 900; letter-spacing: -0.03em; }
+
+    .nt-toolbar {
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+      padding: 14px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 20px;
+    }
+    .nt-toolbar .search-mini {
+      flex: 1; min-width: 200px;
+      display: flex; align-items: center; gap: 10px;
+      background: var(--bg-alt);
+      padding: 0 16px; height: 42px;
+      border-radius: 50px;
+    }
+    .nt-toolbar .search-mini i { color: var(--text-muted); }
+    .nt-toolbar .search-mini input {
+      flex: 1; border: none; outline: none; background: transparent;
+      font-family: inherit; font-size: 0.88rem; color: var(--text);
+    }
+    .nt-toolbar select {
+      height: 42px; padding: 0 14px;
+      background: var(--bg-alt); border: none; border-radius: 50px;
+      font-family: inherit; font-size: 0.83rem; color: var(--text);
+      cursor: pointer; outline: none; font-weight: 600;
+    }
+
+    /* Masonry-ish grid */
+    .nt-grid {
+      column-count: 3;
+      column-gap: 16px;
+    }
+    @media (max-width: 1000px) { .nt-grid { column-count: 2; } }
+    @media (max-width: 560px) { .nt-grid { column-count: 1; } }
+
+    .nt-card {
+      break-inside: avoid;
+      margin-bottom: 16px;
+      border-radius: 16px;
+      padding: 18px;
+      position: relative;
+      cursor: pointer;
+      transition: var(--t);
+      box-shadow: var(--sh-sm);
+      border: 1px solid transparent;
+    }
+    .nt-card:hover { transform: translateY(-3px); box-shadow: var(--sh-md); }
+
+    /* Color themes */
+    .nt-card[data-color="yellow"] { background: #FEF3C7; color: #422006; }
+    .nt-card[data-color="blue"]   { background: #DBEAFE; color: #1E3A8A; }
+    .nt-card[data-color="pink"]   { background: #FCE7F3; color: #831843; }
+    .nt-card[data-color="green"]  { background: #D1FAE5; color: #064E3B; }
+    .nt-card[data-color="purple"] { background: #EDE9FE; color: #4C1D95; }
+    .nt-card[data-color="orange"] { background: #FFEDD5; color: #7C2D12; }
+
+    [data-theme="dark"] .nt-card[data-color="yellow"] { background: #422006; color: #FEF3C7; }
+    [data-theme="dark"] .nt-card[data-color="blue"]   { background: #1E3A8A; color: #DBEAFE; }
+    [data-theme="dark"] .nt-card[data-color="pink"]   { background: #831843; color: #FCE7F3; }
+    [data-theme="dark"] .nt-card[data-color="green"]  { background: #064E3B; color: #D1FAE5; }
+    [data-theme="dark"] .nt-card[data-color="purple"] { background: #4C1D95; color: #EDE9FE; }
+    [data-theme="dark"] .nt-card[data-color="orange"] { background: #7C2D12; color: #FFEDD5; }
+
+    .nt-card-head {
+      display: flex; align-items: flex-start; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .nt-card-title {
+      font-size: 1rem; font-weight: 800;
+      flex: 1; line-height: 1.3;
+    }
+    .nt-pin, .nt-star {
+      width: 28px; height: 28px; border-radius: 8px;
+      border: none; cursor: pointer;
+      background: rgba(0,0,0,0.06); color: inherit;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem;
+      transition: var(--t);
+      flex-shrink: 0;
+    }
+    .nt-pin:hover, .nt-star:hover { background: rgba(0,0,0,0.12); }
+    .nt-pin.active { background: var(--danger); color: #fff; }
+    .nt-star.active { background: var(--orange); color: #fff; }
+
+    .nt-card-content {
+      font-size: 0.85rem; line-height: 1.6;
+      white-space: pre-wrap;
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+
+    .nt-checklist {
+      display: flex; flex-direction: column; gap: 6px;
+      margin-bottom: 12px;
+    }
+    .nt-check-row {
+      display: flex; align-items: flex-start; gap: 8px;
+      font-size: 0.84rem; line-height: 1.4;
+    }
+    .nt-check-box {
+      width: 16px; height: 16px; border-radius: 4px;
+      border: 1.5px solid currentColor;
+      flex-shrink: 0; margin-top: 2px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: var(--t);
+    }
+    .nt-check-row.done .nt-check-box {
+      background: currentColor;
+    }
+    .nt-check-row.done .nt-check-text {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+    .nt-check-box i { font-size: 0.55rem; color: rgba(255,255,255,0.95); opacity: 0; }
+    .nt-check-row.done .nt-check-box i { opacity: 1; }
+
+    .nt-card-foot {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      align-items: center; justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid rgba(0,0,0,0.08);
+      font-size: 0.72rem;
+      opacity: 0.85;
+    }
+    [data-theme="dark"] .nt-card-foot { border-top-color: rgba(255,255,255,0.1); }
+
+    .nt-tag {
+      padding: 3px 8px; border-radius: 50px;
+      background: rgba(0,0,0,0.08);
+      font-weight: 700; font-size: 0.65rem;
+      letter-spacing: 0.02em;
+    }
+    [data-theme="dark"] .nt-tag { background: rgba(255,255,255,0.14); }
+
+    /* Add new — floating card style */
+    .nt-add-card {
+      break-inside: avoid;
+      margin-bottom: 16px;
+      border-radius: 16px;
+      padding: 18px;
+      background: var(--card);
+      border: 2px dashed var(--border);
+      transition: var(--t);
+    }
+    .nt-add-card:hover { border-color: var(--orange); }
+
+    /* Color picker */
+    .nt-color-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .nt-color-swatch {
+      width: 26px; height: 26px; border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: var(--t);
+    }
+    .nt-color-swatch:hover { transform: scale(1.15); }
+    .nt-color-swatch.active {
+      border-color: var(--text);
+      box-shadow: 0 0 0 3px var(--bg-alt);
+    }
+
+    /* Notes count strip */
+    .nt-count-strip {
+      display: flex; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .nt-count-cell {
+      flex: 1; min-width: 140px;
+      padding: 14px 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .nt-count-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.95rem; color: #fff;
+    }
+    .nt-count-val { font-size: 1.3rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1; }
+    .nt-count-lbl { font-size: 0.7rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px; }
+
+    /* Modal */
+    .nt-modal-bg {
+      position: fixed; inset: 0;
+      background: rgba(10,15,28,0.6); backdrop-filter: blur(4px);
+      z-index: 9998; display: none;
+      align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .nt-modal-bg.active { display: flex; }
+    .nt-modal {
+      background: var(--card);
+      border-radius: 20px;
+      width: 100%; max-width: 560px;
+      max-height: 90vh; overflow-y: auto;
+      box-shadow: var(--sh-lg);
+      animation: ntModalIn .25s cubic-bezier(.4,0,.2,1);
+    }
+    @keyframes ntModalIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .nt-modal-head {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .nt-modal-body { padding: 22px 24px; }
+    .nt-modal-foot {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex; gap: 10px; justify-content: flex-end;
+    }
+    .nt-checklist-inputs {
+      display: flex; flex-direction: column; gap: 6px;
+      margin-top: 8px;
+    }
+    .nt-checklist-input-row {
+      display: flex; gap: 8px; align-items: center;
+    }
+    .nt-checklist-input-row input {
+      flex: 1;
+    }
+    .nt-checklist-input-row button {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: var(--bg-alt); color: var(--danger);
+      border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.78rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar-placeholder"></aside>
+    <div class="sidebar-overlay"></div>
+
+    <div class="main-content">
+      <div class="topbar" id="topbar-placeholder"></div>
+      <div class="page-content">
+
+        <!-- HERO -->
+        <div class="nt-hero">
+          <div class="nt-hero-inner">
+            <span class="pr-hero-chip" style="background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.24);">
+              <i class="fas fa-sticky-note"></i> Travel Notes
+            </span>
+            <h1 style="margin-top:12px;">Jot Down Everything</h1>
+            <p style="color:rgba(255,255,255,0.9);font-size:0.95rem;margin-top:6px;max-width:560px;">
+              Restaurant lists, packing reminders, hotel info, places you want to visit — all in one place.
+            </p>
+          </div>
+        </div>
+
+        <!-- COUNT STRIP -->
+        <div class="nt-count-strip" id="ntCountStrip"></div>
+
+        <!-- TOOLBAR -->
+        <div class="nt-toolbar">
+          <div class="search-mini">
+            <i class="fas fa-search"></i>
+            <input type="text" id="ntSearch" placeholder="Search notes...">
+          </div>
+          <select id="ntSort">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="pinned">Pinned First</option>
+            <option value="title">Title A-Z</option>
+          </select>
+          <button class="btn btn-primary" onclick="openNoteModal()">
+            <i class="fas fa-plus"></i> New Note
+          </button>
+        </div>
+
+        <!-- GRID -->
+        <div class="nt-grid" id="ntGrid"></div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="nt-modal-bg" id="ntModal" onclick="if(event.target===this)closeNoteModal()">
+    <div class="nt-modal">
+      <div class="nt-modal-head">
+        <div>
+          <h3 style="font-size:1.15rem;font-weight:800;" id="ntModalTitle">New Note</h3>
+          <p style="font-size:0.82rem;color:var(--text-muted);margin-top:2px;" id="ntModalSub">Capture an idea or list</p>
+        </div>
+        <button onclick="closeNoteModal()" style="width:36px;height:36px;border-radius:50%;background:var(--bg-alt);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="nt-modal-body">
+        <div class="form-group">
+          <label class="form-label">Title *</label>
+          <input class="form-control" id="ntTitle" placeholder="e.g. Japan Travel Plan">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <div style="display:flex;gap:8px;">
+            <div class="pr-chip active" id="ntTypeText" onclick="setNoteType('text')">📝 Text</div>
+            <div class="pr-chip" id="ntTypeChecklist" onclick="setNoteType('checklist')">✓ Checklist</div>
+          </div>
+        </div>
+
+        <div class="form-group" id="ntTextGroup">
+          <label class="form-label">Content</label>
+          <textarea class="form-control" id="ntContent" rows="6" placeholder="Write your note..."></textarea>
+        </div>
+
+        <div class="form-group" id="ntChecklistGroup" style="display:none;">
+          <label class="form-label">Checklist Items</label>
+          <div class="nt-checklist-inputs" id="ntChecklistInputs"></div>
+          <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="addChecklistRow()">
+            <i class="fas fa-plus"></i> Add Item
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Tags (comma-separated)</label>
+          <input class="form-control" id="ntTags" placeholder="e.g. japan, food, planning">
+        </div>
+
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Color</label>
+          <div class="nt-color-row" id="ntColors"></div>
+        </div>
+      </div>
+      <div class="nt-modal-foot">
+        <button class="btn btn-outline" onclick="closeNoteModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveNote()">
+          <i class="fas fa-check"></i> Save Note
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/sync.js"></script>
+
+  <script>
+    // ============================================
+    // NOTES — rich note cards
+    // ============================================
+
+    const NT_KEY = 'st_notes_v2';
+
+    const COLORS = [
+      { key:'yellow', hex:'#FEF3C7' },
+      { key:'blue',   hex:'#DBEAFE' },
+      { key:'pink',   hex:'#FCE7F3' },
+      { key:'green',  hex:'#D1FAE5' },
+      { key:'purple', hex:'#EDE9FE' },
+      { key:'orange', hex:'#FFEDD5' }
+    ];
+
+    const FALLBACK_NOTES = [
+      { id:'n1', title:'Japan Travel Plan', type:'text', color:'pink', tags:['japan','planning'],
+        content:'Visit Tokyo (3 days), Kyoto (4 days), Osaka (2 days). Book JR Pass before departure. Stay near Shinjuku station for the first leg.',
+        pinned:true, starred:true, date:'2025-01-12' },
+      { id:'n2', title:'Restaurant List — Kyoto', type:'checklist', color:'orange', tags:['food','kyoto'],
+        items:[
+          { text:'Kikunoi Honten', done:false },
+          { text:'Nishiki Market tour', done:true },
+          { text:'Gion Karyo', done:false },
+          { text:'Ippudo Ramen', done:false }
+        ],
+        pinned:false, starred:true, date:'2025-01-10' },
+      { id:'n3', title:'Hotel Information', type:'text', color:'blue', tags:['hotel','tokyo'],
+        content:'Shinjuku Granbell Hotel\nAddress: 2-14-5 Kabukicho, Shinjuku\nCheck-in: 3 PM\nConfirmation: ABC-123456\nPhone: +81 3-5155-2666',
+        pinned:true, starred:false, date:'2025-01-08' },
+      { id:'n4', title:'Things to Remember', type:'checklist', color:'yellow', tags:['reminders'],
+        items:[
+          { text:'Renew passport', done:false },
+          { text:'Buy travel adapter', done:true },
+          { text:'Download offline maps', done:true },
+          { text:'Notify bank of travel dates', done:false },
+          { text:'Book airport transfer', done:false }
+        ],
+        pinned:false, starred:false, date:'2025-01-05' },
+      { id:'n5', title:'Places I Want to Visit', type:'text', color:'green', tags:['bucket-list'],
+        content:'• Santorini, Greece\n• Patagonia, Argentina\n• Iceland Northern Lights\n• Machu Picchu, Peru\n• Kyoto in cherry blossom season',
+        pinned:false, starred:true, date:'2024-12-28' },
+      { id:'n6', title:'Packing Reminders', type:'checklist', color:'purple', tags:['packing'],
+        items:[
+          { text:'Universal adapter', done:false },
+          { text:'Reef-safe sunscreen', done:true },
+          { text:'Mosquito repellent', done:false },
+          { text:'Motion sickness tablets', done:false }
+        ],
+        pinned:false, starred:false, date:'2024-12-20' }
+    ];
+
+    let notes = [];
+    let editingId = null;
+    let noteType = 'text';
+    let selectedColor = 'yellow';
+
+    function getNotes() {
+      try {
+        const s = JSON.parse(localStorage.getItem(NT_KEY));
+        if (Array.isArray(s) && s.length) return s;
+      } catch (e) {}
+      // Migrate from legacy
+      try {
+        const old = JSON.parse(localStorage.getItem('st_notes'));
+        if (Array.isArray(old) && old.length) {
+          const migrated = old.map((n, i) => ({
+            id: n.id || n._id || 'n_' + i + '_' + Date.now(),
+            title: n.title || 'Untitled',
+            type: 'text',
+            color: COLORS[i % COLORS.length].key,
+            tags: [],
+            content: n.content || '',
+            pinned: false,
+            starred: false,
+            date: n.createdAt ? n.createdAt.split('T')[0] : new Date().toISOString().split('T')[0]
+          }));
+          localStorage.setItem(NT_KEY, JSON.stringify(migrated));
+          return migrated;
+        }
+      } catch (e) {}
+      return FALLBACK_NOTES;
+    }
+
+    function saveNotes() {
+      try { localStorage.setItem(NT_KEY, JSON.stringify(notes)); } catch (e) {}
+    }
+
+    // ---------- Render ----------
+    function render() {
+      renderCountStrip();
+
+      const q = (document.getElementById('ntSearch').value || '').trim().toLowerCase();
+      const sort = document.getElementById('ntSort').value;
+
+      let list = notes.filter(n => {
+        if (!q) return true;
+        return (n.title + ' ' + (n.content || '') + ' ' + (n.tags || []).join(' ')).toLowerCase().includes(q);
+      });
+
+      list.sort((a, b) => {
+        if (sort === 'newest') return new Date(b.date) - new Date(a.date);
+        if (sort === 'oldest') return new Date(a.date) - new Date(b.date);
+        if (sort === 'title')  return a.title.localeCompare(b.title);
+        if (sort === 'pinned') {
+          if (a.pinned && !b.pinned) return -1;
+          if (!a.pinned && b.pinned) return 1;
+          return new Date(b.date) - new Date(a.date);
+        }
+        return 0;
+      });
+
+      const grid = document.getElementById('ntGrid');
+      if (!list.length) {
+        grid.innerHTML = `
+          <div style="column-span:all;padding:60px 20px;text-align:center;">
+            <div class="empty-state">
+              <div class="empty-state-icon"><i class="fas fa-sticky-note"></i></div>
+              <h4>${notes.length === 0 ? 'No notes yet' : 'No matching notes'}</h4>
+              <p>${notes.length === 0 ? 'Create your first travel note.' : 'Try different search terms.'}</p>
+              ${notes.length === 0 ? '<button class="btn btn-primary" onclick="openNoteModal()" style="margin-top:12px;"><i class="fas fa-plus"></i> New Note</button>' : ''}
+            </div>
+          </div>`;
+        return;
+      }
+
+      const notesHtml = list.map(n => renderCard(n)).join('');
+      const addHtml = `
+        <div class="nt-add-card" onclick="openNoteModal()" style="cursor:pointer;text-align:center;padding:40px 18px;">
+          <i class="fas fa-plus-circle" style="font-size:2rem;color:var(--orange);margin-bottom:10px;display:block;"></i>
+          <div style="font-weight:800;font-size:0.95rem;">Add New Note</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">Text or checklist</div>
+        </div>`;
+      grid.innerHTML = addHtml + notesHtml;
+    }
+
+    function renderCard(n) {
+      const bg = (COLORS.find(c => c.key === n.color) || COLORS[0]).hex;
+      let bodyHtml = '';
+
+      if (n.type === 'checklist') {
+        const items = n.items || [];
+        const done = items.filter(i => i.done).length;
+        bodyHtml = `
+          <div class="nt-checklist">
+            ${items.map((it, idx) => `
+              <div class="nt-check-row ${it.done ? 'done' : ''}" onclick="event.stopPropagation();toggleCheck('${n.id}',${idx})">
+                <div class="nt-check-box"><i class="fas fa-check"></i></div>
+                <div class="nt-check-text">${escapeHtml(it.text)}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div style="font-size:0.72rem;font-weight:700;opacity:0.7;margin-bottom:10px;">
+            ${done} / ${items.length} done
+          </div>
+        `;
+      } else {
+        bodyHtml = `<div class="nt-card-content">${escapeHtml(n.content || '')}</div>`;
+      }
+
+      const tags = (n.tags || []).map(t => `<span class="nt-tag">#${escapeHtml(t)}</span>`).join('');
+
+      return `
+        <div class="nt-card" data-color="${n.color || 'yellow'}" onclick="editNote('${n.id}')">
+          <div class="nt-card-head">
+            <div class="nt-card-title">${escapeHtml(n.title)}</div>
+            <button class="nt-star ${n.starred ? 'active' : ''}" onclick="event.stopPropagation();toggleStar('${n.id}')" title="Star">
+              <i class="fas fa-star"></i>
+            </button>
+            <button class="nt-pin ${n.pinned ? 'active' : ''}" onclick="event.stopPropagation();togglePin('${n.id}')" title="Pin">
+              <i class="fas fa-thumbtack"></i>
+            </button>
+          </div>
+          ${bodyHtml}
+          <div class="nt-card-foot">
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">${tags}</div>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <span>${Utils.formatDate(n.date)}</span>
+              <button onclick="event.stopPropagation();deleteNote('${n.id}')" style="background:transparent;border:none;color:inherit;cursor:pointer;opacity:0.6;padding:2px;" title="Delete">
+                <i class="fas fa-trash" style="font-size:0.78rem;"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCountStrip() {
+      const total = notes.length;
+      const pinned = notes.filter(n => n.pinned).length;
+      const starred = notes.filter(n => n.starred).length;
+      const checklist = notes.filter(n => n.type === 'checklist').length;
+
+      document.getElementById('ntCountStrip').innerHTML = `
+        <div class="nt-count-cell">
+          <div class="nt-count-icon" style="background:linear-gradient(135deg,#F59E0B,#D97706);"><i class="fas fa-sticky-note"></i></div>
+          <div>
+            <div class="nt-count-val">${total}</div>
+            <div class="nt-count-lbl">Total Notes</div>
+          </div>
+        </div>
+        <div class="nt-count-cell">
+          <div class="nt-count-icon" style="background:linear-gradient(135deg,#EF4444,#DC2626);"><i class="fas fa-thumbtack"></i></div>
+          <div>
+            <div class="nt-count-val">${pinned}</div>
+            <div class="nt-count-lbl">Pinned</div>
+          </div>
+        </div>
+        <div class="nt-count-cell">
+          <div class="nt-count-icon" style="background:linear-gradient(135deg,#F59E0B,#FBBF24);"><i class="fas fa-star"></i></div>
+          <div>
+            <div class="nt-count-val">${starred}</div>
+            <div class="nt-count-lbl">Starred</div>
+          </div>
+        </div>
+        <div class="nt-count-cell">
+          <div class="nt-count-icon" style="background:linear-gradient(135deg,#8B5CF6,#6366F1);"><i class="fas fa-list-check"></i></div>
+          <div>
+            <div class="nt-count-val">${checklist}</div>
+            <div class="nt-count-lbl">Checklists</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      const d = document.createElement('div');
+      d.textContent = str == null ? '' : str;
+      return d.innerHTML;
+    }
+
+    // ---------- Actions ----------
+    function togglePin(id) {
+      const n = notes.find(x => x.id === id);
+      if (!n) return;
+      n.pinned = !n.pinned;
+      saveNotes();
+      render();
+    }
+
+    function toggleStar(id) {
+      const n = notes.find(x => x.id === id);
+      if (!n) return;
+      n.starred = !n.starred;
+      saveNotes();
+      render();
+    }
+
+    function toggleCheck(noteId, idx) {
+      const n = notes.find(x => x.id === noteId);
+      if (!n || !n.items || !n.items[idx]) return;
+      n.items[idx].done = !n.items[idx].done;
+      saveNotes();
+      render();
+    }
+
+    function deleteNote(id) {
+      if (!confirm('Delete this note?')) return;
+      notes = notes.filter(n => n.id !== id);
+      saveNotes();
+      Toast.show('Note deleted', 'info');
+      render();
+    }
+
+    // ---------- Modal ----------
+    function openNoteModal(id) {
+      editingId = id || null;
+      renderColorSwatches();
+
+      if (editingId) {
+        const n = notes.find(x => x.id === editingId);
+        if (!n) return;
+        document.getElementById('ntModalTitle').textContent = 'Edit Note';
+        document.getElementById('ntModalSub').textContent = 'Update your note';
+        document.getElementById('ntTitle').value = n.title || '';
+        document.getElementById('ntContent').value = n.content || '';
+        document.getElementById('ntTags').value = (n.tags || []).join(', ');
+        noteType = n.type || 'text';
+        selectedColor = n.color || 'yellow';
+        renderColorSwatches();
+
+        // Checklist
+        const inputs = document.getElementById('ntChecklistInputs');
+        inputs.innerHTML = '';
+        (n.items || []).forEach(it => addChecklistRow(it.text, it.done));
+        if (!n.items || !n.items.length) addChecklistRow();
+      } else {
+        document.getElementById('ntModalTitle').textContent = 'New Note';
+        document.getElementById('ntModalSub').textContent = 'Capture an idea or list';
+        document.getElementById('ntTitle').value = '';
+        document.getElementById('ntContent').value = '';
+        document.getElementById('ntTags').value = '';
+        noteType = 'text';
+        selectedColor = 'yellow';
+        document.getElementById('ntChecklistInputs').innerHTML = '';
+      }
+      updateTypeUI();
+      document.getElementById('ntModal').classList.add('active');
+      setTimeout(() => document.getElementById('ntTitle').focus(), 100);
+    }
+
+    function closeNoteModal() {
+      document.getElementById('ntModal').classList.remove('active');
+      editingId = null;
+    }
+
+    function setNoteType(t) {
+      noteType = t;
+      if (t === 'checklist' && document.getElementById('ntChecklistInputs').children.length === 0) {
+        addChecklistRow();
+      }
+      updateTypeUI();
+    }
+
+    function updateTypeUI() {
+      document.getElementById('ntTypeText').classList.toggle('active', noteType === 'text');
+      document.getElementById('ntTypeChecklist').classList.toggle('active', noteType === 'checklist');
+      document.getElementById('ntTextGroup').style.display = noteType === 'text' ? 'block' : 'none';
+      document.getElementById('ntChecklistGroup').style.display = noteType === 'checklist' ? 'block' : 'none';
+    }
+
+    function addChecklistRow(text, done) {
+      const inputs = document.getElementById('ntChecklistInputs');
+      const row = document.createElement('div');
+      row.className = 'nt-checklist-input-row';
+      row.innerHTML = `
+        <input type="checkbox" class="nt-check-row-input" style="width:18px;height:18px;accent-color:var(--orange);" ${done ? 'checked' : ''}>
+        <input class="form-control nt-check-text-input" placeholder="Item..." value="${escapeHtml(text || '')}">
+        <button onclick="this.parentElement.remove()" title="Remove"><i class="fas fa-times"></i></button>
+      `;
+      inputs.appendChild(row);
+    }
+
+    function renderColorSwatches() {
+      document.getElementById('ntColors').innerHTML = COLORS.map(c => `
+        <div class="nt-color-swatch ${c.key === selectedColor ? 'active' : ''}"
+             style="background:${c.hex};border-color:${c.key === selectedColor ? 'var(--text)' : 'transparent'}"
+             onclick="selectColor('${c.key}')"></div>
+      `).join('');
+    }
+
+    function selectColor(key) {
+      selectedColor = key;
+      renderColorSwatches();
+    }
+
+    function saveNote() {
+      const title = document.getElementById('ntTitle').value.trim();
+      if (!title) return Toast.show('Enter a title', 'warning');
+
+      const tags = document.getElementById('ntTags').value.split(',')
+        .map(t => t.trim().toLowerCase())
+        .filter(Boolean);
+
+      let payload = {
+        title, tags,
+        type: noteType,
+        color: selectedColor,
+        date: new Date().toISOString().split('T')[0]
+      };
+
+      if (noteType === 'text') {
+        payload.content = document.getElementById('ntContent').value;
+      } else {
+        payload.items = Array.from(document.querySelectorAll('#ntChecklistInputs .nt-checklist-input-row'))
+          .map(r => ({
+            text: r.querySelector('.nt-check-text-input').value.trim(),
+            done: r.querySelector('.nt-check-row-input').checked
+          }))
+          .filter(i => i.text);
+      }
+
+      if (editingId) {
+        const idx = notes.findIndex(n => n.id === editingId);
+        notes[idx] = { ...notes[idx], ...payload };
+        Toast.show('Note updated', 'success');
+      } else {
+        notes.unshift({
+          id: 'n_' + Date.now(),
+          ...payload,
+          pinned: false,
+          starred: false
+        });
+        Toast.show('Note saved', 'success');
+      }
+      saveNotes();
+      closeNoteModal();
+      render();
+    }
+
+    function editNote(id) { openNoteModal(id); }
+
+    // ---------- Wire toolbar ----------
+    function wire() {
+      document.getElementById('ntSearch').addEventListener('input', () => render());
+      document.getElementById('ntSort').addEventListener('change', () => render());
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeNoteModal();
+      });
+    }
+
+    // ---------- BOOT ----------
+    function boot() {
+      notes = getNotes();
+      const sb = document.getElementById('sidebar-placeholder');
+      if (window.loadAllData) { try { loadAllData(); } catch (e) {} }
+      const wait = setInterval(() => {
+        if (sb && sb.children.length) { clearInterval(wait); render(); wire(); }
+      }, 40);
+      setTimeout(() => { clearInterval(wait); render(); wire(); }, 1500);
+    }
+
+    document.addEventListener('DOMContentLoaded', boot);
+  </script>
+</body>
+</html>

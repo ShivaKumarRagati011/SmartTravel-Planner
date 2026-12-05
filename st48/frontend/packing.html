@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Smart Packing List - SmartTravel</title>
+
+  <!-- Google Font -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Font Awesome -->
+  <link
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+    rel="stylesheet"
+  >
+
+  <!-- SmartTravel CSS -->
+  <link
+    href="css/style.css"
+    rel="stylesheet"
+  >
+
+  <link
+    href="css/dark-mode.css"
+    rel="stylesheet"
+  >
+
+  <!-- Packing CSS -->
+  <link
+    href="css/packing.css"
+    rel="stylesheet"
+  >
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     APP LAYOUT
+===================================================== -->
+
+<div class="app-layout">
+
+
+  <!-- SIDEBAR -->
+
+  <aside
+    class="sidebar"
+    id="sidebar-placeholder"
+  ></aside>
+
+
+  <div class="sidebar-overlay"></div>
+
+
+  <!-- MAIN CONTENT -->
+
+  <div class="main-content">
+
+
+    <!-- TOPBAR -->
+
+    <div
+      class="topbar"
+      id="topbar-placeholder"
+    ></div>
+
+
+    <!-- PAGE CONTENT -->
+
+    <div class="page-content">
+
+
+      <!-- =================================================
+           PAGE HEADER
+      ================================================== -->
+
+      <div class="page-header">
+
+        <h1 class="page-title">
+          🎒 Smart Packing List
+        </h1>
+
+        <p class="page-subtitle">
+          Generate a personalized packing checklist for your trip.
+        </p>
+
+      </div>
+
+
+
+      <!-- =================================================
+           TRIP DETAILS
+      ================================================== -->
+
+      <div class="card packing-card">
+
+        <div class="packing-section-title">
+
+          <div class="packing-icon">
+            <i class="fas fa-suitcase"></i>
+          </div>
+
+          <div>
+
+            <h2>
+              Trip Details
+            </h2>
+
+            <p>
+              Tell us about your trip to generate your packing list.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div class="packing-form-grid">
+
+
+          <!-- DESTINATION -->
+
+          <div class="packing-field">
+
+            <label for="destination">
+              <i class="fas fa-location-dot"></i>
+              Destination
+            </label>
+
+            <input
+              id="destination"
+              type="text"
+              placeholder="e.g. Goa"
+            >
+
+          </div>
+
+
+          <!-- DURATION -->
+
+          <div class="packing-field">
+
+            <label for="duration">
+              <i class="fas fa-calendar-days"></i>
+              Trip Duration
+            </label>
+
+            <input
+              id="duration"
+              type="number"
+              min="1"
+              value="5"
+              placeholder="Days"
+            >
+
+          </div>
+
+
+          <!-- WEATHER -->
+
+          <div class="packing-field">
+
+            <label for="weather">
+              <i class="fas fa-cloud-sun"></i>
+              Weather
+            </label>
+
+            <select id="weather">
+
+              <option value="hot">
+                Hot ☀️
+              </option>
+
+              <option value="cold">
+                Cold ❄️
+              </option>
+
+              <option value="rainy">
+                Rainy 🌧️
+              </option>
+
+              <option value="moderate">
+                Moderate 🌤️
+              </option>
+
+            </select>
+
+          </div>
+
+
+        </div>
+
+
+        <button
+          class="btn btn-primary"
+          onclick="generatePackingList()"
+        >
+
+          <i class="fas fa-wand-magic-sparkles"></i>
+
+          Generate Packing List
+
+        </button>
+
+
+      </div>
+
+
+
+      <!-- =================================================
+           PACKING PROGRESS
+      ================================================== -->
+
+      <div class="card packing-card">
+
+        <div class="packing-section-title">
+
+          <div class="packing-icon">
+            <i class="fas fa-chart-pie"></i>
+          </div>
+
+          <div>
+
+            <h2>
+              Packing Progress
+            </h2>
+
+            <p>
+              Track how much of your luggage is ready.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <!-- SUMMARY -->
+
+        <div class="packing-summary">
+
+
+          <!-- TOTAL -->
+
+          <div class="packing-stat">
+
+            <div class="packing-stat-icon blue">
+
+              <i class="fas fa-list-check"></i>
+
+            </div>
+
+            <div>
+
+              <div
+                class="packing-stat-value"
+                id="totalItems"
+              >
+                0
+              </div>
+
+              <div class="packing-stat-label">
+                Total Items
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <!-- PACKED -->
+
+          <div class="packing-stat">
+
+            <div class="packing-stat-icon green">
+
+              <i class="fas fa-check"></i>
+
+            </div>
+
+            <div>
+
+              <div
+                class="packing-stat-value"
+                id="packedItems"
+              >
+                0
+              </div>
+
+              <div class="packing-stat-label">
+                Packed
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <!-- REMAINING -->
+
+          <div class="packing-stat">
+
+            <div class="packing-stat-icon orange">
+
+              <i class="fas fa-box-open"></i>
+
+            </div>
+
+            <div>
+
+              <div
+                class="packing-stat-value"
+                id="remainingItems"
+              >
+                0
+              </div>
+
+              <div class="packing-stat-label">
+                Remaining
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <!-- PERCENT -->
+
+          <div class="packing-stat">
+
+            <div class="packing-stat-icon purple">
+
+              <i class="fas fa-percent"></i>
+
+            </div>
+
+            <div>
+
+              <div
+                class="packing-stat-value"
+                id="progressPercent"
+              >
+                0%
+              </div>
+
+              <div class="packing-stat-label">
+                Completed
+              </div>
+
+            </div>
+
+          </div>
+
+
+        </div>
+
+
+        <!-- PROGRESS -->
+
+        <div class="packing-progress-wrapper">
+
+          <div class="packing-progress-header">
+
+            <span>
+              Packing Progress
+            </span>
+
+            <strong id="progressText">
+              0% packed
+            </strong>
+
+          </div>
+
+
+          <div class="packing-progress-bar">
+
+            <div
+              class="packing-progress"
+              id="progress"
+            ></div>
+
+          </div>
+
+        </div>
+
+
+      </div>
+
+
+
+      <!-- =================================================
+           PACKING LIST
+      ================================================== -->
+
+      <div class="card packing-card">
+
+
+        <div class="packing-section-title">
+
+          <div class="packing-icon">
+
+            <i class="fas fa-clipboard-list"></i>
+
+          </div>
+
+          <div>
+
+            <h2>
+              Your Packing List
+            </h2>
+
+            <p>
+              Check items as you pack them.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div id="packingList">
+
+
+          <div class="packing-empty">
+
+            <div class="packing-empty-icon">
+
+              <i class="fas fa-suitcase-rolling"></i>
+
+            </div>
+
+            <h3>
+              Your packing list is empty
+            </h3>
+
+            <p>
+              Enter your trip details above and click
+              <strong>Generate Packing List</strong>.
+            </p>
+
+          </div>
+
+
+        </div>
+
+
+      </div>
+
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     SMARTTRAVEL JAVASCRIPT
+===================================================== -->
+
+<script src="js/api.js"></script>
+
+<script src="js/storage.js"></script>
+
+<script src="js/main.js?v=2"></script>
+
+<script src="js/auth.js"></script>
+
+<script src="js/sync.js"></script>
+
+
+
+<!-- =====================================================
+     SMART PACKING JAVASCRIPT
+===================================================== -->
+
+<script>
+
+let packingItems = [];
+
+
+
+/* =====================================================
+   GENERATE PACKING LIST
+===================================================== */
+
+function generatePackingList() {
+
+
+  const destination =
+    document
+      .getElementById("destination")
+      .value
+      .trim();
+
+
+  const duration =
+    Number(
+      document
+        .getElementById("duration")
+        .value
+    );
+
+
+  const weather =
+    document
+      .getElementById("weather")
+      .value;
+
+
+
+  /* VALIDATION */
+
+  if (!destination) {
+
+    alert("Please enter your destination.");
+
+    return;
+
+  }
+
+
+  if (!duration || duration < 1) {
+
+    alert("Please enter a valid trip duration.");
+
+    return;
+
+  }
+
+
+
+  /* RESET */
+
+  packingItems = [];
+
+
+
+  /* =================================================
+     CLOTHING
+  ================================================= */
+
+  packingItems.push(
+
+    {
+      category: "Clothing",
+      icon: "👕",
+      name: `T-Shirts (${Math.min(duration + 1, 7)})`
+    },
+
+    {
+      category: "Clothing",
+      icon: "🩲",
+      name: `Underwear (${duration + 1})`
+    },
+
+    {
+      category: "Clothing",
+      icon: "👖",
+      name: "Comfortable Pants"
+    },
+
+    {
+      category: "Clothing",
+      icon: "😴",
+      name: "Sleepwear"
+    },
+
+    {
+      category: "Clothing",
+      icon: "👟",
+      name: "Comfortable Shoes"
+    }
+
+  );
+
+
+
+  /* =================================================
+     HOT WEATHER
+  ================================================= */
+
+  if (weather === "hot") {
+
+    packingItems.push(
+
+      {
+        category: "Weather",
+        icon: "🕶️",
+        name: "Sunglasses"
+      },
+
+      {
+        category: "Weather",
+        icon: "🧴",
+        name: "Sunscreen"
+      },
+
+      {
+        category: "Weather",
+        icon: "🧢",
+        name: "Cap / Hat"
+      },
+
+      {
+        category: "Weather",
+        icon: "👕",
+        name: "Light Cotton Clothes"
+      }
+
+    );
+
+  }
+
+
+
+  /* =================================================
+     COLD WEATHER
+  ================================================= */
+
+  if (weather === "cold") {
+
+    packingItems.push(
+
+      {
+        category: "Weather",
+        icon: "🧥",
+        name: "Warm Jacket"
+      },
+
+      {
+        category: "Weather",
+        icon: "🧶",
+        name: "Sweater"
+      },
+
+      {
+        category: "Weather",
+        icon: "🧦",
+        name: "Warm Socks"
+      },
+
+      {
+        category: "Weather",
+        icon: "🧤",
+        name: "Gloves"
+      },
+
+      {
+        category: "Weather",
+        icon: "🧣",
+        name: "Scarf"
+      }
+
+    );
+
+  }
+
+
+
+  /* =================================================
+     RAINY WEATHER
+  ================================================= */
+
+  if (weather === "rainy") {
+
+    packingItems.push(
+
+      {
+        category: "Weather",
+        icon: "☔",
+        name: "Umbrella"
+      },
+
+      {
+        category: "Weather",
+        icon: "🌧️",
+        name: "Raincoat"
+      },
+
+      {
+        category: "Weather",
+        icon: "🥾",
+        name: "Waterproof Shoes"
+      },
+
+      {
+        category: "Weather",
+        icon: "🎒",
+        name: "Waterproof Bag Cover"
+      }
+
+    );
+
+  }
+
+
+
+  /* =================================================
+     MODERATE WEATHER
+  ================================================= */
+
+  if (weather === "moderate") {
+
+    packingItems.push(
+
+      {
+        category: "Weather",
+        icon: "🌤️",
+        name: "Light Jacket"
+      },
+
+      {
+        category: "Weather",
+        icon: "👕",
+        name: "Light Comfortable Clothes"
+      },
+
+      {
+        category: "Weather",
+        icon: "☂️",
+        name: "Small Umbrella"
+      }
+
+    );
+
+  }
+
+
+
+  /* =================================================
+     TOILETRIES
+  ================================================= */
+
+  packingItems.push(
+
+    {
+      category: "Toiletries",
+      icon: "🪥",
+      name: "Toothbrush"
+    },
+
+    {
+      category: "Toiletries",
+      icon: "🧴",
+      name: "Toothpaste"
+    },
+
+    {
+      category: "Toiletries",
+      icon: "🧴",
+      name: "Shampoo"
+    },
+
+    {
+      category: "Toiletries",
+      icon: "🧼",
+      name: "Soap / Body Wash"
+    },
+
+    {
+      category: "Toiletries",
+      icon: "🌸",
+      name: "Deodorant"
+    },
+
+    {
+      category: "Toiletries",
+      icon: "🛁",
+      name: "Towel"
+    }
+
+  );
+
+
+
+  /* =================================================
+     HEALTH & SAFETY
+  ================================================= */
+
+  packingItems.push(
+
+    {
+      category: "Health & Safety",
+      icon: "💊",
+      name: "Personal Medicines"
+    },
+
+    {
+      category: "Health & Safety",
+      icon: "🩹",
+      name: "First Aid Kit"
+    },
+
+    {
+      category: "Health & Safety",
+      icon: "🧴",
+      name: "Hand Sanitizer"
+    }
+
+  );
+
+
+
+  /* =================================================
+     ELECTRONICS
+  ================================================= */
+
+  packingItems.push(
+
+    {
+      category: "Electronics",
+      icon: "📱",
+      name: "Mobile Phone"
+    },
+
+    {
+      category: "Electronics",
+      icon: "🔌",
+      name: "Phone Charger"
+    },
+
+    {
+      category: "Electronics",
+      icon: "🔋",
+      name: "Power Bank"
+    },
+
+    {
+      category: "Electronics",
+      icon: "🎧",
+      name: "Earphones"
+    }
+
+  );
+
+
+
+  /* =================================================
+     DOCUMENTS
+  ================================================= */
+
+  packingItems.push(
+
+    {
+      category: "Documents",
+      icon: "🪪",
+      name: "ID / Aadhaar Card"
+    },
+
+    {
+      category: "Documents",
+      icon: "🚗",
+      name: "Driving Licence"
+    },
+
+    {
+      category: "Documents",
+      icon: "🎫",
+      name: "Tickets / Booking Details"
+    },
+
+    {
+      category: "Documents",
+      icon: "🏨",
+      name: "Hotel Reservation"
+    }
+
+  );
+
+
+
+  renderPackingList();
+
+}
+
+
+
+/* =====================================================
+   RENDER PACKING LIST
+===================================================== */
+
+function renderPackingList() {
+
+
+  const container =
+    document.getElementById("packingList");
+
+
+  container.innerHTML = "";
+
+
+  const categories = {};
+
+
+
+  packingItems.forEach(
+    (item, index) => {
+
+
+      if (!categories[item.category]) {
+
+        categories[item.category] = [];
+
+      }
+
+
+      categories[item.category].push({
+
+        ...item,
+
+        index
+
+      });
+
+
+    }
+  );
+
+
+
+  Object.keys(categories).forEach(
+    category => {
+
+
+      const section =
+        document.createElement("div");
+
+
+      section.className =
+        "packing-category";
+
+
+      const title =
+        document.createElement("div");
+
+
+      title.className =
+        "packing-category-title";
+
+
+      title.innerHTML = `
+
+        <h2>
+          ${category}
+        </h2>
+
+        <span>
+          ${categories[category].length} items
+        </span>
+
+      `;
+
+
+      section.appendChild(title);
+
+
+
+      const items =
+        document.createElement("div");
+
+
+      items.className =
+        "packing-items";
+
+
+
+      categories[category].forEach(
+        item => {
+
+
+          const box =
+            document.createElement("label");
+
+
+          box.className =
+            "packing-item";
+
+
+          box.innerHTML = `
+
+            <input
+              type="checkbox"
+              onchange="toggleItem(${item.index}, this)"
+            >
+
+            <span class="packing-check"></span>
+
+            <span class="packing-item-icon">
+              ${item.icon}
+            </span>
+
+            <span class="packing-item-name">
+              ${item.name}
+            </span>
+
+          `;
+
+
+          items.appendChild(box);
+
+
+        }
+      );
+
+
+
+      section.appendChild(items);
+
+
+      container.appendChild(section);
+
+
+    }
+  );
+
+
+
+  updateProgress();
+
+}
+
+
+
+/* =====================================================
+   TOGGLE ITEM
+===================================================== */
+
+function toggleItem(
+  index,
+  checkbox
+) {
+
+
+  checkbox
+    .parentElement
+    .classList
+    .toggle(
+      "checked",
+      checkbox.checked
+    );
+
+
+  packingItems[index].packed =
+    checkbox.checked;
+
+
+  updateProgress();
+
+}
+
+
+
+/* =====================================================
+   UPDATE PROGRESS
+===================================================== */
+
+function updateProgress() {
+
+
+  const total =
+    packingItems.length;
+
+
+  const packed =
+    packingItems.filter(
+      item => item.packed
+    ).length;
+
+
+  const remaining =
+    total - packed;
+
+
+  const percent =
+    total > 0
+      ? Math.round(
+          (packed / total) * 100
+        )
+      : 0;
+
+
+
+  document
+    .getElementById("totalItems")
+    .textContent =
+      total;
+
+
+  document
+    .getElementById("packedItems")
+    .textContent =
+      packed;
+
+
+  document
+    .getElementById("remainingItems")
+    .textContent =
+      remaining;
+
+
+  document
+    .getElementById("progressPercent")
+    .textContent =
+      percent + "%";
+
+
+  document
+    .getElementById("progress")
+    .style.width =
+      percent + "%";
+
+
+  document
+    .getElementById("progressText")
+    .textContent =
+      percent + "% packed";
+
+}
+
+</script>
+
+
+</body>
+
+</html>

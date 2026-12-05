@@ -1,0 +1,2884 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>My Trips - SmartTravel</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/premium.css" rel="stylesheet">
+  <link href="css/dark-mode.css" rel="stylesheet">
+
+  <style>
+    .mt-hero {
+      background: linear-gradient(135deg, #0EA5E9 0%, #14B8A6 60%, #F59E0B 100%);
+      border-radius: 24px;
+      padding: 34px 38px;
+      color: #fff;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mt-hero::before {
+      content: '';
+      position: absolute;
+      top: -80px;
+      right: -60px;
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(
+        circle,
+        rgba(255,255,255,0.18) 0%,
+        transparent 65%
+      );
+    }
+
+    .mt-hero-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .mt-hero h1 {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+
+    .mt-hero-stats {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .mt-hero-stat .value {
+      font-size: 1.8rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .mt-hero-stat .label {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.85);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .mt-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      padding-bottom: 4px;
+    }
+
+    .mt-tab {
+      padding: 10px 18px;
+      border-radius: 50px;
+      background: transparent;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--t);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mt-tab:hover {
+      border-color: var(--turquoise);
+      color: var(--turquoise);
+    }
+
+    .mt-tab.active {
+      background: var(--grad-primary);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(20,184,166,0.35);
+    }
+
+    .mt-tab .count {
+      background: rgba(0,0,0,0.08);
+      padding: 2px 8px;
+      border-radius: 50px;
+      font-size: 0.7rem;
+    }
+
+    .mt-tab.active .count {
+      background: rgba(255,255,255,0.22);
+    }
+
+    .mt-timeline {
+      position: relative;
+      padding-left: 40px;
+      margin-bottom: 20px;
+    }
+
+    .mt-timeline::before {
+      content: '';
+      position: absolute;
+      left: 13px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: linear-gradient(
+        to bottom,
+        var(--turquoise),
+        var(--sky)
+      );
+      border-radius: 2px;
+    }
+
+    .mt-tl-item {
+      position: relative;
+      margin-bottom: 24px;
+    }
+
+    .mt-tl-dot {
+      position: absolute;
+      left: -34px;
+      top: 24px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--grad-primary);
+      border: 3px solid var(--card);
+      box-shadow: 0 0 0 3px var(--turquoise-soft);
+      z-index: 2;
+    }
+
+    .mt-tl-item[data-status="completed"] .mt-tl-dot {
+      background: linear-gradient(135deg,#22C55E,#16A34A);
+      box-shadow: 0 0 0 3px rgba(34,197,94,0.15);
+    }
+
+    .mt-tl-item[data-status="planning"] .mt-tl-dot {
+      background: linear-gradient(135deg,#F59E0B,#D97706);
+      box-shadow: 0 0 0 3px rgba(245,158,11,0.15);
+    }
+
+    .mt-trip-card {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: var(--t);
+    }
+
+    @media (max-width: 700px) {
+      .mt-trip-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mt-trip-card:hover {
+      box-shadow: var(--sh-lg);
+      transform: translateY(-3px);
+    }
+
+    .mt-trip-img {
+      position: relative;
+      min-height: 180px;
+      background: var(--bg-alt);
+      overflow: hidden;
+    }
+
+    .mt-trip-img img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .7s cubic-bezier(.4,0,.2,1);
+    }
+
+    .mt-trip-card:hover .mt-trip-img img {
+      transform: scale(1.06);
+    }
+
+    .mt-trip-img::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(10,15,28,0.4),
+        transparent 60%
+      );
+    }
+
+    .mt-trip-status-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 2;
+      padding: 5px 12px;
+      border-radius: 50px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+
+    .mt-trip-status-badge.upcoming {
+      background: linear-gradient(135deg,#0EA5E9,#14B8A6);
+    }
+
+    .mt-trip-status-badge.planning {
+      background: linear-gradient(135deg,#F59E0B,#D97706);
+    }
+
+    .mt-trip-status-badge.completed {
+      background: linear-gradient(135deg,#22C55E,#16A34A);
+    }
+
+    .mt-trip-status-badge.cancelled {
+      background: linear-gradient(135deg,#EF4444,#DC2626);
+    }
+
+    .mt-trip-body {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .mt-trip-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .mt-trip-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .mt-trip-dates {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .mt-trip-dates .dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.4;
+    }
+
+    .mt-trip-meta {
+      display: grid;
+      grid-template-columns: repeat(
+        auto-fit,
+        minmax(110px, 1fr)
+      );
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .mt-meta-cell .label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .mt-meta-cell .value {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-top: 4px;
+      letter-spacing: -0.01em;
+    }
+
+    .mt-meta-cell .value.turq {
+      color: var(--turquoise);
+    }
+
+    .mt-trip-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .mt-grid {
+      display: grid;
+      grid-template-columns:
+        repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .mt-grid-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      transition: var(--t);
+    }
+
+    .mt-grid-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--sh-lg);
+    }
+
+    .mt-grid-img {
+      height: 160px;
+      overflow: hidden;
+      position: relative;
+      background: var(--bg-alt);
+    }
+
+    .mt-grid-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .7s;
+    }
+
+    .mt-grid-card:hover .mt-grid-img img {
+      transform: scale(1.08);
+    }
+
+    .mt-grid-body {
+      padding: 16px 18px;
+    }
+
+    .mt-countdown {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: 50px;
+      background: linear-gradient(
+        135deg,
+        #0EA5E9,
+        #14B8A6
+      );
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .mt-empty {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .mt-delete-btn {
+      color: var(--danger) !important;
+      border-color: rgba(239,68,68,0.4) !important;
+      transition: all 0.2s ease;
+    }
+
+    .mt-delete-btn:hover {
+      background: rgba(239,68,68,0.08) !important;
+      border-color: var(--danger) !important;
+      transform: scale(1.04);
+    }
+
+    /* BOOKING DISPLAY */
+
+    .mt-bookings {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+    }
+
+    .mt-bookings-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .mt-booking-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 0;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+
+    .mt-booking-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .mt-booking-info span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mt-booking-price {
+      font-weight: 900;
+      white-space: nowrap;
+      color: var(--turquoise);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-layout">
+
+    <aside
+      class="sidebar"
+      id="sidebar-placeholder">
+    </aside>
+
+    <div class="sidebar-overlay"></div>
+
+    <div class="main-content">
+
+      <div
+        class="topbar"
+        id="topbar-placeholder">
+      </div>
+
+      <div class="page-content">
+
+        <!-- HERO -->
+
+        <div class="mt-hero">
+
+          <div class="mt-hero-inner">
+
+            <div
+              class="pr-between"
+              style="flex-wrap:wrap;gap:16px;">
+
+              <div>
+
+                <span
+                  class="pr-hero-chip"
+                  style="
+                    background:rgba(255,255,255,0.16);
+                    border:1px solid rgba(255,255,255,0.24);
+                  ">
+
+                  <i class="fas fa-suitcase-rolling"></i>
+                  Your Trips
+
+                </span>
+
+                <h1 style="margin-top:12px;">
+                  Every Adventure, One Place
+                </h1>
+
+                <p
+                  style="
+                    color:rgba(255,255,255,0.9);
+                    font-size:0.95rem;
+                    margin-top:6px;
+                  ">
+
+                  Timeline view of upcoming,
+                  planning, and completed trips.
+
+                </p>
+
+              </div>
+
+              <a
+                href="planner.html"
+                class="btn btn-white">
+
+                <i class="fas fa-plus"></i>
+                Plan New Trip
+
+              </a>
+
+            </div>
+
+            <div
+              class="mt-hero-stats"
+              id="mtHeroStats">
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- TABS -->
+
+        <div
+          class="mt-tabs"
+          id="mtTabs">
+        </div>
+
+        <!-- CONTENT -->
+
+        <div id="mtContent"></div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- COMMON FILES -->
+
+  <script src="js/api.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/sync.js"></script>
+
+
+  <script>
+
+    /* =========================================================
+       FALLBACK TRIPS
+       ========================================================= */
+
+    const FALLBACK_TRIPS = [
+
+      {
+        _id: 't1',
+        destination: 'Goa',
+        from: 'Mumbai',
+        startDate: addDays(12),
+        endDate: addDays(16),
+        travelers: 2,
+        budget: 35000,
+        transport: 'Flight',
+        accom: 'Beach Resort',
+        status: 'upcoming',
+        image:
+          'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800&q=80',
+        spent: 0
+      },
+
+      {
+        _id: 't2',
+        destination: 'Manali',
+        from: 'Delhi',
+        startDate: addDays(45),
+        endDate: addDays(51),
+        travelers: 3,
+        budget: 45000,
+        transport: 'Flight',
+        accom: 'Mountain Lodge',
+        status: 'planning',
+        image:
+          'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=800&q=80',
+        spent: 0
+      },
+
+      {
+        _id: 't3',
+        destination: 'Kerala',
+        from: 'Bangalore',
+        startDate: addDays(-60),
+        endDate: addDays(-54),
+        travelers: 2,
+        budget: 38000,
+        transport: 'Train',
+        accom: 'Houseboat',
+        status: 'completed',
+        image:
+          'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=800&q=80',
+        spent: 0
+      },
+
+      {
+        _id: 't4',
+        destination: 'Jaipur',
+        from: 'Mumbai',
+        startDate: addDays(-120),
+        endDate: addDays(-116),
+        travelers: 4,
+        budget: 28000,
+        transport: 'Flight',
+        accom: 'Heritage Hotel',
+        status: 'completed',
+        image:
+          'https://images.unsplash.com/photo-1599661046827-dacde6976549?w=800&q=80',
+        spent: 0
+      },
+
+      {
+        _id: 't5',
+        destination: 'Ladakh',
+        from: 'Delhi',
+        startDate: addDays(90),
+        endDate: addDays(97),
+        travelers: 2,
+        budget: 55000,
+        transport: 'Flight',
+        accom: 'Camp + Hotel',
+        status: 'planning',
+        image:
+          'https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?w=800&q=80',
+        spent: 0
+      }
+
+    ];
+
+
+    /* =========================================================
+       DATE HELPERS
+       ========================================================= */
+
+    function todayISO() {
+      return new Date()
+        .toISOString()
+        .split('T')[0];
+    }
+
+
+    function addDays(n) {
+      return new Date(
+        Date.now() + n * 86400000
+      )
+        .toISOString()
+        .split('T')[0];
+    }
+
+
+    /* =========================================================
+       GET TRIPS
+       ========================================================= */
+function getTrips() {
+
+  let storeTrips = [];
+  let localTrips = [];
+
+  /* =========================
+     GET STORE TRIPS
+     ========================= */
+
+  try {
+
+    if (
+      window.Store &&
+      typeof Store.getTrips === 'function'
+    ) {
+
+      const result =
+        Store.getTrips();
+
+      if (Array.isArray(result)) {
+        storeTrips = result;
+      }
+
+    }
+
+  } catch (error) {
+
+    console.warn(
+      'Store.getTrips failed:',
+      error
+    );
+
+  }
+
+  /* =========================
+     GET LOCAL TRIPS
+     ========================= */
+
+  try {
+
+    const local =
+      JSON.parse(
+        localStorage.getItem(
+          'st_trips'
+        ) || '[]'
+      );
+
+    if (Array.isArray(local)) {
+      localTrips = local;
+    }
+
+  } catch (error) {
+
+    console.warn(
+      'Local trips read failed:',
+      error
+    );
+
+  }
+
+  /* =========================
+     MERGE BOTH SOURCES
+     ========================= */
+
+  const merged = [
+    ...storeTrips,
+    ...localTrips
+  ];
+
+  /* =========================
+     REMOVE DUPLICATES
+     ========================= */
+
+  const uniqueTrips = [];
+  const seen = new Set();
+
+  merged.forEach(trip => {
+
+    if (!trip) return;
+
+    const id =
+      String(
+        trip._id ||
+        trip.id ||
+        ''
+      );
+
+    /*
+      If there is no ID, keep the trip.
+    */
+
+    if (!id) {
+
+      uniqueTrips.push(trip);
+      return;
+
+    }
+
+    if (seen.has(id)) {
+      return;
+    }
+
+    seen.add(id);
+    uniqueTrips.push(trip);
+
+  });
+
+  /* =========================
+     FALLBACK
+     ========================= */
+
+  const trips =
+    uniqueTrips.length
+      ? uniqueTrips
+      : FALLBACK_TRIPS;
+
+  /* =========================
+     NORMALIZE TRIPS
+     ========================= */
+
+  return trips.map(trip => ({
+
+    ...trip,
+
+    _id:
+      trip._id ||
+      trip.id ||
+      'trip_' +
+      Math.random()
+        .toString(36)
+        .slice(2, 9),
+
+    status:
+      trip.status ||
+      'planning',
+
+    travelers:
+      Number(trip.travelers) || 1,
+
+    budget:
+      Number(trip.budget) || 0,
+
+    spent:
+      Number(trip.spent) || 0,
+
+    image:
+      trip.image ||
+      'https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=800&q=80',
+
+    startDate:
+      trip.startDate ||
+      todayISO(),
+
+    endDate:
+      trip.endDate ||
+      todayISO()
+
+  }));
+
+}
+
+
+    /* =========================================================
+       TAB
+       ========================================================= */
+
+    let tab = 'all';
+
+
+    function renderHeroStats(trips) {
+
+      const total =
+        trips.length;
+
+      const countries =
+        new Set(
+          trips.map(
+            t => t.destination
+          )
+        ).size;
+
+      const completed =
+        trips.filter(
+          t =>
+            t.status ===
+            'completed'
+        ).length;
+
+      const spent =
+        trips.reduce(
+          (sum, t) =>
+            sum +
+            (Number(t.spent) || 0),
+          0
+        );
+
+
+      document.getElementById(
+        'mtHeroStats'
+      ).innerHTML = `
+
+        <div class="mt-hero-stat">
+
+          <div class="value">
+            ${total}
+          </div>
+
+          <div class="label">
+            Total Trips
+          </div>
+
+        </div>
+
+
+        <div class="mt-hero-stat">
+
+          <div class="value">
+            ${countries}
+          </div>
+
+          <div class="label">
+            Destinations
+          </div>
+
+        </div>
+
+
+        <div class="mt-hero-stat">
+
+          <div class="value">
+            ${completed}
+          </div>
+
+          <div class="label">
+            Completed
+          </div>
+
+        </div>
+
+
+        <div class="mt-hero-stat">
+
+          <div class="value">
+            ${Utils.formatCurrency(spent)}
+          </div>
+
+          <div class="label">
+            Total Spend
+          </div>
+
+        </div>
+
+      `;
+
+    }
+
+
+    /* =========================================================
+       TABS
+       ========================================================= */
+
+    function renderTabs(trips) {
+
+      const counts = {
+
+        all:
+          trips.length,
+
+        upcoming:
+          trips.filter(
+            t =>
+              t.status ===
+              'upcoming'
+          ).length,
+
+        planning:
+          trips.filter(
+            t =>
+              t.status ===
+              'planning'
+          ).length,
+
+        completed:
+          trips.filter(
+            t =>
+              t.status ===
+              'completed'
+          ).length
+
+      };
+
+
+      document.getElementById(
+        'mtTabs'
+      ).innerHTML = `
+
+        <button
+          class="mt-tab ${
+            tab === 'all'
+              ? 'active'
+              : ''
+          }"
+          onclick="setTab('all')">
+
+          🗂️ All
+
+          <span class="count">
+            ${counts.all}
+          </span>
+
+        </button>
+
+
+        <button
+          class="mt-tab ${
+            tab === 'upcoming'
+              ? 'active'
+              : ''
+          }"
+          onclick="setTab('upcoming')">
+
+          ✈️ Upcoming
+
+          <span class="count">
+            ${counts.upcoming}
+          </span>
+
+        </button>
+
+
+        <button
+          class="mt-tab ${
+            tab === 'planning'
+              ? 'active'
+              : ''
+          }"
+          onclick="setTab('planning')">
+
+          📝 Planning
+
+          <span class="count">
+            ${counts.planning}
+          </span>
+
+        </button>
+
+
+        <button
+          class="mt-tab ${
+            tab === 'completed'
+              ? 'active'
+              : ''
+          }"
+          onclick="setTab('completed')">
+
+          ✅ Completed
+
+          <span class="count">
+            ${counts.completed}
+          </span>
+
+        </button>
+
+      `;
+
+    }
+
+
+    function setTab(t) {
+
+      tab = t;
+
+      render();
+
+    }
+
+
+    /* =========================================================
+       GET BOOKINGS FOR A TRIP
+       ========================================================= */
+
+    function getTripBookings(trip) {
+
+      const tripId =
+        String(
+          trip?._id ||
+          trip?.id ||
+          trip?.tripId ||
+          ''
+        );
+
+
+      if (!tripId) {
+        return [];
+      }
+
+
+      let bookings = [];
+
+
+      /*
+       * First try Store cache.
+       */
+
+      try {
+
+        if (
+          window.Store &&
+          Store._cache &&
+          Array.isArray(
+            Store._cache.bookings
+          )
+        ) {
+
+          bookings =
+            Store._cache.bookings;
+
+        }
+
+      } catch (error) {
+
+        console.warn(
+          'Store booking cache failed:',
+          error
+        );
+
+      }
+
+
+      /*
+       * If Store cache is empty,
+       * use localStorage.
+       */
+
+      if (!bookings.length) {
+
+        try {
+
+          const local =
+            JSON.parse(
+              localStorage.getItem(
+                'st_bookings'
+              ) || '[]'
+            );
+
+          if (
+            Array.isArray(local)
+          ) {
+
+            bookings = local;
+
+          }
+
+        } catch (error) {
+
+          console.warn(
+            'Could not read bookings:',
+            error
+          );
+
+        }
+
+      }
+
+
+      return bookings.filter(
+        b => {
+
+          const bookingTripId =
+            String(
+              b?.tripId ||
+              b?.trip ||
+              b?.trip_id ||
+              ''
+            );
+
+          return (
+            bookingTripId ===
+            tripId
+          );
+
+        }
+      );
+
+    }
+
+
+    /* =========================================================
+       BOOKING TYPE LABEL
+       ========================================================= */
+
+    function bookingTypeLabel(
+      booking
+    ) {
+
+      return (
+        booking.type ||
+        booking.bookingType ||
+        'Booking'
+      );
+
+    }
+
+
+    /* =========================================================
+       BOOKING ICON
+       ========================================================= */
+
+    function bookingIcon(
+      booking
+    ) {
+
+      if (booking.icon) {
+        return booking.icon;
+      }
+
+
+      const type =
+        bookingTypeLabel(
+          booking
+        ).toLowerCase();
+
+
+      if (
+        type.includes('flight')
+      ) {
+        return 'fa-plane';
+      }
+
+      if (
+        type.includes('hotel')
+      ) {
+        return 'fa-hotel';
+      }
+
+      if (
+        type.includes('train')
+      ) {
+        return 'fa-train';
+      }
+
+      if (
+        type.includes('bus')
+      ) {
+        return 'fa-bus';
+      }
+
+      if (
+        type.includes('cab')
+      ) {
+        return 'fa-taxi';
+      }
+
+
+      return 'fa-ticket-alt';
+
+    }
+
+
+    /* =========================================================
+       TRIP CARD
+       ========================================================= */
+
+    function tripCard(t) {
+
+      /*
+       * FIX:
+       * Get all bookings belonging
+       * to this exact trip.
+       */
+
+      const tripBookings =
+        getTripBookings(t);
+
+
+      const days =
+        t.startDate
+          ? Math.max(
+              0,
+              Math.ceil(
+                (
+                  new Date(
+                    t.startDate
+                  ) -
+                  Date.now()
+                ) /
+                86400000
+              )
+            )
+          : 0;
+
+
+      const pct =
+        t.budget > 0
+          ? Math.min(
+              100,
+              Math.round(
+                (t.spent /
+                  t.budget) *
+                100
+              )
+            )
+          : 0;
+
+
+      const barClass =
+        pct < 60
+          ? ''
+          : pct < 85
+          ? 'orange'
+          : 'danger';
+
+
+      const isUpcoming =
+        t.status ===
+        'upcoming';
+
+
+      const isPlanning =
+        t.status ===
+        'planning';
+
+
+      let statusBadge = '';
+
+
+      if (
+        isUpcoming &&
+        days > 0
+      ) {
+
+        statusBadge = `
+
+          <span class="mt-countdown">
+
+            <i class="fas fa-clock"></i>
+
+            ${days}
+            day${days === 1 ? '' : 's'}
+            to go
+
+          </span>
+
+        `;
+
+      } else if (
+        isPlanning
+      ) {
+
+        statusBadge = `
+
+          <span
+            style="
+              font-size:0.8rem;
+              color:var(--orange);
+              font-weight:700;
+            ">
+
+            <i class="fas fa-pencil"></i>
+
+            Still planning
+
+          </span>
+
+        `;
+
+      } else {
+
+        statusBadge = `
+
+          <span
+            style="
+              font-size:0.8rem;
+              color:var(--success);
+              font-weight:700;
+            ">
+
+            <i class="fas fa-check-circle"></i>
+
+            Completed
+
+          </span>
+
+        `;
+
+      }
+
+
+      return `
+
+        <div
+          class="mt-tl-item"
+          data-status="${t.status}">
+
+          <div class="mt-tl-dot"></div>
+
+
+          <div class="mt-trip-card">
+
+
+            <!-- IMAGE -->
+
+            <div class="mt-trip-img">
+
+              <img
+                src="${t.image}"
+                alt="${t.destination}"
+                onerror="
+                  this.src='https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=800&q=80'
+                "
+              >
+
+              <span
+                class="
+                  mt-trip-status-badge
+                  ${t.status}
+                ">
+
+                ${t.status}
+
+              </span>
+
+            </div>
+
+
+            <!-- BODY -->
+
+            <div class="mt-trip-body">
+
+              <div>
+
+
+                <!-- HEADER -->
+
+                <div class="mt-trip-head">
+
+                  <div>
+
+                    <div class="mt-trip-title">
+                      ${t.destination}
+                    </div>
+
+
+                    <div class="mt-trip-dates">
+
+                      <i class="fas fa-calendar"></i>
+
+                      ${Utils.formatDate(
+                        t.startDate
+                      )}
+
+                      <span class="dot"></span>
+
+                      ${Utils.formatDate(
+                        t.endDate
+                      )}
+
+                      ${
+                        t.from
+                          ? `
+                            <span class="dot"></span>
+                            from ${t.from}
+                          `
+                          : ''
+                      }
+
+                    </div>
+
+                  </div>
+
+
+                  ${statusBadge}
+
+                </div>
+
+
+                <!-- META -->
+
+                <div class="mt-trip-meta">
+
+
+                  <div class="mt-meta-cell">
+
+                    <div class="label">
+                      Travelers
+                    </div>
+
+                    <div class="value">
+
+                      <i
+                        class="fas fa-users"
+                        style="
+                          font-size:0.75rem;
+                          opacity:0.7;
+                        ">
+                      </i>
+
+                      ${t.travelers}
+
+                    </div>
+
+                  </div>
+
+
+                  <div class="mt-meta-cell">
+
+                    <div class="label">
+                      Budget
+                    </div>
+
+                    <div class="value">
+                      ${Utils.formatCurrency(
+                        t.budget
+                      )}
+                    </div>
+
+                  </div>
+
+
+                  <div class="mt-meta-cell">
+
+                    <div class="label">
+                      Spent
+                    </div>
+
+                    <div
+                      class="
+                        value
+                        turq
+                      ">
+
+                      ${Utils.formatCurrency(
+                        t.spent
+                      )}
+
+                    </div>
+
+                  </div>
+
+
+                  <div class="mt-meta-cell">
+
+                    <div class="label">
+                      Transport
+                    </div>
+
+                    <div
+                      class="value"
+                      style="
+                        font-size:0.85rem;
+                      ">
+
+                      ${
+                        t.transport ||
+                        '—'
+                      }
+
+                    </div>
+
+                  </div>
+
+
+                </div>
+
+
+                <!-- BUDGET PROGRESS -->
+
+                <div
+                  style="
+                    margin-top:14px;
+                  ">
+
+                  <div
+                    class="progress"
+                    style="
+                      height:6px;
+                    ">
+
+                    <div
+                      class="
+                        progress-bar
+                        ${barClass}
+                      "
+                      style="
+                        width:${pct}%;
+                      ">
+                    </div>
+
+                  </div>
+
+
+                  <div
+                    style="
+                      font-size:0.72rem;
+                      color:var(--text-muted);
+                      margin-top:5px;
+                      font-weight:700;
+                    ">
+
+                    ${pct}%
+                    of budget used
+
+                  </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     BOOKINGS
+                     ================================================= -->
+
+                ${
+                  tripBookings.length
+                    ? `
+
+                      <div
+                        class="mt-bookings">
+
+                        <div
+                          class="
+                            mt-bookings-title
+                          ">
+
+                          <i
+                            class="
+                              fas
+                              fa-ticket-alt
+                            ">
+                          </i>
+
+                          Bookings
+                          (${tripBookings.length})
+
+                        </div>
+
+
+                        ${tripBookings
+                          .map(
+                            booking => {
+
+                              const amount =
+                                Number(
+                                  booking.amount ??
+                                  booking.price ??
+                                  0
+                                );
+
+
+                              return `
+
+                                <div
+                                  class="
+                                    mt-booking-row
+                                  ">
+
+                                  <div
+                                    class="
+                                      mt-booking-info
+                                    ">
+
+                                    <i
+                                      class="
+                                        fas
+                                        ${bookingIcon(
+                                          booking
+                                        )}
+                                      ">
+                                    </i>
+
+                                    <span>
+
+                                      <strong>
+                                        ${bookingTypeLabel(
+                                          booking
+                                        )}
+                                      </strong>
+
+                                      ${
+                                        booking.destination
+                                          ? `
+                                            ·
+                                            ${booking.destination}
+                                          `
+                                          : ''
+                                      }
+
+                                    </span>
+
+                                  </div>
+
+
+                                  <div
+                                    class="
+                                      mt-booking-price
+                                    ">
+
+                                    ₹${amount.toLocaleString(
+                                      'en-IN'
+                                    )}
+
+                                  </div>
+
+                                </div>
+
+                              `;
+
+                            }
+                          )
+                          .join('')}
+
+                      </div>
+
+                    `
+                    : ''
+                }
+
+
+              </div>
+
+
+              <!-- ACTIONS -->
+
+              <div
+                class="
+                  mt-trip-actions
+                ">
+
+
+                <a
+                  href="itinerary.html"
+                  class="
+                    btn
+                    btn-primary
+                    btn-sm
+                  ">
+
+                  <i
+                    class="
+                      fas
+                      fa-calendar-day
+                    ">
+                  </i>
+
+                  Itinerary
+
+                </a>
+
+
+                <a
+                  href="budget.html"
+                  class="
+                    btn
+                    btn-outline
+                    btn-sm
+                  ">
+
+                  <i
+                    class="
+                      fas
+                      fa-wallet
+                    ">
+                  </i>
+
+                  Budget
+
+                </a>
+
+
+                ${
+                  isUpcoming
+                    ? `
+
+                      <a
+                        href="packing.html"
+                        class="
+                          btn
+                          btn-outline
+                          btn-sm
+                        ">
+
+                        <i
+                          class="
+                            fas
+                            fa-clipboard-list
+                          ">
+                        </i>
+
+                        Packing
+
+                      </a>
+
+                    `
+                    : ''
+                }
+
+
+                <button
+                  type="button"
+                  class="
+                    btn
+                    btn-outline
+                    btn-sm
+                    mt-delete-btn
+                  "
+                  onclick="
+                    deleteTrip(
+                      '${t._id}'
+                    )
+                  "
+                  style="
+                    margin-left:auto;
+                  "
+                  title="Delete trip">
+
+                  <i
+                    class="
+                      fas
+                      fa-trash
+                    ">
+                  </i>
+
+                </button>
+
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      `;
+
+    }
+
+
+    /* =========================================================
+       COMPLETED TRIP CARD
+       ========================================================= */
+
+    function gridCard(t) {
+
+      const pct =
+        t.budget > 0
+          ? Math.min(
+              100,
+              Math.round(
+                (t.spent /
+                  t.budget) *
+                100
+              )
+            )
+          : 0;
+
+
+      const barClass =
+        pct < 60
+          ? ''
+          : pct < 85
+          ? 'orange'
+          : 'danger';
+
+
+      const tripBookings =
+        getTripBookings(t);
+
+
+      return `
+
+        <div class="mt-grid-card">
+
+
+          <div class="mt-grid-img">
+
+            <img
+              src="${t.image}"
+              alt="${t.destination}"
+              onerror="
+                this.src='https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=800&q=80'
+              "
+            >
+
+            <span
+              class="
+                mt-trip-status-badge
+                ${t.status}
+              "
+              style="
+                position:absolute;
+                top:12px;
+                left:12px;
+              ">
+
+              ${t.status}
+
+            </span>
+
+          </div>
+
+
+          <div class="mt-grid-body">
+
+            <div
+              style="
+                font-size:1rem;
+                font-weight:800;
+                margin-bottom:4px;
+              ">
+
+              ${t.destination}
+
+            </div>
+
+
+            <div
+              style="
+                font-size:0.75rem;
+                color:var(--text-muted);
+                margin-bottom:12px;
+              ">
+
+              <i class="fas fa-calendar"></i>
+
+              ${Utils.formatDate(
+                t.startDate
+              )}
+
+            </div>
+
+
+            <div
+              class="progress"
+              style="height:6px;">
+
+              <div
+                class="
+                  progress-bar
+                  ${barClass}
+                "
+                style="
+                  width:${pct}%;
+                ">
+              </div>
+
+            </div>
+
+
+            <div
+              style="
+                display:flex;
+                justify-content:space-between;
+                align-items:center;
+                margin-top:8px;
+                font-size:0.78rem;
+              ">
+
+              <span
+                style="
+                  color:var(--text-muted);
+                ">
+
+                ${Utils.formatCurrency(
+                  t.spent
+                )}
+                spent
+
+              </span>
+
+
+              <strong
+                style="
+                  color:var(--turquoise);
+                ">
+
+                ${pct}%
+
+              </strong>
+
+            </div>
+
+
+            ${
+              tripBookings.length
+                ? `
+
+                  <div
+                    class="mt-bookings"
+                    style="
+                      margin-top:14px;
+                    ">
+
+                    <div
+                      class="
+                        mt-bookings-title
+                      ">
+
+                      <i
+                        class="
+                          fas
+                          fa-ticket-alt
+                        ">
+                      </i>
+
+                      Bookings
+                      (${tripBookings.length})
+
+                    </div>
+
+
+                    ${tripBookings
+                      .map(
+                        booking => {
+
+                          const amount =
+                            Number(
+                              booking.amount ??
+                              booking.price ??
+                              0
+                            );
+
+
+                          return `
+
+                            <div
+                              class="
+                                mt-booking-row
+                              ">
+
+                              <div
+                                class="
+                                  mt-booking-info
+                                ">
+
+                                <i
+                                  class="
+                                    fas
+                                    ${bookingIcon(
+                                      booking
+                                    )}
+                                  ">
+                                </i>
+
+                                <span>
+                                  ${
+                                    bookingTypeLabel(
+                                      booking
+                                    )
+                                  }
+                                </span>
+
+                              </div>
+
+
+                              <strong
+                                class="
+                                  mt-booking-price
+                                ">
+
+                                ₹${amount.toLocaleString(
+                                  'en-IN'
+                                )}
+
+                              </strong>
+
+                            </div>
+
+                          `;
+
+                        }
+                      )
+                      .join('')}
+
+                  </div>
+
+                `
+                : ''
+            }
+
+
+            <div
+              style="
+                display:flex;
+                gap:8px;
+                margin-top:14px;
+                align-items:center;
+              ">
+
+
+              <a
+                href="itinerary.html"
+                class="
+                  btn
+                  btn-primary
+                  btn-sm
+                "
+                style="flex:1;">
+
+                <i
+                  class="
+                    fas
+                    fa-calendar-day
+                  ">
+                </i>
+
+                Itinerary
+
+              </a>
+
+
+              <a
+                href="budget.html"
+                class="
+                  btn
+                  btn-outline
+                  btn-sm
+                "
+                style="flex:1;">
+
+                <i
+                  class="
+                    fas
+                    fa-wallet
+                  ">
+                </i>
+
+                Budget
+
+              </a>
+
+
+              <button
+                type="button"
+                class="
+                  btn
+                  btn-outline
+                  btn-sm
+                  mt-delete-btn
+                "
+                onclick="
+                  deleteTrip(
+                    '${t._id}'
+                  )
+                "
+                title="Delete past adventure"
+                style="
+                  width:42px;
+                  min-width:42px;
+                  height:38px;
+                  display:flex;
+                  align-items:center;
+                  justify-content:center;
+                ">
+
+                <i
+                  class="
+                    fas
+                    fa-trash
+                  ">
+                </i>
+
+              </button>
+
+
+            </div>
+
+          </div>
+
+        </div>
+
+      `;
+
+    }
+
+
+    /* =========================================================
+       RENDER
+       ========================================================= */
+
+    function render() {
+
+      const trips =
+        getTrips();
+
+
+      renderHeroStats(
+        trips
+      );
+
+
+      renderTabs(
+        trips
+      );
+
+
+      const filtered =
+        tab === 'all'
+          ? trips
+          : trips.filter(
+              t =>
+                t.status ===
+                tab
+            );
+
+
+      const content =
+        document.getElementById(
+          'mtContent'
+        );
+
+
+      if (!filtered.length) {
+
+        content.innerHTML = `
+
+          <div class="mt-empty">
+
+            <div class="empty-state">
+
+              <div
+                class="
+                  empty-state-icon
+                ">
+
+                <i
+                  class="
+                    fas
+                    fa-suitcase-rolling
+                  ">
+                </i>
+
+              </div>
+
+
+              <h4>
+
+                No ${
+                  tab === 'all'
+                    ? ''
+                    : tab + ' '
+                }trips
+
+              </h4>
+
+
+              <p>
+
+                ${
+                  tab === 'all'
+                    ? 'Start planning your first adventure!'
+                    : 'No trips with this status yet.'
+                }
+
+              </p>
+
+
+              <a
+                href="planner.html"
+                class="
+                  btn
+                  btn-primary
+                "
+                style="
+                  margin-top:12px;
+                ">
+
+                <i
+                  class="
+                    fas
+                    fa-wand-magic-sparkles
+                  ">
+                </i>
+
+                Plan a Trip
+
+              </a>
+
+            </div>
+
+          </div>
+
+        `;
+
+        return;
+
+      }
+
+
+      const upcoming =
+        filtered
+          .filter(
+            t =>
+              t.status !==
+              'completed'
+          )
+          .sort(
+            (a,b) =>
+              new Date(
+                a.startDate
+              ) -
+              new Date(
+                b.startDate
+              )
+          );
+
+
+      const completed =
+        filtered
+          .filter(
+            t =>
+              t.status ===
+              'completed'
+          )
+          .sort(
+            (a,b) =>
+              new Date(
+                b.startDate
+              ) -
+              new Date(
+                a.startDate
+              )
+          );
+
+
+      let html = '';
+
+
+      if (
+        upcoming.length
+      ) {
+
+        html += `
+
+          <div
+            class="
+              mt-timeline
+            ">
+
+            ${
+              upcoming
+                .map(
+                  tripCard
+                )
+                .join('')
+            }
+
+          </div>
+
+        `;
+
+      }
+
+
+      if (
+        completed.length &&
+        (
+          tab === 'all' ||
+          tab === 'completed'
+        )
+      ) {
+
+        html += `
+
+          <div
+            style="
+              margin-top:36px;
+            ">
+
+
+            <div
+              class="
+                pr-section-title
+              "
+              style="
+                margin-bottom:6px;
+              ">
+
+              <i
+                class="
+                  fas
+                  fa-check-circle
+                "
+                style="
+                  color:var(--success);
+                ">
+              </i>
+
+              <span
+                style="
+                  font-size:1.1rem;
+                ">
+
+                Past Adventures
+
+              </span>
+
+            </div>
+
+
+            <div
+              class="
+                pr-section-sub
+              "
+              style="
+                margin-bottom:16px;
+              ">
+
+              ${completed.length}
+
+              completed trip${
+                completed.length === 1
+                  ? ''
+                  : 's'
+              }
+
+            </div>
+
+
+            <div
+              class="
+                mt-grid
+              ">
+
+              ${
+                completed
+                  .map(
+                    gridCard
+                  )
+                  .join('')
+              }
+
+            </div>
+
+
+          </div>
+
+        `;
+
+      }
+
+
+      content.innerHTML =
+        html;
+
+    }
+
+
+    /* =========================================================
+       DELETE TRIP
+       ========================================================= */
+
+    async function deleteTrip(
+      id
+    ) {
+
+      if (!id) {
+
+        Toast.show(
+          'Invalid trip',
+          'error'
+        );
+
+        return;
+
+      }
+
+
+      if (
+        !confirm(
+          'Delete this trip? This cannot be undone.'
+        )
+      ) {
+        return;
+      }
+
+
+      /* BACKEND */
+
+      try {
+
+        if (
+          window.Store &&
+          typeof Store.deleteTrip ===
+            'function'
+        ) {
+
+          await Store.deleteTrip(
+            id
+          );
+
+        }
+
+      } catch (err) {
+
+        console.warn(
+          'Backend trip delete failed:',
+          err.message
+        );
+
+      }
+
+
+      /* LOCAL CLEANUP */
+
+      const tryLocal =
+        (
+          label,
+          fn
+        ) => {
+
+          try {
+
+            fn();
+
+          } catch (e) {
+
+            console.warn(
+              `[deleteTrip] ${label} cleanup failed:`,
+              e.message
+            );
+
+          }
+
+        };
+
+
+      /* STORE CACHE */
+
+      tryLocal(
+        'Store cache',
+        () => {
+
+          if (
+            window.Store &&
+            Store._cache &&
+            Array.isArray(
+              Store._cache.trips
+            )
+          ) {
+
+            Store._cache.trips =
+              Store._cache.trips.filter(
+                t =>
+                  String(
+                    t._id ||
+                    t.id
+                  ) !==
+                  String(id)
+              );
+
+          }
+
+        }
+      );
+
+
+      /* TRIPS */
+
+      tryLocal(
+        'localStorage trips',
+        () => {
+
+          const trips =
+            JSON.parse(
+              localStorage.getItem(
+                'st_trips'
+              ) || '[]'
+            )
+            .filter(
+              t =>
+                String(
+                  t._id ||
+                  t.id
+                ) !==
+                String(id)
+            );
+
+
+          localStorage.setItem(
+            'st_trips',
+            JSON.stringify(
+              trips
+            )
+          );
+
+        }
+      );
+
+
+      /* BUDGETS */
+
+      tryLocal(
+        'budgets',
+        () => {
+
+          const budgets =
+            JSON.parse(
+              localStorage.getItem(
+                'st_budgets'
+              ) || '{}'
+            );
+
+
+          delete budgets[id];
+
+
+          localStorage.setItem(
+            'st_budgets',
+            JSON.stringify(
+              budgets
+            )
+          );
+
+        }
+      );
+
+
+      /* ITINERARY */
+
+      tryLocal(
+        'itinerary',
+        () => {
+
+          const itinerary =
+            JSON.parse(
+              localStorage.getItem(
+                'st_itinerary'
+              ) || '[]'
+            )
+            .filter(
+              i =>
+                i &&
+                String(
+                  i.tripId
+                ) !==
+                String(id)
+            );
+
+
+          localStorage.setItem(
+            'st_itinerary',
+            JSON.stringify(
+              itinerary
+            )
+          );
+
+
+          if (
+            window.Store &&
+            Store._cache &&
+            Array.isArray(
+              Store._cache.itinerary
+            )
+          ) {
+
+            Store._cache.itinerary =
+              Store._cache.itinerary.filter(
+                i =>
+                  i &&
+                  String(
+                    i.tripId
+                  ) !==
+                  String(id)
+              );
+
+          }
+
+        }
+      );
+
+
+      /* EXPENSES */
+
+      tryLocal(
+        'expenses',
+        () => {
+
+          const expenses =
+            JSON.parse(
+              localStorage.getItem(
+                'st_expenses'
+              ) || '[]'
+            )
+            .filter(
+              e =>
+                e &&
+                String(
+                  e.tripId ||
+                  e.trip ||
+                  e.trip_id ||
+                  ''
+                ) !==
+                String(id)
+            );
+
+
+          localStorage.setItem(
+            'st_expenses',
+            JSON.stringify(
+              expenses
+            )
+          );
+
+
+          if (
+            window.Store &&
+            Store._cache &&
+            Array.isArray(
+              Store._cache.expenses
+            )
+          ) {
+
+            Store._cache.expenses =
+              Store._cache.expenses.filter(
+                e =>
+                  e &&
+                  String(
+                    e.tripId ||
+                    e.trip ||
+                    e.trip_id ||
+                    ''
+                  ) !==
+                  String(id)
+              );
+
+          }
+
+        }
+      );
+
+
+      /* BOOKINGS */
+
+      tryLocal(
+        'bookings',
+        () => {
+
+          const bookings =
+            JSON.parse(
+              localStorage.getItem(
+                'st_bookings'
+              ) || '[]'
+            )
+            .filter(
+              b =>
+                b &&
+                String(
+                  b.tripId ||
+                  b.trip ||
+                  b.trip_id ||
+                  ''
+                ) !==
+                String(id)
+            );
+
+
+          localStorage.setItem(
+            'st_bookings',
+            JSON.stringify(
+              bookings
+            )
+          );
+
+
+          if (
+            window.Store &&
+            Store._cache &&
+            Array.isArray(
+              Store._cache.bookings
+            )
+          ) {
+
+            Store._cache.bookings =
+              Store._cache.bookings.filter(
+                b =>
+                  b &&
+                  String(
+                    b.tripId ||
+                    b.trip ||
+                    b.trip_id ||
+                    ''
+                  ) !==
+                  String(id)
+              );
+
+          }
+
+        }
+      );
+
+
+      /* ACTIVE TRIP */
+
+      tryLocal(
+        'active trip id',
+        () => {
+
+          if (
+            String(
+              localStorage.getItem(
+                'st_active_trip_id'
+              ) || ''
+            ) ===
+            String(id)
+          ) {
+
+            localStorage.removeItem(
+              'st_active_trip_id'
+            );
+
+          }
+
+        }
+      );
+
+
+      Toast.show(
+        'Trip deleted successfully',
+        'success'
+      );
+
+
+      render();
+
+    }
+
+
+    /* =========================================================
+       BOOT
+       ========================================================= */
+
+    function boot() {
+
+      const sb =
+        document.getElementById(
+          'sidebar-placeholder'
+        );
+
+
+      if (
+        window.loadAllData
+      ) {
+
+        try {
+
+          loadAllData();
+
+        } catch (e) {
+
+          console.warn(
+            'loadAllData failed:',
+            e
+          );
+
+        }
+
+      }
+
+
+      const wait =
+        setInterval(
+          () => {
+
+            if (
+              sb &&
+              sb.children.length
+            ) {
+
+              clearInterval(
+                wait
+              );
+
+              render();
+
+            }
+
+          },
+          40
+        );
+
+
+      setTimeout(
+        () => {
+
+          clearInterval(
+            wait
+          );
+
+          render();
+
+        },
+        1500
+      );
+
+    }
+
+
+    document.addEventListener(
+      'DOMContentLoaded',
+      boot
+    );
+
+  </script>
+
+</body>
+</html>

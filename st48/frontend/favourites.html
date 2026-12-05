@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Favourites - SmartTravel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/premium.css" rel="stylesheet">
+  <link href="css/dark-mode.css" rel="stylesheet">
+  <style>
+    /* Favourites — collections-first layout */
+    .fv-hero {
+      background: linear-gradient(135deg, #EC4899 0%, #8B5CF6 55%, #0EA5E9 100%);
+      border-radius: 24px;
+      padding: 34px 38px;
+      color: #fff;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .fv-hero::before {
+      content: ''; position: absolute; top: -70px; right: -70px;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, transparent 65%);
+    }
+    .fv-hero-inner { position: relative; z-index: 1; }
+    .fv-hero h1 { font-size: 2rem; font-weight: 900; letter-spacing: -0.03em; }
+    .fv-hero p { color: rgba(255,255,255,0.9); margin-top: 6px; font-size: 0.95rem; }
+
+    .fv-tabs {
+      display: flex; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .fv-tab {
+      padding: 10px 18px; border-radius: 50px;
+      background: transparent; border: 1.5px solid var(--border);
+      font-family: inherit; font-size: 0.85rem; font-weight: 700;
+      color: var(--text-secondary); cursor: pointer;
+      transition: var(--t);
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .fv-tab:hover { border-color: var(--pink); color: var(--pink); }
+    .fv-tab.active {
+      background: linear-gradient(135deg, #EC4899, #BE185D);
+      color: #fff; border-color: transparent;
+      box-shadow: 0 6px 18px rgba(236,72,153,0.35);
+    }
+    .fv-tab .count {
+      background: rgba(0,0,0,0.08); padding: 2px 8px;
+      border-radius: 50px; font-size: 0.7rem;
+    }
+    .fv-tab.active .count { background: rgba(255,255,255,0.22); }
+
+    /* Collections row */
+    .fv-collections {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+    .fv-collection-card {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+      cursor: pointer;
+      transition: var(--t);
+      background: var(--bg-alt);
+    }
+    .fv-collection-card:hover { transform: translateY(-4px); box-shadow: var(--sh-lg); }
+    .fv-collection-card img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform .7s cubic-bezier(.4,0,.2,1);
+    }
+    .fv-collection-card:hover img { transform: scale(1.08); }
+    .fv-collection-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(10,15,28,0.85), rgba(10,15,28,0.2) 55%, transparent);
+      z-index: 1;
+    }
+    .fv-collection-info {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 14px 16px; z-index: 2; color: #fff;
+    }
+    .fv-collection-info h4 { font-size: 1rem; font-weight: 800; color: #fff; }
+    .fv-collection-info small { font-size: 0.72rem; color: rgba(255,255,255,0.8); }
+    .fv-collection-new {
+      border: 2px dashed var(--border);
+      background: transparent;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 8px; color: var(--text-secondary);
+      font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; transition: var(--t);
+    }
+    .fv-collection-new:hover { border-color: var(--pink); color: var(--pink); background: rgba(236,72,153,0.05); }
+    .fv-collection-new i { font-size: 1.8rem; }
+
+
+
+    /* ---------- Added: Upload / Edit / Save ---------- */
+    .fv-upload-row {
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+      margin-bottom:18px;
+    }
+
+    .fv-upload-btn,
+    .fv-save-btn {
+      border:none;
+      border-radius:12px;
+      padding:11px 18px;
+      font-family:inherit;
+      font-weight:800;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      transition:var(--t);
+    }
+
+    .fv-upload-btn {
+      background:linear-gradient(135deg,#EC4899,#8B5CF6);
+      color:#fff;
+      box-shadow:0 6px 18px rgba(236,72,153,.25);
+    }
+
+    .fv-upload-btn:hover,
+    .fv-save-btn:hover {
+      transform:translateY(-2px);
+    }
+
+    #fvUploadInput {
+      display:none;
+    }
+
+    .fv-edit-btn {
+      position:absolute;
+      top:10px;
+      right:52px;
+      width:34px;
+      height:34px;
+      border-radius:50%;
+      background:rgba(255,255,255,.95);
+      color:#7C3AED;
+      border:none;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      z-index:3;
+      transition:var(--t);
+    }
+
+    .fv-edit-btn:hover {
+      background:#7C3AED;
+      color:#fff;
+      transform:scale(1.1);
+    }
+
+    .fv-modal {
+      display:none;
+      position:fixed;
+      inset:0;
+      z-index:99999;
+      background:rgba(0,0,0,.72);
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+
+    .fv-modal.show {
+      display:flex;
+    }
+
+    .fv-modal-box {
+      width:min(520px,100%);
+      max-height:90vh;
+      overflow:auto;
+      background:var(--card);
+      border-radius:20px;
+      padding:24px;
+      box-shadow:0 25px 80px rgba(0,0,0,.4);
+    }
+
+    .fv-modal-head {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:18px;
+    }
+
+    .fv-modal-head h3 {
+      margin:0;
+      font-size:1.15rem;
+    }
+
+    .fv-modal-close {
+      width:34px;
+      height:34px;
+      border:none;
+      border-radius:50%;
+      background:var(--bg-alt);
+      cursor:pointer;
+    }
+
+    .fv-form-group {
+      margin-bottom:14px;
+    }
+
+    .fv-form-group label {
+      display:block;
+      font-size:.82rem;
+      font-weight:800;
+      margin-bottom:6px;
+    }
+
+    .fv-form-input,
+    .fv-form-select {
+      width:100%;
+      padding:11px 12px;
+      border:1px solid var(--border);
+      border-radius:10px;
+      background:var(--bg);
+      color:var(--text);
+      font-family:inherit;
+      outline:none;
+    }
+
+    .fv-form-input:focus,
+    .fv-form-select:focus {
+      border-color:#EC4899;
+    }
+
+    .fv-image-pick {
+      border:2px dashed #EC4899;
+      border-radius:12px;
+      padding:16px;
+      text-align:center;
+      cursor:pointer;
+      color:var(--text-secondary);
+    }
+
+    .fv-image-pick i {
+      color:#EC4899;
+      font-size:1.5rem;
+      display:block;
+      margin-bottom:6px;
+    }
+
+    #fvModalImageInput {
+      display:none;
+    }
+
+    #fvImagePreview {
+      display:none;
+      width:100%;
+      max-height:220px;
+      object-fit:cover;
+      border-radius:12px;
+      margin-top:10px;
+    }
+
+    .fv-save-btn {
+      width:100%;
+      justify-content:center;
+      background:#10B981;
+      color:#fff;
+      margin-top:4px;
+    }
+
+    /* Card grid */
+    .fv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    /* Saved item card (compact) */
+    .fv-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      transition: var(--t);
+      position: relative;
+    }
+    .fv-item:hover { transform: translateY(-4px); box-shadow: var(--sh-lg); }
+    .fv-item-img {
+      height: 160px; overflow: hidden; position: relative;
+      background: var(--bg-alt);
+    }
+    .fv-item-img img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform .7s cubic-bezier(.4,0,.2,1);
+    }
+    .fv-item:hover .fv-item-img img { transform: scale(1.08); }
+    .fv-item-remove {
+      position: absolute; top: 10px; right: 10px;
+      width: 34px; height: 34px; border-radius: 50%;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      color: var(--danger);
+      display: flex; align-items: center; justify-content: center;
+      border: none; cursor: pointer;
+      transition: var(--t); z-index: 2;
+    }
+    .fv-item-remove:hover { background: var(--danger); color: #fff; transform: scale(1.1); }
+    .fv-item-body { padding: 14px 16px; }
+    .fv-item-title { font-weight: 800; font-size: 0.95rem; margin-bottom: 4px; }
+    .fv-item-sub { font-size: 0.78rem; color: var(--text-muted); }
+
+    .fv-empty {
+      grid-column: 1 / -1;
+      padding: 60px 20px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar-placeholder"></aside>
+    <div class="sidebar-overlay"></div>
+
+    <div class="main-content">
+      <div class="topbar" id="topbar-placeholder"></div>
+      <div class="page-content">
+
+        <!-- HERO -->
+        <div class="fv-hero">
+          <div class="fv-hero-inner">
+            <span class="pr-hero-chip" style="background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.24);">
+              <i class="fas fa-heart"></i> Saved
+            </span>
+            <h1 style="margin-top:12px;">Your Travel Wishlist</h1>
+            <p id="fvSummary">Loading your saved items...</p>
+          </div>
+        </div>
+
+
+        <!-- ADDED: UPLOAD IMAGE -->
+        <div class="fv-upload-row">
+          <label class="fv-upload-btn" for="fvUploadInput">
+            <i class="fas fa-cloud-upload-alt"></i>
+            Upload Image
+          </label>
+          <input id="fvUploadInput" type="file" accept="image/*">
+        </div>
+
+        <!-- TABS -->
+        <div class="fv-tabs" id="fvTabs">
+          <button class="fv-tab active" data-tab="destinations">
+            <i class="fas fa-map-marker-alt"></i> Destinations
+            <span class="count" id="tabCountDest">0</span>
+          </button>
+          <button class="fv-tab" data-tab="hotels">
+            <i class="fas fa-hotel"></i> Hotels
+            <span class="count" id="tabCountHotels">0</span>
+          </button>
+          <button class="fv-tab" data-tab="activities">
+            <i class="fas fa-hiking"></i> Activities
+            <span class="count" id="tabCountAct">0</span>
+          </button>
+          <button class="fv-tab" data-tab="photos">
+            <i class="fas fa-images"></i> Photos
+            <span class="count" id="tabCountPhotos">0</span>
+          </button>
+        </div>
+
+        <!-- CONTENT AREA -->
+        <div id="fvContent"></div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ADDED: ADD / EDIT FAVOURITE -->
+  <div class="fv-modal" id="fvModal">
+    <div class="fv-modal-box">
+
+      <div class="fv-modal-head">
+        <h3 id="fvModalTitle">
+          <i class="fas fa-heart" style="color:#EC4899;"></i>
+          Add Favourite
+        </h3>
+        <button class="fv-modal-close" type="button" onclick="closeFavModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="fv-form-group">
+        <label>Name</label>
+        <input class="fv-form-input" id="fvName" type="text" placeholder="Example: Goa Beach">
+      </div>
+
+      <div class="fv-form-group">
+        <label>Location</label>
+        <input class="fv-form-input" id="fvLocation" type="text" placeholder="Example: Goa, India">
+      </div>
+
+      <div class="fv-form-group">
+        <label>Category</label>
+        <select class="fv-form-select" id="fvType">
+          <option value="destinations">Destination</option>
+          <option value="hotels">Hotel</option>
+          <option value="activities">Activity</option>
+          <option value="photos">Photo</option>
+        </select>
+      </div>
+
+      <div class="fv-form-group">
+        <label>Price</label>
+        <input class="fv-form-input" id="fvPrice" type="number" placeholder="Example: 15000">
+      </div>
+
+      <div class="fv-form-group">
+        <label>Tag</label>
+        <input class="fv-form-input" id="fvTag" type="text" placeholder="Example: Beach">
+      </div>
+
+      <div class="fv-form-group">
+        <label>Image</label>
+        <label class="fv-image-pick" for="fvModalImageInput">
+          <i class="fas fa-image"></i>
+          Choose / Change Image
+        </label>
+        <input id="fvModalImageInput" type="file" accept="image/*">
+        <img id="fvImagePreview" alt="Image preview">
+      </div>
+
+      <button class="fv-save-btn" type="button" onclick="saveFavForm()">
+        <i class="fas fa-save"></i>
+        <span id="fvSaveText">Save Favourite</span>
+      </button>
+
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/sync.js"></script>
+
+  <script>
+    // ============================================
+    // FAVOURITES — collections + tabbed content
+    // ============================================
+
+    const FAV_KEY = 'st_favourites';
+    const COLL_KEY = 'st_fav_collections';
+
+    // Fallback favourites — includes destinations, hotels, activities, photos
+    const FALLBACK_FAVS = {
+      destinations: [
+        { id:'goa',     name:'Goa',       location:'India',           image:'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800&q=80', price:15000, rating:4.7, tag:'Beach' },
+        { id:'manali',  name:'Manali',    location:'Himachal, India', image:'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=800&q=80', price:12000, rating:4.8, tag:'Mountain' },
+        { id:'kerala',  name:'Kerala',    location:'India',           image:'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=800&q=80', price:18000, rating:4.9, tag:'Nature' },
+        { id:'ladakh',  name:'Ladakh',    location:'J&K, India',      image:'https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?w=800&q=80', price:25000, rating:4.9, tag:'Adventure' },
+        { id:'udaipur', name:'Udaipur',   location:'Rajasthan',       image:'https://images.unsplash.com/photo-1587295656905-7545a9d9e3f8?w=800&q=80', price:16000, rating:4.8, tag:'Cultural' },
+        { id:'andaman', name:'Andaman',   location:'Bay of Bengal',   image:'https://images.unsplash.com/photo-1589308078059-be1415eab4c3?w=800&q=80', price:22000, rating:4.8, tag:'Island' }
+      ],
+      hotels: [
+        { id:'taj',     name:'Taj Exotica Resort',    location:'Benaulim, Goa',    image:'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80', price:8500, rating:4.8, tag:'5★ Luxury' },
+        { id:'leela',   name:'The Leela Goa',          location:'Cavelossim, Goa',  image:'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=800&q=80', price:13500, rating:4.9, tag:'5★ Beachfront' },
+        { id:'wgoa',    name:'W Goa',                  location:'Vagator, Goa',     image:'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=800&q=80', price:12000, rating:4.7, tag:'5★ Party' },
+        { id:'zostel',  name:'Zostel Goa',             location:'Anjuna, Goa',      image:'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=800&q=80', price:800,   rating:4.3, tag:'Budget' }
+      ],
+      activities: [
+        { id:'a1', name:'Sunrise Trek to Triund',     location:'Dharamshala',      image:'https://images.unsplash.com/photo-1533130061792-64b345e4a833?w=800&q=80', price:1200, rating:4.8, tag:'Trek · 6 hrs' },
+        { id:'a2', name:'Scuba Diving — Havelock',    location:'Andaman',          image:'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&q=80', price:3500, rating:4.9, tag:'Water · 2 hrs' },
+        { id:'a3', name:'Backwater Houseboat',        location:'Alleppey, Kerala', image:'https://images.unsplash.com/photo-1593693411515-c20261bcad6e?w=800&q=80', price:6500, rating:4.8, tag:'Overnight' },
+        { id:'a4', name:'Hot Air Balloon Ride',       location:'Jaipur',           image:'https://images.unsplash.com/photo-1507783548227-544c3b8fc065?w=800&q=80', price:8500, rating:4.7, tag:'Sunrise' }
+      ],
+      photos: [
+        { id:'p1', url:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80', caption:'Beach day in Goa' },
+        { id:'p2', url:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80', caption:'Mountain sunrise' },
+        { id:'p3', url:'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=600&q=80', caption:'Lake reflection' },
+        { id:'p4', url:'https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=600&q=80', caption:'Venice canals' },
+        { id:'p5', url:'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=600&q=80', caption:'Paris evenings' },
+        { id:'p6', url:'https://images.unsplash.com/photo-1533105079780-92b9be482077?w=600&q=80', caption:'Desert dunes' },
+        { id:'p7', url:'https://images.unsplash.com/photo-1519046904884-53103b34b206?w=600&q=80', caption:'Tropical paradise' },
+        { id:'p8', url:'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=80', caption:'Snow peaks' }
+      ]
+    };
+
+    const FALLBACK_COLLECTIONS = [
+      { id:'c1', name:'Dream Trips',    count:12, image:'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&q=80' },
+      { id:'c2', name:'Weekend Escapes',count:6,  image:'https://images.unsplash.com/photo-1544413660-299165566b1d?w=600&q=80' },
+      { id:'c3', name:'Japan 2027',     count:9,  image:'https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=600&q=80' },
+      { id:'c4', name:'Bucket List',    count:18, image:'https://images.unsplash.com/photo-1526772662000-3f88f10405ff?w=600&q=80' }
+    ];
+
+    let tab = 'destinations';
+    let favs = null;
+    let collections = null;
+
+    // ---------- Data access with fallback ----------
+    function getFavs() {
+      if (favs) return favs;
+      let list = [];
+      try {
+        if (window.Store && typeof Store.getFavourites === 'function') {
+          const r = Store.getFavourites();
+          if (Array.isArray(r)) list = r;
+        }
+      } catch (e) {}
+      if (!list.length) {
+        try { list = JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch (e) {}
+      }
+
+      // Categorize by tag/type — fall back to fallbacks for empty categories
+      const grouped = { destinations: [], hotels: [], activities: [], photos: [] };
+      list.forEach(item => {
+        const type = (item.type || guessType(item)).toLowerCase();
+        if (grouped[type]) grouped[type].push(item);
+        else grouped.destinations.push(item);
+      });
+
+      // Fill empty categories with fallback data so page never looks empty
+      Object.keys(grouped).forEach(k => {
+        if (!grouped[k].length) grouped[k] = FALLBACK_FAVS[k];
+      });
+
+      favs = grouped;
+      return favs;
+    }
+
+    function guessType(item) {
+      const n = (item.name || '').toLowerCase();
+      if (/hotel|resort|hostel|stay|inn/.test(n)) return 'hotels';
+      if (/trek|dive|raft|tour|activity|balloon|safari/.test(n)) return 'activities';
+      if (item.url && !item.name) return 'photos';
+      return 'destinations';
+    }
+
+    function getCollections() {
+      if (collections) return collections;
+      try {
+        const stored = JSON.parse(localStorage.getItem(COLL_KEY));
+        if (Array.isArray(stored) && stored.length) { collections = stored; return collections; }
+      } catch (e) {}
+      collections = FALLBACK_COLLECTIONS;
+      return collections;
+    }
+
+    function saveFavs(grouped) {
+      const flat = [].concat(
+        (grouped.destinations || []).map(x => ({ ...x, type:'destinations' })),
+        (grouped.hotels || []).map(x => ({ ...x, type:'hotels' })),
+        (grouped.activities || []).map(x => ({ ...x, type:'activities' })),
+        (grouped.photos || []).map(x => ({ ...x, type:'photos' }))
+      );
+      try { localStorage.setItem(FAV_KEY, JSON.stringify(flat)); } catch (e) {}
+      favs = grouped;
+    }
+
+    // ---------- Render ----------
+    function render() {
+      const f = getFavs();
+
+      // Tab counts
+      document.getElementById('tabCountDest').textContent = f.destinations.length;
+      document.getElementById('tabCountHotels').textContent = f.hotels.length;
+      document.getElementById('tabCountAct').textContent = f.activities.length;
+      document.getElementById('tabCountPhotos').textContent = f.photos.length;
+
+      const total = f.destinations.length + f.hotels.length + f.activities.length + f.photos.length;
+      document.getElementById('fvSummary').textContent = `${total} items saved across 4 categories`;
+
+      renderTab(tab);
+    }
+
+    function renderCollections() {
+      const cols = getCollections();
+      const el = document.getElementById('fvCollections');
+      el.innerHTML = cols.map(c => `
+        <div class="fv-collection-card" onclick="openCollection('${c.id}')">
+          <img src="${c.image}" alt="${c.name}">
+          <div class="fv-collection-info">
+            <h4>${c.name}</h4>
+            <small>${c.count} saved</small>
+          </div>
+        </div>
+      `).join('') + `
+        <div class="fv-collection-card fv-collection-new" onclick="createCollection()">
+          <i class="fas fa-plus-circle"></i>
+          <span>New Collection</span>
+        </div>
+      `;
+    }
+
+    function renderTab(t) {
+      const f = getFavs();
+      const el = document.getElementById('fvContent');
+
+      if (t === 'photos') {
+        if (!f.photos.length) { el.innerHTML = emptyBlock('photos'); return; }
+        el.innerHTML = `
+          <div class="pr-between" style="margin-bottom:16px;">
+            <div>
+              <div class="pr-section-title" style="margin:0;">
+                <i class="fas fa-images" style="color:var(--purple);"></i>
+                <span style="font-size:1.05rem;">Saved Photos</span>
+              </div>
+              <div class="pr-section-sub" style="margin:4px 0 0;">Tap any photo to view full size</div>
+            </div>
+            <span class="pr-tag purple">${f.photos.length} photos</span>
+          </div>
+          <div class="pr-masonry" id="photoMasonry">
+            ${f.photos.map((p, i) => `
+              <div class="pr-masonry-item" onclick="openPhoto(${i})">
+                <img src="${p.url}" alt="${p.caption || ''}" onerror="this.src='https://images.unsplash.com/photo-1488646953014-85cb25828?w=600&q=80'">
+                <div class="pr-masonry-cap">${p.caption || 'Travel photo'}</div>
+                <button class="fv-edit-btn" style="right:52px;" onclick="event.stopPropagation(); editFav('photos','${p.id}')" title="Edit">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button class="fv-item-remove" style="position:absolute;top:10px;right:10px;z-index:3;" onclick="event.stopPropagation();removeFav('photos','${p.id}')">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      const list = f[t] || [];
+      if (!list.length) { el.innerHTML = emptyBlock(t); return; }
+
+      const titles = {
+        destinations: { icon:'fa-map-marker-alt', color:'var(--turquoise)', label:'Saved Destinations', sub:'Places you want to visit' },
+        hotels:       { icon:'fa-hotel',          color:'var(--orange)',    label:'Saved Hotels',       sub:'Stays you loved or want to try' },
+        activities:   { icon:'fa-hiking',         color:'var(--purple)',    label:'Saved Activities',   sub:'Things to do on your trips' }
+      };
+      const meta = titles[t];
+
+      el.innerHTML = `
+        <div class="pr-between" style="margin-bottom:16px;">
+          <div>
+            <div class="pr-section-title" style="margin:0;">
+              <i class="fas ${meta.icon}" style="color:${meta.color};"></i>
+              <span style="font-size:1.05rem;">${meta.label}</span>
+            </div>
+            <div class="pr-section-sub" style="margin:4px 0 0;">${meta.sub}</div>
+          </div>
+          <span class="pr-tag turq">${list.length} saved</span>
+        </div>
+        <div class="fv-grid">
+          ${list.map(item => `
+            <div class="fv-item">
+              <div class="fv-item-img">
+                <img src="${item.image}" alt="${item.name}" onerror="this.src='https://images.unsplash.com/photo-1488646953014-85cb25828?w=800&q=80'">
+                <button class="fv-edit-btn" onclick="event.stopPropagation(); editFav('${t}','${item.id}')" title="Edit">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button class="fv-item-remove" onclick="removeFav('${t}','${item.id}')" title="Remove">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+              <div class="fv-item-body">
+                <div class="fv-item-title">${item.name}</div>
+                <div class="fv-item-sub"><i class="fas fa-map-marker-alt"></i> ${item.location || ''}</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+                  <div style="font-weight:800;color:var(--turquoise);font-size:0.9rem;">₹${(item.price||0).toLocaleString()}</div>
+                  <span class="pr-tag turq" style="font-size:0.65rem;">${item.tag || 'Saved'}</span>
+                </div>
+                <div style="display:flex;gap:6px;margin-top:12px;">
+                  <a href="${t === 'destinations' ? 'destination.html?id=' + item.id : 'planner.html'}" class="btn btn-primary btn-sm" style="flex:1;">
+                    ${t === 'destinations' ? 'View' : 'Book'} <i class="fas fa-arrow-right"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function emptyBlock(type) {
+      const labels = { destinations:'destinations', hotels:'hotels', activities:'activities', photos:'photos' };
+      return `
+        <div class="fv-empty">
+          <div class="empty-state">
+            <div class="empty-state-icon"><i class="fas fa-heart"></i></div>
+            <h4>No saved ${labels[type]} yet</h4>
+            <p>Browse and tap the heart on things you love to save them here.</p>
+            <a href="explore.html" class="btn btn-primary" style="margin-top:12px;">Start Exploring</a>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- Actions ----------
+    function removeFav(type, id) {
+      const f = getFavs();
+      if (!f[type]) return;
+      f[type] = f[type].filter(x => x.id !== id);
+      saveFavs(f);
+      Toast.show('Removed from favourites', 'info');
+      render();
+    }
+
+    function openCollection(id) {
+      const c = getCollections().find(x => x.id === id);
+      if (!c) return;
+      Toast.show(`Opening "${c.name}" — ${c.count} items`, 'info');
+    }
+
+    function createCollection() {
+      const name = prompt('Collection name:');
+      if (!name) return;
+      const c = getCollections();
+      c.push({
+        id: 'c_' + Date.now(),
+        name,
+        count: 0,
+        image: 'https://images.unsplash.com/photo-1488646953014-85cb25828?w=600&q=80'
+      });
+      try { localStorage.setItem(COLL_KEY, JSON.stringify(c)); } catch (e) {}
+      collections = c;
+      Toast.show('Collection created', 'success');
+      render();
+    }
+
+    function openPhoto(i) {
+      const f = getFavs();
+      const p = f.photos[i];
+      if (!p) return;
+      const ov = document.createElement('div');
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;cursor:zoom-out;';
+      ov.innerHTML = `<img src="${p.url}" style="max-width:100%;max-height:100%;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,0.6);">`;
+      ov.onclick = () => ov.remove();
+      document.body.appendChild(ov);
+    }
+
+
+
+    // ============================================
+    // ADDED: Upload Image + Edit + Save
+    // ============================================
+
+    let fvEditing = null;
+    let fvSelectedImage = '';
+
+    function fvReadImage(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve('');
+        if (!file.type.startsWith('image/')) {
+          reject(new Error('Please select an image file.'));
+          return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = e => resolve(e.target.result);
+        reader.onerror = () => reject(new Error('Could not read image.'));
+
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openFavModal(mode = 'add', item = null, type = 'destinations') {
+      fvEditing = mode === 'edit' && item ? {
+        ...item,
+        _type: type
+      } : null;
+
+      document.getElementById('fvModalTitle').innerHTML =
+        fvEditing
+          ? '<i class="fas fa-edit" style="color:#7C3AED;"></i> Edit Favourite'
+          : '<i class="fas fa-heart" style="color:#EC4899;"></i> Add Favourite';
+
+      document.getElementById('fvSaveText').textContent =
+        fvEditing ? 'Save Changes' : 'Save Favourite';
+
+      document.getElementById('fvName').value = item?.name || '';
+      document.getElementById('fvLocation').value = item?.location || '';
+      document.getElementById('fvType').value = type || 'destinations';
+      document.getElementById('fvPrice').value = item?.price || '';
+      document.getElementById('fvTag').value = item?.tag || '';
+
+      fvSelectedImage = item?.image || item?.url || '';
+
+      const preview = document.getElementById('fvImagePreview');
+
+      if (fvSelectedImage) {
+        preview.src = fvSelectedImage;
+        preview.style.display = 'block';
+      } else {
+        preview.src = '';
+        preview.style.display = 'none';
+      }
+
+      document.getElementById('fvModal').classList.add('show');
+    }
+
+    function closeFavModal() {
+      document.getElementById('fvModal').classList.remove('show');
+      fvEditing = null;
+      fvSelectedImage = '';
+      document.getElementById('fvUploadInput').value = '';
+      document.getElementById('fvModalImageInput').value = '';
+    }
+
+    function editFav(type, id) {
+      const grouped = getFavs();
+      const list = grouped[type] || [];
+      const item = list.find(x => String(x.id) === String(id));
+
+      if (!item) {
+        Toast.show('Favourite not found', 'error');
+        return;
+      }
+
+      openFavModal('edit', item, type);
+    }
+
+    function getStoredFavList() {
+      try {
+        const list = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setStoredFavList(list) {
+      localStorage.setItem(FAV_KEY, JSON.stringify(list));
+      favs = null;
+    }
+
+    document.getElementById('fvUploadInput').addEventListener('change', async function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      try {
+        fvSelectedImage = await fvReadImage(file);
+
+        document.getElementById('fvImagePreview').src = fvSelectedImage;
+        document.getElementById('fvImagePreview').style.display = 'block';
+
+        openFavModal('add', null, 'photos');
+      } catch (error) {
+        Toast.show(error.message, 'error');
+        e.target.value = '';
+      }
+    });
+
+    document.getElementById('fvModalImageInput').addEventListener('change', async function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      try {
+        fvSelectedImage = await fvReadImage(file);
+
+        document.getElementById('fvImagePreview').src = fvSelectedImage;
+        document.getElementById('fvImagePreview').style.display = 'block';
+      } catch (error) {
+        Toast.show(error.message, 'error');
+        e.target.value = '';
+      }
+    });
+
+    async function saveFavForm() {
+      const name = document.getElementById('fvName').value.trim();
+      const location = document.getElementById('fvLocation').value.trim();
+      const type = document.getElementById('fvType').value;
+      const price = Number(document.getElementById('fvPrice').value || 0);
+      const tag = document.getElementById('fvTag').value.trim();
+
+      if (!name) {
+        Toast.show('Enter a name first', 'error');
+        return;
+      }
+
+      if (!fvSelectedImage) {
+        Toast.show('Upload an image first', 'error');
+        return;
+      }
+
+      const list = getStoredFavList();
+
+      if (fvEditing) {
+        const id = String(fvEditing.id);
+
+        const index = list.findIndex(
+          x => String(x.id || x.itemId || x._id) === id
+        );
+
+        if (index >= 0) {
+          list[index] = {
+            ...list[index],
+            id: list[index].id || id,
+            itemId: list[index].itemId || id,
+            name,
+            location,
+            type,
+            price,
+            tag,
+            image: fvSelectedImage,
+            ...(type === 'photos'
+              ? { url: fvSelectedImage, caption: name }
+              : {})
+          };
+        }
+
+        setStoredFavList(list);
+        closeFavModal();
+        render();
+
+        Toast.show('Favourite updated', 'success');
+        return;
+      }
+
+      const id = 'fav_' + Date.now();
+
+      const newFavourite = {
+        id,
+        itemId: id,
+        name,
+        location,
+        type,
+        price,
+        tag,
+        image: fvSelectedImage,
+        createdAt: new Date().toISOString()
+      };
+
+      if (type === 'photos') {
+        newFavourite.url = fvSelectedImage;
+        newFavourite.caption = name;
+      }
+
+      list.unshift(newFavourite);
+
+      setStoredFavList(list);
+      closeFavModal();
+      render();
+
+      Toast.show('Favourite saved', 'success');
+    }
+
+    document.getElementById('fvModal').addEventListener('click', function(e) {
+      if (e.target === this) closeFavModal();
+    });
+
+
+    // ---------- Wire tabs ----------
+    function wire() {
+      document.getElementById('fvTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.fv-tab');
+        if (!btn) return;
+        document.querySelectorAll('.fv-tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        tab = btn.dataset.tab;
+        renderTab(tab);
+      });
+    }
+
+    // ---------- BOOT ----------
+    function boot() {
+      const sb = document.getElementById('sidebar-placeholder');
+      if (window.loadAllData) { try { loadAllData(); } catch (e) {} }
+      const wait = setInterval(() => {
+        if (sb && sb.children.length) { clearInterval(wait); render(); wire(); }
+      }, 40);
+      setTimeout(() => { clearInterval(wait); render(); wire(); }, 1500);
+    }
+
+    document.addEventListener('DOMContentLoaded', boot);
+  </script>
+</body>
+</html>

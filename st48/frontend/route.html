@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Smart Route Planner | SmartTravel</title>
+
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+  >
+
+  <!-- Leaflet -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  >
+
+  <style>
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f5f7fb;
+      color: #1f2937;
+    }
+
+    /* =========================
+       LAYOUT
+    ========================= */
+
+    .page {
+      display: flex;
+      min-height: 100vh;
+    }
+
+
+    /* =========================
+       SIDEBAR
+    ========================= */
+
+    .sidebar {
+      width: 240px;
+      background: #111827;
+      color: white;
+      padding: 25px 15px;
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      overflow-y: auto;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: bold;
+      margin-bottom: 35px;
+      padding-left: 10px;
+    }
+
+    .logo i {
+      margin-right: 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 12px;
+      margin-bottom: 6px;
+      border-radius: 8px;
+      color: #d1d5db;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+
+    .nav-item:hover {
+      background: #1f2937;
+      color: white;
+    }
+
+    .nav-item.active {
+      background: #2563eb;
+      color: white;
+    }
+
+    .nav-item i {
+      width: 20px;
+      text-align: center;
+    }
+
+
+    /* =========================
+       MAIN
+    ========================= */
+
+    .main {
+      margin-left: 240px;
+      width: calc(100% - 240px);
+      padding: 25px;
+    }
+
+
+    /* =========================
+       TOPBAR
+    ========================= */
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+
+    .topbar h1 {
+      font-size: 28px;
+    }
+
+    .topbar p {
+      color: #6b7280;
+      margin-top: 5px;
+    }
+
+
+    /* =========================
+       CONTENT
+    ========================= */
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow:
+        0 4px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    .card-title {
+      font-size: 19px;
+      font-weight: bold;
+      margin-bottom: 18px;
+    }
+
+
+    /* =========================
+       ROUTE INPUTS
+    ========================= */
+
+    .route-input-wrapper {
+      margin-bottom: 12px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .route-input {
+      flex: 1;
+      padding: 12px 13px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    .route-input:focus {
+      border-color: #2563eb;
+    }
+
+    .remove-btn {
+      width: 42px;
+      border: none;
+      border-radius: 8px;
+      background: #fee2e2;
+      color: #dc2626;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .remove-btn:hover {
+      background: #fecaca;
+    }
+
+
+    /* =========================
+       BUTTONS
+    ========================= */
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 9px;
+      padding: 13px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .btn-add {
+      background: #eef2ff;
+      color: #4f46e5;
+    }
+
+    .btn-add:hover {
+      background: #e0e7ff;
+    }
+
+    .btn-optimize {
+      background: #2563eb;
+      color: white;
+    }
+
+    .btn-optimize:hover {
+      background: #1d4ed8;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+
+    /* =========================
+       MAP
+    ========================= */
+
+    .map-card {
+      padding: 10px;
+    }
+
+    #routeMap {
+      height: 600px;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+
+    /* =========================
+       INFO BOX
+    ========================= */
+
+    .info-box {
+      margin-top: 15px;
+      padding: 13px;
+      background: #f9fafb;
+      border-radius: 8px;
+      color: #6b7280;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+
+    /* =========================
+       STATS
+    ========================= */
+
+    .stats {
+      display: grid;
+      grid-template-columns:
+        repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat {
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 15px;
+    }
+
+    .stat-label {
+      color: #6b7280;
+      font-size: 12px;
+      margin-bottom: 7px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: bold;
+      color: #111827;
+    }
+
+
+    /* =========================
+       ROUTE RESULT
+    ========================= */
+
+    .route-result {
+      margin-top: 20px;
+    }
+
+    .recommended {
+      padding: 15px;
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+
+    .recommended strong {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .route-place {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px;
+      border: 1px solid #e5e7eb;
+      border-radius: 9px;
+      margin-bottom: 8px;
+      background: white;
+    }
+
+    .route-number {
+      width: 30px;
+      height: 30px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #2563eb;
+      color: white;
+      border-radius: 50%;
+      font-weight: bold;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .route-name {
+      font-weight: bold;
+    }
+
+    .route-coords {
+      color: #6b7280;
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+
+    /* =========================
+       RESPONSIVE
+    ========================= */
+
+    @media (max-width: 1000px) {
+
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+
+      #routeMap {
+        height: 450px;
+      }
+
+    }
+
+
+    @media (max-width: 700px) {
+
+      .sidebar {
+        width: 70px;
+        padding: 20px 8px;
+      }
+
+      .logo span,
+      .nav-item span {
+        display: none;
+      }
+
+      .nav-item {
+        justify-content: center;
+      }
+
+      .main {
+        margin-left: 70px;
+        width: calc(100% - 70px);
+        padding: 15px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar h1 {
+        font-size: 22px;
+      }
+
+    }
+
+  </style>
+
+</head>
+
+
+<body>
+
+
+<div class="page">
+
+
+  <!-- ==================================================
+       SIDEBAR
+  ================================================== -->
+
+  <aside class="sidebar">
+
+
+    <!-- LOGO -->
+
+    <div class="logo">
+
+      <i class="fas fa-plane"></i>
+
+      <span>
+        SmartTravel
+      </span>
+
+    </div>
+
+
+    <!-- DASHBOARD -->
+
+    <a
+      href="dashboard.html"
+      class="nav-item"
+    >
+
+      <i class="fas fa-home"></i>
+
+      <span>
+        Dashboard
+      </span>
+
+    </a>
+
+
+    <!-- PLANNER -->
+
+    <a
+      href="planner.html"
+      class="nav-item"
+    >
+
+      <i class="fas fa-route"></i>
+
+      <span>
+        Planner
+      </span>
+
+    </a>
+
+
+    <!-- ROUTE PLANNER -->
+
+    <a
+      href="route.html"
+      class="nav-item active"
+    >
+
+      <i class="fas fa-map-location-dot"></i>
+
+      <span>
+        Route Planner
+      </span>
+
+    </a>
+
+
+    <!-- WEATHER -->
+
+    <a
+      href="dashboard.html"
+      class="nav-item"
+    >
+
+      <i class="fas fa-cloud-sun"></i>
+
+      <span>
+        Weather
+      </span>
+
+    </a>
+
+
+    <!-- NEARBY PLACES -->
+
+    <a
+      href="places.html"
+      class="nav-item"
+    >
+
+      <i class="fas fa-location-dot"></i>
+
+      <span>
+        Nearby Places
+      </span>
+
+    </a>
+
+
+    <!-- BUDGET -->
+
+    <a
+      href="budget.html"
+      class="nav-item"
+    >
+
+      <i class="fas fa-wallet"></i>
+
+      <span>
+        Budget
+      </span>
+
+    </a>
+
+
+    <!-- BOOKINGS -->
+
+    <a
+      href="bookings.html"
+      class="nav-item"
+    >
+
+      <i class="fas fa-ticket"></i>
+
+      <span>
+        Bookings
+      </span>
+
+    </a>
+
+
+  </aside>
+
+
+
+  <!-- ==================================================
+       MAIN
+  ================================================== -->
+
+  <main class="main">
+
+
+    <!-- TOPBAR -->
+
+    <div class="topbar">
+
+      <div>
+
+        <h1>
+          Smart Route Planner 🗺️
+        </h1>
+
+        <p>
+          Calculate distance, travel time
+          and estimated fuel cost.
+        </p>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- ==================================================
+         ROUTE + MAP
+    ================================================== -->
+
+    <div class="content-grid">
+
+
+      <!-- LEFT CARD -->
+
+      <section class="card">
+
+
+        <div class="card-title">
+
+          <i class="fas fa-route"></i>
+
+          Your Route
+
+        </div>
+
+
+        <div id="routeInputs">
+
+
+          <!-- PLACE 1 -->
+
+          <div class="route-input-wrapper">
+
+            <div class="input-row">
+
+              <input
+                type="text"
+                class="route-input"
+                value="Baga Beach"
+                placeholder="Enter place"
+              >
+
+              <button
+                class="remove-btn"
+                onclick="removePlace(this)"
+              >
+
+                <i class="fas fa-xmark"></i>
+
+              </button>
+
+            </div>
+
+          </div>
+
+
+          <!-- PLACE 2 -->
+
+          <div class="route-input-wrapper">
+
+            <div class="input-row">
+
+              <input
+                type="text"
+                class="route-input"
+                value="Fort Aguada"
+                placeholder="Enter place"
+              >
+
+              <button
+                class="remove-btn"
+                onclick="removePlace(this)"
+              >
+
+                <i class="fas fa-xmark"></i>
+
+              </button>
+
+            </div>
+
+          </div>
+
+
+          <!-- PLACE 3 -->
+
+          <div class="route-input-wrapper">
+
+            <div class="input-row">
+
+              <input
+                type="text"
+                class="route-input"
+                value="Calangute Beach"
+                placeholder="Enter place"
+              >
+
+              <button
+                class="remove-btn"
+                onclick="removePlace(this)"
+              >
+
+                <i class="fas fa-xmark"></i>
+
+              </button>
+
+            </div>
+
+          </div>
+
+
+        </div>
+
+
+        <!-- ADD PLACE -->
+
+        <button
+          class="btn btn-add"
+          onclick="addPlace()"
+        >
+
+          <i class="fas fa-plus"></i>
+
+          Add Place
+
+        </button>
+
+
+        <!-- OPTIMIZE -->
+
+        <button
+          class="btn btn-optimize"
+          onclick="optimizeRoute()"
+        >
+
+          <i class="fas fa-wand-magic-sparkles"></i>
+
+          Optimize Route
+
+        </button>
+
+
+        <!-- TIP -->
+
+        <div class="info-box">
+
+          <strong>
+            💡 Tip
+          </strong>
+
+          <br>
+
+          Enter places supported by SmartTravel such as
+          Baga Beach, Fort Aguada, Calangute Beach,
+          Panaji, Mumbai, Delhi, Goa, Manali, Kerala,
+          Jaipur, Andaman, Ladakh and Rishikesh.
+
+        </div>
+
+
+      </section>
+
+
+
+      <!-- MAP -->
+
+      <section class="card map-card">
+
+        <div id="routeMap"></div>
+
+      </section>
+
+
+    </div>
+
+
+
+    <!-- ==================================================
+         SUMMARY
+    ================================================== -->
+
+    <section
+      class="card"
+      style="margin-top:20px;"
+    >
+
+
+      <div class="card-title">
+
+        <i class="fas fa-chart-simple"></i>
+
+        Route Summary
+
+      </div>
+
+
+      <div class="stats">
+
+
+        <!-- DISTANCE -->
+
+        <div class="stat">
+
+          <div class="stat-label">
+            TOTAL DISTANCE
+          </div>
+
+          <div
+            class="stat-value"
+            id="totalDistance"
+          >
+            —
+          </div>
+
+        </div>
+
+
+        <!-- TIME -->
+
+        <div class="stat">
+
+          <div class="stat-label">
+            TRAVEL TIME
+          </div>
+
+          <div
+            class="stat-value"
+            id="totalTime"
+          >
+            —
+          </div>
+
+        </div>
+
+
+        <!-- FUEL -->
+
+        <div class="stat">
+
+          <div class="stat-label">
+            EST. FUEL COST
+          </div>
+
+          <div
+            class="stat-value"
+            id="fuelCost"
+          >
+            —
+          </div>
+
+        </div>
+
+
+      </div>
+
+
+
+      <!-- ROUTE RESULT -->
+
+      <div
+        class="route-result"
+        id="routeResult"
+      >
+
+        <div class="info-box">
+
+          Enter your places and click
+          <strong>
+            Optimize Route
+          </strong>.
+
+        </div>
+
+      </div>
+
+
+    </section>
+
+
+  </main>
+
+
+</div>
+
+
+
+<!-- ==================================================
+     LEAFLET
+================================================== -->
+
+<script
+  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+
+
+<script>
+
+
+  /* ==================================================
+     MAP INITIALIZATION
+  ================================================== */
+
+  const routeMap =
+    L.map('routeMap')
+     .setView(
+       [15.4909, 73.8278],
+       11
+     );
+
+
+  L.tileLayer(
+    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {
+      maxZoom: 19,
+
+      attribution:
+        '&copy; OpenStreetMap contributors'
+    }
+  ).addTo(routeMap);
+
+
+
+  /* ==================================================
+     ESCAPE HTML
+  ================================================== */
+
+  function escapeHtml(value) {
+
+    return String(value)
+
+      .replace(/&/g, '&amp;')
+
+      .replace(
+        /</g,
+        '&lt;'
+      )
+
+      .replace(
+        />/g,
+        '&gt;'
+      )
+
+      .replace(
+        /"/g,
+        '&quot;'
+      )
+
+      .replace(
+        /'/g,
+        '&#039;'
+      );
+
+  }
+
+
+
+  /* ==================================================
+     ADD PLACE
+  ================================================== */
+
+  function addPlace() {
+
+    const container =
+      document.getElementById(
+        'routeInputs'
+      );
+
+
+    const wrapper =
+      document.createElement(
+        'div'
+      );
+
+
+    wrapper.className =
+      'route-input-wrapper';
+
+
+    wrapper.innerHTML = `
+
+      <div class="input-row">
+
+        <input
+          type="text"
+          class="route-input"
+          placeholder="Enter place"
+        >
+
+        <button
+          class="remove-btn"
+          onclick="removePlace(this)"
+        >
+
+          <i class="fas fa-xmark"></i>
+
+        </button>
+
+      </div>
+
+    `;
+
+
+    container.appendChild(
+      wrapper
+    );
+
+
+    wrapper
+      .querySelector('.route-input')
+      .focus();
+
+  }
+
+
+
+  /* ==================================================
+     REMOVE PLACE
+  ================================================== */
+
+  function removePlace(button) {
+
+    const wrappers =
+      document.querySelectorAll(
+        '.route-input-wrapper'
+      );
+
+
+    if (wrappers.length <= 2) {
+
+      alert(
+        'At least 2 places are required.'
+      );
+
+      return;
+
+    }
+
+
+    button
+      .closest(
+        '.route-input-wrapper'
+      )
+      .remove();
+
+  }
+
+
+
+  /* ==================================================
+     OPTIMIZE ROUTE
+  ================================================== */
+
+  async function optimizeRoute() {
+
+    const inputs = document.querySelectorAll('.route-input');
+
+    const places = Array.from(inputs)
+      .map(input => input.value.trim())
+      .filter(Boolean);
+
+    if (places.length < 2) {
+      alert('Please enter at least 2 places.');
+      return;
+    }
+
+    const button = document.querySelector(
+      'button[onclick="optimizeRoute()"]'
+    );
+
+    try {
+      if (button) {
+        button.disabled = true;
+        button.innerHTML = `
+          <i class="fas fa-spinner fa-spin"></i>
+          Calculating...
+        `;
+      }
+
+      const response = await fetch(
+        'http://localhost:5000/api/routes/optimize',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ places })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Route calculation failed.');
+      }
+
+      console.log('Route optimization:', data);
+
+      document.getElementById('totalDistance').textContent =
+        `${data.totalDistanceKm} km`;
+
+      document.getElementById('totalTime').textContent =
+        formatTravelTime(data.estimatedTimeMinutes);
+
+      document.getElementById('fuelCost').textContent =
+        `₹${Number(data.estimatedFuelCost).toLocaleString('en-IN')}`;
+
+      const result = document.getElementById('routeResult');
+
+      result.innerHTML = `
+        <div class="recommended">
+          <strong>
+            <i class="fas fa-wand-magic-sparkles"></i>
+            Recommended Route
+          </strong>
+          <span>
+            ${data.places
+              .map(place => escapeHtml(place.name))
+              .join(' → ')}
+          </span>
+        </div>
+
+        ${data.places.map((place, index) => `
+          <div class="route-place">
+            <div class="route-number">${index + 1}</div>
+            <div>
+              <div class="route-name">
+                ${escapeHtml(place.name)}
+              </div>
+              <div class="route-coords">
+                ${Number(place.lat).toFixed(4)},
+                ${Number(place.lng).toFixed(4)}
+              </div>
+            </div>
+          </div>
+        `).join('')}
+
+        <div class="info-box">
+          <strong>⛽ Estimated Fuel</strong>
+          <br>
+          ${data.estimatedFuelLitres} litres
+          <br>
+          Based on approximately 15 km/l mileage and ₹105/l fuel price.
+        </div>
+      `;
+
+      drawRouteOnMap(data.geometry, data.places);
+
+    } catch (error) {
+      console.error('Route optimization error:', error);
+      alert(error.message || 'Unable to calculate route.');
+
+    } finally {
+      if (button) {
+        button.disabled = false;
+        button.innerHTML = `
+          <i class="fas fa-wand-magic-sparkles"></i>
+          Optimize Route
+        `;
+      }
+    }
+  }
+
+
+  /* ==================================================
+     DRAW ROUTE ON MAP
+  ================================================== */
+
+  function drawRouteOnMap(geometry, places) {
+
+    if (!routeMap || !places || !places.length) {
+      return;
+    }
+
+    // Remove previous markers and route lines.
+    routeMap.eachLayer(layer => {
+      if (
+        layer instanceof L.Marker ||
+        layer instanceof L.Polyline
+      ) {
+        routeMap.removeLayer(layer);
+      }
+    });
+
+    // Add place markers.
+    places.forEach((place, index) => {
+      L.marker([
+        Number(place.lat),
+        Number(place.lng)
+      ])
+        .addTo(routeMap)
+        .bindPopup(`
+          <strong>
+            ${index + 1}. ${escapeHtml(place.name)}
+          </strong>
+          <br>
+          <small>
+            ${Number(place.lat).toFixed(4)},
+            ${Number(place.lng).toFixed(4)}
+          </small>
+        `);
+    });
+
+    // Draw the actual road route returned by OSRM.
+    if (
+      geometry &&
+      Array.isArray(geometry.coordinates) &&
+      geometry.coordinates.length
+    ) {
+      const roadCoordinates = geometry.coordinates.map(
+        ([lng, lat]) => [lat, lng]
+      );
+
+      const routeLine = L.polyline(
+        roadCoordinates,
+        {
+          weight: 6,
+          opacity: 0.85,
+          color: '#2563eb'
+        }
+      ).addTo(routeMap);
+
+      routeMap.fitBounds(
+        routeLine.getBounds(),
+        { padding: [40, 40] }
+      );
+
+    } else {
+      // Fallback if road geometry is unavailable.
+      const coordinates = places.map(place => [
+        Number(place.lat),
+        Number(place.lng)
+      ]);
+
+      const routeLine = L.polyline(
+        coordinates,
+        {
+          weight: 5,
+          opacity: 0.8,
+          color: '#2563eb',
+          dashArray: '8, 8'
+        }
+      ).addTo(routeMap);
+
+      routeMap.fitBounds(
+        routeLine.getBounds(),
+        { padding: [40, 40] }
+      );
+    }
+  }
+
+
+  /* ==================================================
+     FORMAT TRAVEL TIME
+  ================================================== */
+
+  function formatTravelTime(
+    minutes
+  ) {
+
+
+    minutes =
+      Number(minutes) || 0;
+
+
+    if (minutes < 60) {
+
+      return `${minutes} min`;
+
+    }
+
+
+    const hours =
+      Math.floor(
+        minutes / 60
+      );
+
+
+    const mins =
+      minutes % 60;
+
+
+    if (mins === 0) {
+
+      return `${hours} hr`;
+
+    }
+
+
+    return `${hours} hr ${mins} min`;
+
+  }
+
+
+
+  /* ==================================================
+     ENTER KEY
+  ================================================== */
+
+  document.addEventListener(
+    'keydown',
+    event => {
+
+
+      if (
+
+        event.key === 'Enter' &&
+
+        event.target.classList.contains(
+          'route-input'
+        )
+
+      ) {
+
+        optimizeRoute();
+
+      }
+
+    }
+  );
+
+
+</script>
+
+
+
+    <section id="localTransportOptions" style="margin:24px 20px 24px 260px;background:#fff;border-radius:14px;padding:20px;box-shadow:0 4px 18px rgba(15,23,42,.08);max-width:1000px">
+      <h2 style="margin-bottom:8px">Local transport options</h2>
+      <p style="color:#64748b;margin-bottom:14px">Compare options at your destination. Availability and prices must be confirmed with the provider.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+        <article style="padding:14px;border:1px solid #e2e8f0;border-radius:10px"><strong>🚌 Bus / local bus</strong><p style="margin-top:6px;color:#64748b">Usually economical for city and intercity travel. Check the route and timetable locally.</p></article>
+        <article style="padding:14px;border:1px solid #e2e8f0;border-radius:10px"><strong>🚕 Taxi / car rental</strong><p style="margin-top:6px;color:#64748b">Useful for airport transfers and flexible day trips. Confirm fare, driver and insurance.</p></article>
+        <article style="padding:14px;border:1px solid #e2e8f0;border-radius:10px"><strong>🏍️ Bike / scooter rental</strong><p style="margin-top:6px;color:#64748b">Suitable for short local journeys where permitted. Verify licence, helmet and rental terms.</p></article>
+        <article style="padding:14px;border:1px solid #e2e8f0;border-radius:10px"><strong>🚆 Train / metro</strong><p style="margin-top:6px;color:#64748b">Often convenient for busy cities and longer routes. Check stations and schedules.</p></article>
+      </div>
+    </section>
+
+</body>
+
+</html>

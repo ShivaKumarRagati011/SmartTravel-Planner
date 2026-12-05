@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gallery - SmartTravel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/premium.css" rel="stylesheet">
+  <link href="css/dark-mode.css" rel="stylesheet">
+  <style>
+    .gal-hero { background: linear-gradient(135deg, #0F1729 0%, #EC4899 60%, #F59E0B 100%); border-radius: 24px; padding: 32px 36px; color: #fff; margin-bottom: 24px; position: relative; overflow: hidden; }
+    .gal-hero::before { content: ''; position: absolute; top: -80px; right: -80px; width: 320px; height: 320px; background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, transparent 65%); }
+    .gal-hero-inner { position: relative; z-index: 1; }
+    .gal-hero h1 { font-size: 2rem; font-weight: 900; letter-spacing: -0.03em; }
+    .gal-upload { display: grid; grid-template-columns: 2fr 1fr auto; gap: 12px; align-items: end; padding: 20px 22px; background: var(--card); border: 1px solid var(--border); border-radius: 18px; margin-bottom: 22px; }
+    @media (max-width: 700px) { .gal-upload { grid-template-columns: 1fr; } }
+    .gal-upload-input { display: flex; align-items: center; gap: 10px; background: var(--bg-alt); border-radius: 12px; padding: 0 16px; height: 46px; transition: var(--t); }
+    .gal-upload-input:focus-within { box-shadow: 0 0 0 3px var(--turquoise-soft); }
+    .gal-upload-input i { color: var(--text-muted); }
+    .gal-upload-input input { flex: 1; border: none; outline: none; background: transparent; font-family: inherit; font-size: 0.9rem; color: var(--text); }
+    .gal-grid { column-count: 3; column-gap: 16px; }
+    @media (max-width: 900px) { .gal-grid { column-count: 2; } }
+    @media (max-width: 560px) { .gal-grid { column-count: 1; } }
+    .gal-item { break-inside: avoid; margin-bottom: 16px; border-radius: 16px; overflow: hidden; position: relative; cursor: pointer; background: var(--bg-alt); }
+    .gal-item img { width: 100%; display: block; transition: transform .8s cubic-bezier(.4,0,.2,1); }
+    .gal-item:hover img { transform: scale(1.06); }
+    .gal-item-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,15,28,0.85) 0%, transparent 55%); opacity: 0.9; transition: var(--t); display: flex; flex-direction: column; justify-content: flex-end; padding: 18px; color: #fff; }
+    .gal-item:hover .gal-item-overlay { opacity: 1; }
+    .gal-item-title { font-size: 0.95rem; font-weight: 800; color: #fff; margin-bottom: 4px; text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+    .gal-item-meta { font-size: 0.72rem; color: rgba(255,255,255,0.85); display: flex; gap: 10px; align-items: center; }
+    .gal-item-actions { position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; opacity: 0; transition: opacity .2s; }
+    .gal-item:hover .gal-item-actions { opacity: 1; }
+    .gal-item-actions button { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.82rem; transition: var(--t); color: var(--text-secondary); }
+    .gal-item-actions button:hover { transform: scale(1.1); }
+    .gal-item-actions button.fav.active { background: var(--orange); color: #fff; }
+    .gal-item-actions button.del { color: var(--danger); }
+    .gal-item-actions button.del:hover { background: var(--danger); color: #fff; }
+    .gal-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+    .gal-lightbox { position: fixed; inset: 0; background: rgba(5,8,16,0.96); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 40px; }
+    .gal-lightbox.active { display: flex; }
+    .gal-lb-img { max-width: 90vw; max-height: 82vh; border-radius: 12px; box-shadow: 0 30px 80px rgba(0,0,0,0.7); object-fit: contain; }
+    .gal-lb-close, .gal-lb-prev, .gal-lb-next { position: absolute; width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.12); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.2); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--t); font-size: 1rem; }
+    .gal-lb-close:hover, .gal-lb-prev:hover, .gal-lb-next:hover { background: rgba(255,255,255,0.25); }
+    .gal-lb-close { top: 20px; right: 20px; }
+    .gal-lb-prev  { left: 20px; top: 50%; transform: translateY(-50%); }
+    .gal-lb-next  { right: 20px; top: 50%; transform: translateY(-50%); }
+    .gal-lb-caption { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); color: #fff; background: rgba(255,255,255,0.1); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.2); border-radius: 50px; padding: 10px 20px; font-size: 0.85rem; font-weight: 600; max-width: 80vw; text-align: center; }
+    .gal-lb-counter { position: absolute; top: 24px; left: 24px; color: rgba(255,255,255,0.85); font-size: 0.82rem; font-weight: 700; letter-spacing: 0.06em; }
+    @media (max-width: 600px) {
+      .gal-lightbox { padding: 16px; }
+      .gal-lb-close { top: 12px; right: 12px; width: 40px; height: 40px; }
+      .gal-lb-prev  { left: 8px; width: 40px; height: 40px; }
+      .gal-lb-next  { right: 8px; width: 40px; height: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar-placeholder"></aside>
+    <div class="sidebar-overlay"></div>
+
+    <div class="main-content">
+      <div class="topbar" id="topbar-placeholder"></div>
+      <div class="page-content">
+
+        <div class="gal-hero">
+          <div class="gal-hero-inner">
+            <span class="pr-hero-chip" style="background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.24);">
+              <i class="fas fa-images"></i> Travel Gallery
+            </span>
+            <h1 style="margin-top:12px;">Your Travel Memories</h1>
+            <p style="color:rgba(255,255,255,0.9);font-size:0.95rem;margin-top:6px;" id="galSummary">
+              Loading your photos...
+            </p>
+          </div>
+        </div>
+
+        <div class="gal-upload">
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Image URL</label>
+            <div class="gal-upload-input">
+              <i class="fas fa-link"></i>
+              <input type="text" id="galUrl" placeholder="https://images.unsplash.com/...">
+            </div>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Caption</label>
+            <div class="gal-upload-input">
+              <i class="fas fa-tag"></i>
+              <input type="text" id="galCaption" placeholder="Sunset at Goa">
+            </div>
+          </div>
+          <button class="btn btn-primary" style="height:46px;" onclick="addPhoto()">
+            <i class="fas fa-plus"></i> Add Photo
+          </button>
+        </div>
+
+        <div class="gal-filters" id="galFilters">
+          <button class="pr-chip active" data-filter="all">🖼️ All</button>
+          <button class="pr-chip" data-filter="favourites">⭐ Favourites</button>
+          <button class="pr-chip" data-filter="recent">🕐 Recent</button>
+        </div>
+
+        <div class="gal-grid" id="galGrid"></div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="gal-lightbox" id="galLightbox" onclick="if(event.target===this)closeLightbox()">
+    <button class="gal-lb-close" onclick="closeLightbox()"><i class="fas fa-times"></i></button>
+    <button class="gal-lb-prev" onclick="prevPhoto(event)"><i class="fas fa-chevron-left"></i></button>
+    <button class="gal-lb-next" onclick="nextPhoto(event)"><i class="fas fa-chevron-right"></i></button>
+    <div class="gal-lb-counter" id="lbCounter">1 / 1</div>
+    <img class="gal-lb-img" id="lbImg" src="" alt="">
+    <div class="gal-lb-caption" id="lbCaption"></div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/sync.js"></script>
+
+  <script>
+    const GAL_KEY = 'st_gallery_v2';
+
+    function escapeHtml(str) {
+      const d = document.createElement('div');
+      d.textContent = str == null ? '' : String(str);
+      return d.innerHTML;
+    }
+
+    const FALLBACK_PHOTOS = [
+      { id:'p1',  url:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80', caption:'Beach day in Goa',         location:'Goa, India',    date:'2025-01-15', fav:true },
+      { id:'p2',  url:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80', caption:'Mountain sunrise',         location:'Manali',        date:'2025-01-08' },
+      { id:'p3',  url:'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=800&q=80', caption:'Lake reflection',          location:'Kerala',        date:'2024-12-22', fav:true },
+      { id:'p4',  url:'https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=800&q=80', caption:'Venice canals',            location:'Venice, Italy', date:'2024-11-30' },
+      { id:'p5',  url:'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=800&q=80', caption:'Paris evenings',           location:'Paris, France', date:'2024-11-25' },
+      { id:'p6',  url:'https://images.unsplash.com/photo-1533105079780-92b9be482077?w=800&q=80', caption:'Desert dunes',             location:'Jaisalmer',     date:'2024-11-15' },
+      { id:'p7',  url:'https://images.unsplash.com/photo-1519046904884-53103b34b206?w=800&q=80', caption:'Tropical paradise',        location:'Andaman',       date:'2024-11-05', fav:true },
+      { id:'p8',  url:'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80', caption:'Snow peaks',               location:'Ladakh',        date:'2024-10-28' },
+      { id:'p9',  url:'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800&q=80', caption:'Eiffel from Trocadéro',    location:'Paris, France', date:'2024-10-20' },
+      { id:'p10', url:'https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=800&q=80', caption:'Fushimi Inari shrine',     location:'Kyoto, Japan',  date:'2024-10-12' },
+      { id:'p11', url:'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=800&q=80', caption:'Rice terraces',            location:'Bali',          date:'2024-10-01' },
+      { id:'p12', url:'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=800&q=80', caption:'Swiss alps',               location:'Switzerland',   date:'2024-09-22' }
+    ];
+
+    let photos = [];
+    let filter = 'all';
+    let lbIndex = 0;
+
+    function getPhotos() {
+      try {
+        const s = JSON.parse(localStorage.getItem(GAL_KEY));
+        if (Array.isArray(s) && s.length) return s;
+      } catch (e) {}
+      try {
+        const old = JSON.parse(localStorage.getItem('st_gallery'));
+        if (Array.isArray(old) && old.length) {
+          const migrated = old.map((p, i) => ({
+            id: p.id || 'p_' + i + '_' + Date.now(),
+            url: p.url,
+            caption: p.caption || 'Travel photo',
+            location: p.location || '',
+            date: p.createdAt ? p.createdAt.split('T')[0] : new Date().toISOString().split('T')[0],
+            fav: !!p.fav
+          }));
+          localStorage.setItem(GAL_KEY, JSON.stringify(migrated));
+          return migrated;
+        }
+      } catch (e) {}
+      return FALLBACK_PHOTOS;
+    }
+
+    function savePhotos() {
+      try { localStorage.setItem(GAL_KEY, JSON.stringify(photos)); } catch (e) {}
+    }
+
+    function filteredPhotos() {
+      const list = photos.slice();
+      if (filter === 'favourites') return list.filter(p => p.fav);
+      if (filter === 'recent') {
+        return list.sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 6);
+      }
+      return list;
+    }
+
+    function render() {
+      document.getElementById('galSummary').textContent =
+        `${photos.length} photos · ${photos.filter(p => p.fav).length} favourites`;
+
+      const list = filteredPhotos();
+      const grid = document.getElementById('galGrid');
+
+      if (!list.length) {
+        grid.style.display = 'block';
+        grid.innerHTML = `
+          <div class="empty-state" style="padding:50px 20px;column-span:all;">
+            <div class="empty-state-icon"><i class="fas fa-images"></i></div>
+            <h4>No photos ${filter === 'favourites' ? 'in favourites' : 'to show'}</h4>
+            <p>Add your first travel memory using the form above.</p>
+          </div>
+        `;
+        return;
+      }
+      grid.style.display = 'block';
+
+      grid.innerHTML = list.map((p, i) => `
+        <div class="gal-item" onclick="openLightbox(${i})">
+          <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.caption)}" loading="lazy"
+               onerror="this.src='https://images.unsplash.com/photo-1488646953014-85cb25828?w=800&q=80'">
+          <div class="gal-item-actions" onclick="event.stopPropagation();">
+            <button class="fav ${p.fav ? 'active' : ''}" onclick="toggleFav('${escapeHtml(p.id)}')" title="Favourite">
+              <i class="fas fa-star"></i>
+            </button>
+            <button class="del" onclick="deletePhoto('${escapeHtml(p.id)}')" title="Delete">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+          <div class="gal-item-overlay">
+            <div class="gal-item-title">${escapeHtml(p.caption || 'Travel photo')}</div>
+            <div class="gal-item-meta">
+              ${p.location ? `<span><i class="fas fa-map-marker-alt"></i> ${escapeHtml(p.location)}</span>` : ''}
+              <span><i class="fas fa-calendar"></i> ${Utils.formatDate(p.date)}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addPhoto() {
+      const url = document.getElementById('galUrl').value.trim();
+      const caption = document.getElementById('galCaption').value.trim();
+      if (!url) return Toast.show('Enter an image URL', 'warning');
+      photos.unshift({
+        id: 'p_' + Date.now(),
+        url,
+        caption: caption || 'Travel photo',
+        location: '',
+        date: new Date().toISOString().split('T')[0],
+        fav: false
+      });
+      savePhotos();
+      document.getElementById('galUrl').value = '';
+      document.getElementById('galCaption').value = '';
+      Toast.show('Photo added', 'success');
+      render();
+    }
+
+    function toggleFav(id) {
+      const p = photos.find(x => x.id === id);
+      if (!p) return;
+      p.fav = !p.fav;
+      savePhotos();
+      render();
+    }
+
+    function deletePhoto(id) {
+      if (!confirm('Delete this photo?')) return;
+      photos = photos.filter(p => p.id !== id);
+      savePhotos();
+      Toast.show('Photo deleted', 'info');
+      render();
+    }
+
+    function openLightbox(i) {
+      lbIndex = i;
+      updateLightbox();
+      document.getElementById('galLightbox').classList.add('active');
+    }
+    function closeLightbox() {
+      document.getElementById('galLightbox').classList.remove('active');
+    }
+    function prevPhoto(e) {
+      if (e) e.stopPropagation();
+      const list = filteredPhotos();
+      if (!list.length) return;
+      lbIndex = (lbIndex - 1 + list.length) % list.length;
+      updateLightbox();
+    }
+    function nextPhoto(e) {
+      if (e) e.stopPropagation();
+      const list = filteredPhotos();
+      if (!list.length) return;
+      lbIndex = (lbIndex + 1) % list.length;
+      updateLightbox();
+    }
+
+    // ---------- FIXED: clamps out-of-range index ----------
+    function updateLightbox() {
+      const list = filteredPhotos();
+      if (!list.length) { closeLightbox(); return; }
+      if (lbIndex < 0 || lbIndex >= list.length) lbIndex = 0;
+      const p = list[lbIndex];
+      document.getElementById('lbImg').src = p.url;
+      document.getElementById('lbCaption').textContent = p.caption || '';
+      document.getElementById('lbCounter').textContent = `${lbIndex + 1} / ${list.length}`;
+    }
+
+    function wire() {
+      document.getElementById('galFilters').addEventListener('click', (e) => {
+        const chip = e.target.closest('.pr-chip');
+        if (!chip) return;
+        document.querySelectorAll('#galFilters .pr-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        filter = chip.dataset.filter;
+        closeLightbox();          // ← FIX: avoid stale index
+        render();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const lb = document.getElementById('galLightbox');
+        if (!lb.classList.contains('active')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') prevPhoto();
+        if (e.key === 'ArrowRight') nextPhoto();
+      });
+    }
+
+    function boot() {
+      photos = getPhotos();
+      const sb = document.getElementById('sidebar-placeholder');
+      if (window.loadAllData) { try { loadAllData(); } catch (e) {} }
+      const wait = setInterval(() => {
+        if (sb && sb.children.length) { clearInterval(wait); render(); wire(); }
+      }, 40);
+      setTimeout(() => { clearInterval(wait); render(); wire(); }, 1500);
+    }
+
+    document.addEventListener('DOMContentLoaded', boot);
+  </script>
+</body>
+</html>

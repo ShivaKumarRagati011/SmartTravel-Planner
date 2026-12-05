@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications - SmartTravel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/premium.css" rel="stylesheet">
+  <link href="css/dark-mode.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar-placeholder"></aside>
+  <div class="sidebar-overlay"></div>
+
+  <div class="main-content">
+    <div class="topbar" id="topbar-placeholder"></div>
+
+    <div class="page-content">
+      <div style="display:flex;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h1 class="page-title">🔔 Notifications</h1>
+          <p class="page-subtitle" id="notifSummary">Loading...</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="markAll()">
+            <i class="fas fa-check-double"></i> Mark All Read
+          </button>
+        </div>
+      </div>
+
+      <div id="notifList"></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/main.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/sync.js"></script>
+
+<script>
+/* =========================================================
+   CONFIG
+========================================================= */
+const NOTIF_KEY = 'st_notifications';
+
+/* =========================================================
+   FALLBACK (only shown if storage is completely empty
+   AND no auto-notifications could be generated)
+========================================================= */
+const FALLBACK = [
+  { id: 'n1', title: 'Trip reminder', message: 'Your trip to Goa starts in 12 days. Check your packing list.', read: false, createdAt: new Date(Date.now() - 3600000).toISOString(), icon: 'fa-plane-departure', color: 'var(--turquoise)' },
+  { id: 'n2', title: 'Booking confirmed', message: 'Taj Exotica Resort & Spa · 4 nights · ₹25,500 confirmed.', read: false, createdAt: new Date(Date.now() - 7200000).toISOString(), icon: 'fa-hotel', color: 'var(--sky)' },
+  { id: 'n3', title: 'Budget alert', message: "You've used 82% of your Manali trip budget.", read: false, createdAt: new Date(Date.now() - 86400000).toISOString(), icon: 'fa-wallet', color: 'var(--orange)' },
+  { id: 'n4', title: 'Packing reminder', message: 'Only 6 of 14 items packed. 12 days until departure.', read: true, createdAt: new Date(Date.now() - 2 * 86400000).toISOString(), icon: 'fa-clipboard-list', color: 'var(--purple)' }
+];
+
+/* =========================================================
+   STORAGE
+========================================================= */
+function getNotifs() {
+  try {
+    const raw = localStorage.getItem(NOTIF_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed;
+  } catch (error) {
+    console.warn('[Notifications] Read failed:', error);
+  }
+  return [];
+}
+
+function saveNotifs(list) {
+  try {
+    localStorage.setItem(NOTIF_KEY, JSON.stringify(Array.isArray(list) ? list : []));
+  } catch (error) {
+    console.warn('[Notifications] Save failed:', error);
+  }
+}
+
+function notifId(n) { return n?.id || n?._id || ''; }
+function normalizeText(v) { return String(v || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+function notificationKey(n) { return `${normalizeText(n.title)}|${normalizeText(n.message)}`; }
+
+/* =========================================================
+   REMOVE DUPLICATES
+   • Removes broken "Booking booking" messages
+   • Removes semantic duplicates (same title + message)
+========================================================= */
+function removeDuplicateNotifications() {
+  const original = getNotifs();
+  const seen = new Set();
+  const cleaned = [];
+
+  original.forEach(n => {
+    if (!n) return;
+
+    const title = normalizeText(n.title);
+    const message = normalizeText(n.message);
+
+    /* Remove old broken notification */
+    if (title === 'upcoming booking' &&
+        (message.includes('your booking booking is today') ||
+         message.includes('your booking booking is in'))) {
+      return;
+    }
+
+    const key = notificationKey(n);
+    if (seen.has(key)) return;
+    seen.add(key);
+    cleaned.push(n);
+  });
+
+  saveNotifs(cleaned);
+  console.log('[Notifications] Removed duplicates:', original.length - cleaned.length);
+  return cleaned;
+}
+
+/* =========================================================
+   HELPERS — TRIPS / BOOKINGS / EXPENSES / PACKING
+========================================================= */
+function getTripId(t) { return t?.id || t?._id || t?.tripId || ''; }
+function getTripName(t) { return t?.destination || t?.city || t?.name || t?.title || 'Trip'; }
+function getBookingId(b) { return b?.id || b?._id || b?.bookingId || b?.code || ''; }
+function getExpenseId(e) { return e?.id || e?._id || e?.expenseId || ''; }
+function money(v) { return '₹' + (Number(v) || 0).toLocaleString('en-IN'); }
+function escapeHtml(v) {
+  return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+
+function getBookingName(b) {
+  const from = b?.from || b?.source || b?.origin || 'Mumbai';
+  const to = b?.to || b?.destination || b?.city || b?.place || '';
+  if (to && normalizeText(to) !== 'booking') return `${from} → ${to}`;
+  const provider = b?.provider || b?.name || b?.title || '';
+  if (provider && normalizeText(provider) !== 'booking') return provider;
+  return 'your booking';
+}
+
+function getTrips() {
+  try {
+    const local = JSON.parse(localStorage.getItem('st_trips') || '[]');
+    if (Array.isArray(local) && local.length) return local;
+  } catch {}
+  try {
+    if (window.Store && typeof Store.getTrips === 'function') {
+      const t = Store.getTrips();
+      if (Array.isArray(t)) return t;
+    }
+  } catch {}
+  return [];
+}
+
+function getBookings() {
+  try {
+    const local = JSON.parse(localStorage.getItem('st_bookings') || '[]');
+    if (Array.isArray(local)) return local;
+  } catch {}
+  try {
+    if (window.Store && typeof Store.getBookings === 'function') {
+      const b = Store.getBookings();
+      if (Array.isArray(b)) return b;
+    }
+  } catch {}
+  return [];
+}
+
+function getExpenses() {
+  try {
+    const local = JSON.parse(localStorage.getItem('st_expenses') || '[]');
+    if (Array.isArray(local)) return local;
+  } catch {}
+  try {
+    if (window.Store && typeof Store.getExpenses === 'function') {
+      const e = Store.getExpenses();
+      if (Array.isArray(e)) return e;
+    }
+  } catch {}
+  return [];
+}
+
+function getPacking() {
+  try {
+    const local = JSON.parse(localStorage.getItem('st_packing') || '[]');
+    if (Array.isArray(local)) return local;
+  } catch {}
+  return [];
+}
+
+/* =========================================================
+   ADD NOTIFICATION (dedupes by semantic key)
+========================================================= */
+function addNotification(n) {
+  if (!n) return false;
+  const list = getNotifs();
+  const newKey = notificationKey(n);
+  const duplicate = list.some(e => notificationKey(e) === newKey);
+  if (duplicate) return false;
+
+  list.unshift({
+    ...n,
+    id: n.id || 'n_' + Date.now(),
+    createdAt: n.createdAt || new Date().toISOString(),
+    read: Boolean(n.read)
+  });
+
+  saveNotifs(list);
+  return true;
+}
+
+/* =========================================================
+   GENERATORS
+========================================================= */
+function generateTripReminders() {
+  getTrips().forEach(trip => {
+    if (!trip || !trip.startDate) return;
+    const start = new Date(trip.startDate);
+    if (isNaN(start.getTime())) return;
+
+    const today = new Date(); today.setHours(0,0,0,0);
+    start.setHours(0,0,0,0);
+    const daysLeft = Math.ceil((start - today) / (1000*60*60*24));
+    if (daysLeft < 0 || daysLeft > 14) return;
+
+    const destination = getTripName(trip);
+    const id = `trip_reminder_${getTripId(trip) || normalizeText(destination)}_${trip.startDate}_${daysLeft}`;
+    const message = daysLeft === 0
+      ? `Your ${destination} trip starts today.`
+      : `Your ${destination} trip starts in ${daysLeft} day${daysLeft === 1 ? '' : 's'}.`;
+
+    addNotification({ id, title: 'Trip reminder', message, read: false, icon: 'fa-suitcase-rolling', color: '#38BDF8' });
+  });
+}
+
+function generateBookingReminders() {
+  getBookings().forEach(booking => {
+    if (!booking) return;
+    const bookingDate = booking.date || booking.bookingDate || booking.startDate || booking.travelDate;
+    if (!bookingDate) return;
+    const date = new Date(bookingDate);
+    if (isNaN(date.getTime())) return;
+
+    const today = new Date(); today.setHours(0,0,0,0);
+    date.setHours(0,0,0,0);
+    const daysLeft = Math.ceil((date - today) / (1000*60*60*24));
+    if (daysLeft < 0 || daysLeft > 14) return;
+
+    const bookingId = getBookingId(booking) || normalizeText(getBookingName(booking));
+    const bookingName = getBookingName(booking);
+    const id = `booking_reminder_${bookingId}_${String(bookingDate).slice(0,10)}_${daysLeft}`;
+    const message = daysLeft === 0
+      ? `Your ${bookingName} booking is today.`
+      : `Your ${bookingName} booking is in ${daysLeft} day${daysLeft === 1 ? '' : 's'}.`;
+
+    addNotification({ id, title: 'Upcoming booking', message, read: false, icon: 'fa-ticket-alt', color: '#38BDF8' });
+  });
+}
+
+function generateExpenseNotifications() {
+  getExpenses().forEach(expense => {
+    const expenseId = getExpenseId(expense);
+    if (!expenseId) return;
+    const title = expense.title || expense.name || 'Expense';
+    const amount = Number(expense.amount) || 0;
+    const id = `expense_${expenseId}`;
+
+    addNotification({
+      id,
+      title: 'Expense added',
+      message: `${title} · ${money(amount)} has been added to your expenses.`,
+      read: false,
+      createdAt: expense.createdAt || expense.date || new Date().toISOString(),
+      icon: 'fa-receipt',
+      color: '#F59E0B'
+    });
+  });
+}
+
+function generatePackingNotification() {
+  const packing = getPacking();
+  if (!packing.length) return;
+  const total = packing.length;
+  const completed = packing.filter(i => i && (i.completed === true || i.checked === true || i.done === true)).length;
+  if (completed >= total) return;
+
+  const id = `packing_${completed}_${total}`;
+  addNotification({
+    id,
+    title: 'Packing reminder',
+    message: `${completed} of ${total} packing items completed.`,
+    read: false,
+    icon: 'fa-clipboard-list',
+    color: '#A855F7'
+  });
+}
+
+function generateBudgetNotifications() {
+  const trips = getTrips();
+  const expenses = getExpenses();
+
+  trips.forEach(trip => {
+    if (!trip) return;
+    const budget = Number(trip.budget) || 0;
+    if (budget <= 0) return;
+
+    const id = getTripId(trip);
+    const destination = getTripName(trip);
+    const tripExpenses = expenses.filter(e =>
+      String(e.tripId || e.trip || e.trip_id || '') === String(id)
+    );
+    const spent = tripExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    if (spent <= 0) return;
+
+    const percentage = (spent / budget) * 100;
+    if (percentage < 85) return;
+
+    const exceeded = spent >= budget;
+    const notificationId = `budget_${id}_${exceeded ? 'exceeded' : 'warning'}`;
+
+    addNotification({
+      id: notificationId,
+      title: exceeded ? 'Budget exceeded' : 'Budget alert',
+      message: exceeded
+        ? `You've exceeded your ${destination} trip budget. Spent ${money(spent)} of ${money(budget)}.`
+        : `You've used ${Math.round(percentage)}% of your ${destination} trip budget. Spent ${money(spent)} of ${money(budget)}.`,
+      read: false,
+      icon: 'fa-wallet',
+      color: exceeded ? '#EF4444' : '#F59E0B'
+    });
+  });
+}
+
+function generateAutomaticNotifications() {
+  console.log('[Notifications] Generating automatic notifications...');
+  generateTripReminders();
+  generateBookingReminders();
+  generateExpenseNotifications();
+  generatePackingNotification();
+  generateBudgetNotifications();
+  console.log('[Notifications] Automatic notifications completed.');
+}
+
+/* =========================================================
+   TIME AGO
+========================================================= */
+function timeAgo(v) {
+  const date = new Date(v);
+  if (isNaN(date.getTime())) return 'Just now';
+  const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
+  if (seconds < 60) return 'Just now';
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+/* =========================================================
+   RENDER
+========================================================= */
+function render() {
+  const notifs = getNotifs();
+  const unread = notifs.filter(n => !n.read).length;
+
+  document.getElementById('notifSummary').textContent =
+    `${notifs.length} notification${notifs.length === 1 ? '' : 's'} · ${unread} unread`;
+
+  const list = document.getElementById('notifList');
+
+  if (!notifs.length) {
+    list.innerHTML = `
+      <div class="card">
+        <div class="empty-state">
+          <div class="empty-state-icon"><i class="fas fa-bell"></i></div>
+          <h4>All caught up!</h4>
+          <p>You have no notifications.</p>
+        </div>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = notifs.map(n => {
+    const id = notifId(n);
+    const safeTitle = escapeHtml(n.title || 'Notification');
+    const safeMessage = escapeHtml(n.message || '');
+    const icon = n.icon || 'fa-bell';
+    const color = n.color || 'var(--turquoise)';
+
+    return `
+      <div class="card" style="margin-bottom:10px;border-left:${!n.read ? '3px solid var(--turquoise)' : '1px solid var(--border)'};">
+        <div class="card-body" style="display:flex;gap:14px;align-items:flex-start;">
+          <div style="width:40px;height:40px;border-radius:10px;background:var(--turquoise-soft);color:${color};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i class="fas ${icon}"></i>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:700;margin-bottom:4px;">${safeTitle}</div>
+            <div style="color:var(--text-secondary);font-size:.9rem;line-height:1.5;">${safeMessage}</div>
+            <div style="color:var(--text-muted);font-size:.75rem;margin-top:6px;">${timeAgo(n.createdAt)}</div>
+          </div>
+          ${!n.read ? `
+            <button onclick="markRead('${escapeHtml(id)}')" title="Mark read"
+                    style="background:transparent;color:var(--turquoise);padding:6px;cursor:pointer;border:none;">
+              <i class="fas fa-check"></i>
+            </button>` : ''}
+          <button onclick="del('${escapeHtml(id)}')" title="Delete"
+                  style="background:transparent;color:var(--text-muted);padding:6px;cursor:pointer;border:none;">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* =========================================================
+   ACTIONS
+========================================================= */
+function markRead(id) {
+  const list = getNotifs();
+  const item = list.find(n => String(notifId(n)) === String(id));
+  if (item) item.read = true;
+  saveNotifs(list);
+  render();
+}
+
+function markAll() {
+  const list = getNotifs().map(n => ({ ...n, read: true }));
+  saveNotifs(list);
+  try { if (window.Toast && Toast.show) Toast.show('All marked as read', 'success'); } catch {}
+  render();
+}
+
+function del(id) {
+  const list = getNotifs().filter(n => String(notifId(n)) !== String(id));
+  saveNotifs(list);
+  try { if (window.Toast && Toast.show) Toast.show('Notification removed', 'info'); } catch {}
+  render();
+}
+
+/* =========================================================
+   INITIALIZE  — FIXED
+   ─────────────────────────────────────────────────────
+   Old flow (buggy):
+     removeDuplicateNotifications()      ← pass 1
+     generateAutomaticNotifications()    ← internally calls dedupe
+     removeDuplicateNotifications()      ← pass 2 (could wipe fresh)
+
+   New flow:
+     removeDuplicateNotifications()      ← clean OLD broken entries
+     generateAutomaticNotifications()    ← adds new ones (dedupe-safe)
+     removeDuplicateNotifications()      ← single final safety pass
+     render()
+========================================================= */
+let notificationsInitialized = false;
+
+function initializeNotifications() {
+  if (notificationsInitialized) return;
+  notificationsInitialized = true;
+
+  console.log('[Notifications] Initializing…');
+
+  /* STEP 1: clean pre-existing broken/duplicate entries */
+  removeDuplicateNotifications();
+
+  /* STEP 2: generate fresh notifications from data */
+  generateAutomaticNotifications();
+
+  /* STEP 3: single final safety dedupe */
+  removeDuplicateNotifications();
+
+  /* STEP 4: if still empty, seed fallback so UI isn't blank */
+  if (!getNotifs().length) {
+    saveNotifs(FALLBACK);
+    console.log('[Notifications] Seeded fallback notifications.');
+  }
+
+  /* STEP 5: display */
+  render();
+
+  console.log('[Notifications] Ready');
+}
+
+/* =========================================================
+   DOM READY
+========================================================= */
+document.addEventListener('DOMContentLoaded', async () => {
+  console.log('[Notifications] Page loaded');
+
+  try {
+    if (window.loadAllData) await loadAllData();
+  } catch (error) {
+    console.warn('[Notifications] loadAllData failed:', error);
+  }
+
+  const sidebar = document.getElementById('sidebar-placeholder');
+  const wait = setInterval(() => {
+    if (sidebar && sidebar.children.length) {
+      clearInterval(wait);
+      initializeNotifications();
+    }
+  }, 40);
+
+  setTimeout(() => { clearInterval(wait); initializeNotifications(); }, 1500);
+});
+</script>
+
+</body>
+</html>

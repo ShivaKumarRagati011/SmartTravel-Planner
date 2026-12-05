@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bookings - SmartTravel</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/premium.css" rel="stylesheet">
+  <link href="css/dark-mode.css" rel="stylesheet">
+
+  <style>
+    .booking-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .booking-action-btn {
+      width: 38px;
+      height: 38px;
+      border: 0;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: transform .15s ease, filter .15s ease;
+    }
+
+    .booking-action-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(.95);
+    }
+
+    .booking-edit {
+      background: rgba(0, 184, 148, .12);
+      color: var(--turquoise, #00b894);
+    }
+
+    .booking-delete {
+      background: rgba(239, 68, 68, .10);
+      color: var(--danger, #ef4444);
+    }
+
+    /* Status pills (self-contained – no dependency on style.css badge classes) */
+    .booking-status {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .02em;
+      text-transform: capitalize;
+      white-space: nowrap;
+    }
+
+    .booking-status.confirmed {
+      background: rgba(0, 184, 148, .14);
+      color: var(--turquoise, #00b894);
+    }
+
+    .booking-status.pending {
+      background: rgba(245, 158, 11, .16);
+      color: #b45309;
+    }
+
+    .booking-status.cancelled {
+      background: rgba(239, 68, 68, .12);
+      color: #dc2626;
+    }
+
+    .booking-status.completed {
+      background: rgba(59, 130, 246, .13);
+      color: #2563eb;
+    }
+
+    .booking-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, .60);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+      backdrop-filter: blur(5px);
+    }
+
+    .booking-modal.show {
+      display: flex;
+    }
+
+    .booking-modal-card {
+      width: 100%;
+      max-width: 620px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card-bg, #fff);
+      border-radius: 20px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, .25);
+    }
+
+    .booking-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px 24px;
+      border-bottom: 1px solid var(--border, #e5e7eb);
+    }
+
+    .booking-modal-header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .booking-close {
+      width: 38px;
+      height: 38px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--bg-secondary, #f1f5f9);
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .booking-form {
+      padding: 24px;
+    }
+
+    .booking-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .booking-field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .booking-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .booking-field label {
+      font-size: .85rem;
+      font-weight: 600;
+    }
+
+    .booking-field input,
+    .booking-field select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px 13px;
+      border: 1px solid var(--border, #dbe2ea);
+      border-radius: 10px;
+      background: var(--input-bg, #fff);
+      color: var(--text-primary, #111827);
+      font-family: inherit;
+      outline: none;
+    }
+
+    .booking-modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .booking-empty {
+      padding: 60px 20px;
+      text-align: center;
+    }
+
+    .booking-empty-icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 16px;
+      border-radius: 20px;
+      background: var(--turquoise-soft, rgba(0, 184, 148, .12));
+      color: var(--turquoise, #00b894);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    .planner-banner {
+      margin-bottom: 18px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--turquoise-soft, rgba(0, 184, 148, .12));
+      border: 1px solid rgba(0, 184, 148, .2);
+      display: none;
+    }
+
+    body.booking-modal-open {
+      overflow: hidden;
+    }
+
+    @media (max-width: 700px) {
+      .booking-form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .booking-field.full {
+        grid-column: auto;
+      }
+
+      .booking-modal {
+        padding: 10px;
+      }
+
+      .booking-modal-card {
+        max-height: 95vh;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+  <aside class="sidebar" id="sidebar-placeholder"></aside>
+
+  <div class="sidebar-overlay"></div>
+
+  <div class="main-content">
+
+    <div class="topbar" id="topbar-placeholder"></div>
+
+    <div class="page-content">
+
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;flex-wrap:wrap;gap:15px;">
+
+        <div>
+          <h1 class="page-title">My Bookings</h1>
+          <p class="page-subtitle" id="bookingSummary">Loading...</p>
+        </div>
+
+        <div class="booking-actions">
+
+          <button class="btn btn-primary btn-sm" type="button" data-action="add">
+            <i class="fas fa-plus"></i>
+            Add Booking
+          </button>
+
+          <a href="tickets.html" class="btn btn-outline btn-sm">
+            <i class="fas fa-plane"></i>
+            Transport
+          </a>
+
+          <a href="hotels.html" class="btn btn-outline btn-sm">
+            <i class="fas fa-hotel"></i>
+            Hotel
+          </a>
+
+          <a href="cabs.html" class="btn btn-outline btn-sm">
+            <i class="fas fa-car"></i>
+            Cab
+          </a>
+
+        </div>
+
+      </div>
+
+      <div id="plannerBanner" class="planner-banner">
+        <strong>🧳 Smart Planner trip detected</strong>
+        <div id="plannerBannerText" style="margin-top:5px;"></div>
+      </div>
+
+      <div id="bookingList"></div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- BOOKING MODAL -->
+
+<div class="booking-modal" id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
+
+  <div class="booking-modal-card">
+
+    <div class="booking-modal-header">
+
+      <h2 id="bookingModalTitle">Add Booking</h2>
+
+      <button class="booking-close" type="button" data-action="close-modal" aria-label="Close">
+        <i class="fas fa-times"></i>
+      </button>
+
+    </div>
+
+    <form class="booking-form" id="bookingForm" novalidate>
+
+      <input type="hidden" id="bookingId">
+
+      <div class="booking-form-grid">
+
+        <div class="booking-field">
+          <label for="bookingType">Booking Type</label>
+          <select id="bookingType" required>
+            <option value="Flight">✈️ Flight</option>
+            <option value="Hotel">🏨 Hotel</option>
+            <option value="Train">🚆 Train</option>
+            <option value="Bus">🚌 Bus</option>
+            <option value="Cab">🚕 Cab</option>
+          </select>
+        </div>
+
+        <div class="booking-field">
+          <label for="bookingStatus">Status</label>
+          <select id="bookingStatus" required>
+            <option value="pending">Pending</option>
+            <option value="confirmed" selected>Confirmed</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+
+        <div class="booking-field full">
+          <label for="bookingDestination">Destination / Route</label>
+          <input type="text" id="bookingDestination" placeholder="Example: Mumbai → Goa" required>
+        </div>
+
+        <div class="booking-field">
+          <label for="bookingProvider">Provider / Operator</label>
+          <input type="text" id="bookingProvider" placeholder="Example: IndiGo, Taj, Uber">
+        </div>
+
+        <div class="booking-field">
+          <label for="bookingCode">Booking Code</label>
+          <input type="text" id="bookingCode" placeholder="Example: ST12345">
+        </div>
+
+        <div class="booking-field">
+          <label for="bookingDate">Date</label>
+          <input type="date" id="bookingDate" required>
+        </div>
+
+        <div class="booking-field">
+          <label for="bookingTime">Time</label>
+          <input type="time" id="bookingTime">
+        </div>
+
+        <div class="booking-field">
+          <label for="bookingAmount">Amount (₹)</label>
+          <input type="number" id="bookingAmount" min="0" step="1" placeholder="4500" required>
+        </div>
+
+        <div class="booking-field">
+          <label for="bookingPassengers">Passengers / Guests</label>
+          <input type="number" id="bookingPassengers" min="1" placeholder="1">
+        </div>
+
+      </div>
+
+      <div class="booking-modal-footer">
+
+        <button type="button" class="btn btn-outline" data-action="close-modal">
+          Cancel
+        </button>
+
+        <button type="submit" class="btn btn-primary" id="saveBookingBtn">
+          <i class="fas fa-save"></i>
+          Save Booking
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+
+<!-- COMMON JS -->
+
+<script src="js/api.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/main.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/sync.js"></script>
+
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     HELPERS
+     ========================================================= */
+
+  function escapeHtml(value) {
+    const div = document.createElement('div');
+    div.textContent = value == null ? '' : String(value);
+    return div.innerHTML;
+  }
+
+  function formatCurrency(amount) {
+    const value = Number(amount) || 0;
+
+    if (window.Utils && typeof Utils.formatCurrency === 'function') {
+      return Utils.formatCurrency(value);
+    }
+
+    return '₹' + value.toLocaleString('en-IN');
+  }
+
+  function formatDate(date) {
+    if (!date) return '';
+
+    if (window.Utils && typeof Utils.formatDate === 'function') {
+      return Utils.formatDate(date);
+    }
+
+    const raw = String(date);
+    const d = new Date(raw.length === 10 ? raw + 'T00:00:00' : raw);
+
+    return isNaN(d.getTime()) ? raw : d.toLocaleDateString('en-IN');
+  }
+
+  function showToast(message, type) {
+    if (window.Toast && typeof Toast.show === 'function') {
+      Toast.show(message, type || 'info');
+    } else {
+      alert(message);
+    }
+  }
+
+  /* =========================================================
+     BOOKINGS STORAGE
+     ========================================================= */
+
+  function readLocalBookings() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem('st_bookings') || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      console.warn('Local bookings read failed:', e);
+      return [];
+    }
+  }
+
+  function writeLocalBookings(list) {
+    try {
+      localStorage.setItem('st_bookings', JSON.stringify(list));
+    } catch (e) {
+      console.warn('Local bookings write failed:', e);
+    }
+  }
+
+  function safeGetBookings() {
+    try {
+      if (window.Store && typeof Store.getBookings === 'function') {
+        const result = Store.getBookings();
+        if (Array.isArray(result) && result.length) {
+          return result;
+        }
+      }
+    } catch (e) {
+      console.warn('Store.getBookings failed:', e);
+    }
+
+    return readLocalBookings();
+  }
+
+  function getBookingId(booking) {
+    return booking ? (booking._id || booking.id || '') : '';
+  }
+
+  /**
+   * `amount` is what the user types in the form, so it always wins.
+   * `price` is only a fallback for bookings that came from the backend.
+   * (Before, `price` won – which meant editing the amount appeared to do nothing.)
+   */
+  function getBookingAmount(booking) {
+    if (!booking) return 0;
+
+    const candidates = [
+      booking.amount,
+      booking.price,
+      booking.totalAmount,
+      booking.cost
+    ];
+
+    for (let i = 0; i < candidates.length; i++) {
+      const n = Number(candidates[i]);
+      if (Number.isFinite(n) && n > 0) {
+        return n;
+      }
+    }
+
+    return 0;
+  }
+
+  function getBookingDate(booking) {
+    return booking ? (booking.date || booking.bookingDate || '') : '';
+  }
+
+  function getProvider(booking) {
+    return booking ? (booking.provider || booking.operator || '') : '';
+  }
+
+  const TYPE_MAP = {
+    flight: 'Flight',
+    hotel: 'Hotel',
+    train: 'Train',
+    bus: 'Bus',
+    cab: 'Cab',
+    car: 'Cab',
+    taxi: 'Cab'
+  };
+
+  function normalizeType(value) {
+    const raw = String(value || '').trim();
+    if (!raw) return 'Flight';
+
+    const mapped = TYPE_MAP[raw.toLowerCase()];
+    if (mapped) return mapped;
+
+    return raw.charAt(0).toUpperCase() + raw.slice(1);
+  }
+
+  const ICONS = {
+    Flight: 'fa-plane',
+    Hotel: 'fa-hotel',
+    Train: 'fa-train',
+    Bus: 'fa-bus',
+    Cab: 'fa-taxi'
+  };
+
+  function getIcon(type) {
+    return ICONS[normalizeType(type)] || 'fa-ticket';
+  }
+
+  const STATUSES = ['pending', 'confirmed', 'cancelled', 'completed'];
+
+  function normalizeStatus(value) {
+    const raw = String(value || '').trim().toLowerCase();
+    return STATUSES.indexOf(raw) >= 0 ? raw : 'confirmed';
+  }
+
+  /* =========================================================
+     PLANNER DATA
+     ========================================================= */
+
+  function getPendingTrip() {
+    try {
+      return JSON.parse(localStorage.getItem('st_pending_booking') || 'null');
+    } catch (e) {
+      console.warn('Pending planner data invalid:', e);
+      return null;
+    }
+  }
+
+  function transportToBookingType(transport) {
+    const map = {
+      Flight: 'Flight',
+      Train: 'Train',
+      Bus: 'Bus',
+      Car: 'Cab',
+      Cab: 'Cab'
+    };
+
+    return map[transport] || 'Flight';
+  }
+
+  function showPlannerBanner() {
+    const trip = getPendingTrip();
+    const banner = document.getElementById('plannerBanner');
+    const text = document.getElementById('plannerBannerText');
+
+    if (!trip || !banner || !text) return;
+
+    banner.style.display = 'block';
+
+    text.textContent =
+      (trip.from || 'Mumbai') + ' → ' +
+      (trip.destination || '') + ' · ' +
+      (trip.travelers || 1) + ' traveler(s) · ' +
+      (trip.startDate || '');
+  }
+
+  /* =========================================================
+     RENDER BOOKINGS
+     ========================================================= */
+
+  function renderBookings() {
+    const bookings = safeGetBookings();
+
+    const summaryEl = document.getElementById('bookingSummary');
+    const listEl = document.getElementById('bookingList');
+
+    if (!summaryEl || !listEl) return;
+
+    const total = bookings.reduce(function (sum, booking) {
+      return sum + getBookingAmount(booking);
+    }, 0);
+
+    summaryEl.textContent =
+      bookings.length + ' booking' + (bookings.length === 1 ? '' : 's') +
+      ' · ' + formatCurrency(total);
+
+    if (bookings.length === 0) {
+      listEl.innerHTML =
+        '<div class="card">' +
+          '<div class="booking-empty">' +
+
+            '<div class="booking-empty-icon">' +
+              '<i class="fas fa-ticket"></i>' +
+            '</div>' +
+
+            '<h3>No bookings yet</h3>' +
+
+            '<p style="color:var(--text-secondary);margin-bottom:18px;">' +
+              'Add your flight, hotel, train, bus or cab booking.' +
+            '</p>' +
+
+            '<button class="btn btn-primary" type="button" data-action="add">' +
+              '<i class="fas fa-plus"></i> Add Your First Booking' +
+            '</button>' +
+
+          '</div>' +
+        '</div>';
+
+      return;
+    }
+
+    listEl.innerHTML = bookings.map(function (booking) {
+
+      const id = getBookingId(booking);
+      const type = normalizeType(booking.type || booking.bookingType);
+      const destination = booking.destination || '';
+      const amount = getBookingAmount(booking);
+      const status = normalizeStatus(booking.status);
+      const date = getBookingDate(booking);
+      const provider = getProvider(booking);
+      const icon = booking.icon || getIcon(type);
+
+      const actions = id
+        ? '<button class="booking-action-btn booking-edit" type="button" ' +
+            'data-action="edit" data-id="' + escapeHtml(id) + '" title="Edit booking">' +
+            '<i class="fas fa-pen"></i>' +
+          '</button>' +
+          '<button class="booking-action-btn booking-delete" type="button" ' +
+            'data-action="delete" data-id="' + escapeHtml(id) + '" title="Delete booking">' +
+            '<i class="fas fa-trash"></i>' +
+          '</button>'
+        : '';
+
+      return '' +
+        '<div class="card" style="margin-bottom:12px;">' +
+          '<div class="card-body" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">' +
+
+            '<div style="width:52px;height:52px;min-width:52px;border-radius:12px;' +
+                 'background:var(--turquoise-soft,rgba(0,184,148,.12));' +
+                 'color:var(--turquoise,#00b894);display:flex;align-items:center;' +
+                 'justify-content:center;font-size:1.35rem;">' +
+              '<i class="fas ' + escapeHtml(icon) + '"></i>' +
+            '</div>' +
+
+            '<div style="flex:1;min-width:180px;">' +
+
+              '<div style="font-weight:700;font-size:1rem;">' +
+                escapeHtml(type) +
+                (provider ? ' · ' + escapeHtml(provider) : '') +
+              '</div>' +
+
+              '<div style="color:var(--text-secondary);font-size:.85rem;margin-top:3px;">' +
+                escapeHtml(destination) +
+              '</div>' +
+
+              (date
+                ? '<div style="color:var(--text-muted);font-size:.75rem;margin-top:5px;">' +
+                    '<i class="fas fa-calendar"></i> ' +
+                    escapeHtml(formatDate(date)) +
+                    (booking.time ? ' · ' + escapeHtml(booking.time) : '') +
+                  '</div>'
+                : '') +
+
+            '</div>' +
+
+            '<div style="text-align:right;min-width:110px;">' +
+
+              '<div style="font-size:1.25rem;font-weight:700;color:var(--turquoise,#00b894);">' +
+                formatCurrency(amount) +
+              '</div>' +
+
+              '<span class="booking-status ' + escapeHtml(status) + '">' +
+                escapeHtml(status) +
+              '</span>' +
+
+            '</div>' +
+
+            '<div style="display:flex;gap:6px;">' + actions + '</div>' +
+
+          '</div>' +
+        '</div>';
+
+    }).join('');
+  }
+
+  /* =========================================================
+     OPEN BOOKING MODAL
+     ========================================================= */
+
+  function openBookingModal(booking) {
+    const form = document.getElementById('bookingForm');
+    if (!form) return;
+
+    form.reset();
+
+    document.getElementById('bookingId').value = '';
+    document.getElementById('bookingModalTitle').textContent = 'Add Booking';
+    document.getElementById('saveBookingBtn').innerHTML =
+      '<i class="fas fa-save"></i> Save Booking';
+
+    const today = new Date().toISOString().split('T')[0];
+
+    document.getElementById('bookingDate').value = today;
+    document.getElementById('bookingPassengers').value = 1;
+    document.getElementById('bookingStatus').value = 'confirmed';
+    document.getElementById('bookingAmount').value = '';
+
+    if (!booking) {
+
+      const pendingTrip = getPendingTrip();
+
+      if (pendingTrip) {
+
+        const selectedTransport = transportToBookingType(pendingTrip.transport);
+
+        const typeSelect = document.getElementById('bookingType');
+        typeSelect.value = selectedTransport;
+        if (typeSelect.value !== selectedTransport) {
+          typeSelect.value = 'Flight';
+        }
+
+        document.getElementById('bookingDestination').value =
+          pendingTrip.destination || '';
+
+        document.getElementById('bookingDate').value =
+          pendingTrip.startDate || today;
+
+        document.getElementById('bookingPassengers').value =
+          Number(pendingTrip.travelers) || 1;
+
+        const transportCosts = {
+          Flight: 4500,
+          Train: 1800,
+          Bus: 1200,
+          Cab: 1500
+        };
+
+        const travelers = Number(pendingTrip.travelers) || 1;
+        const estimatedTransport =
+          (transportCosts[selectedTransport] || 1500) * travelers;
+
+        document.getElementById('bookingAmount').value = estimatedTransport;
+
+        /* Accommodation pre-fills the provider only – it must not force Hotel. */
+        if (pendingTrip.accommodation) {
+          document.getElementById('bookingProvider').value =
+            pendingTrip.accommodation;
+        }
+
+        if (selectedTransport === 'Flight' && pendingTrip.from) {
+          document.getElementById('bookingDestination').value =
+            pendingTrip.from + ' → ' + (pendingTrip.destination || '');
+        }
+      }
+    }
+
+    document.getElementById('bookingModal').classList.add('show');
+    document.body.classList.add('booking-modal-open');
+  }
+
+  /* =========================================================
+     EDIT BOOKING
+     ========================================================= */
+
+  function editBooking(id) {
+    const bookings = safeGetBookings();
+
+    const booking = bookings.find(function (b) {
+      return String(getBookingId(b)) === String(id);
+    });
+
+    if (!booking) {
+      showToast('Booking not found', 'error');
+      return;
+    }
+
+    const form = document.getElementById('bookingForm');
+    if (form) form.reset();
+
+    document.getElementById('bookingId').value = getBookingId(booking);
+
+    const type = normalizeType(booking.type || booking.bookingType);
+    const typeSelect = document.getElementById('bookingType');
+    typeSelect.value = type;
+    if (typeSelect.value !== type) {
+      typeSelect.value = 'Flight';
+    }
+
+    document.getElementById('bookingStatus').value =
+      normalizeStatus(booking.status);
+
+    document.getElementById('bookingDestination').value =
+      booking.destination || '';
+
+    document.getElementById('bookingProvider').value = getProvider(booking);
+
+    document.getElementById('bookingCode').value = booking.code || '';
+
+    const bookingDate = getBookingDate(booking);
+    document.getElementById('bookingDate').value = bookingDate
+      ? String(bookingDate).split('T')[0]
+      : '';
+
+    document.getElementById('bookingTime').value = booking.time || '';
+
+    document.getElementById('bookingAmount').value = getBookingAmount(booking);
+
+    document.getElementById('bookingPassengers').value =
+      booking.passengers || booking.guests || 1;
+
+    document.getElementById('bookingModalTitle').textContent = 'Edit Booking';
+
+    document.getElementById('saveBookingBtn').innerHTML =
+      '<i class="fas fa-save"></i> Update Booking';
+
+    document.getElementById('bookingModal').classList.add('show');
+    document.body.classList.add('booking-modal-open');
+  }
+
+  /* =========================================================
+     CLOSE MODAL
+     ========================================================= */
+
+  function closeBookingModal() {
+    const modal = document.getElementById('bookingModal');
+    if (!modal) return;
+
+    modal.classList.remove('show');
+    document.body.classList.remove('booking-modal-open');
+  }
+
+  /* =========================================================
+     ADD BOOKING
+     ========================================================= */
+
+  async function addBooking(bookingData, activeTripId) {
+
+    const newBooking = Object.assign(
+      { id: 'b_' + Date.now() },
+      bookingData,
+      { tripId: activeTripId, trip: activeTripId }
+    );
+
+    if (!activeTripId) {
+      console.warn('WARNING: No active trip ID found when saving booking.');
+    }
+
+    let saved = false;
+
+    if (window.Store && typeof Store.addBooking === 'function') {
+
+      try {
+        const result = await Store.addBooking(newBooking);
+        const serverBooking =
+          (result && (result.booking || result.data || result)) || {};
+
+        const finalBooking = Object.assign({}, newBooking, serverBooking, {
+          tripId: serverBooking.tripId || serverBooking.trip || activeTripId,
+          trip: serverBooking.trip || serverBooking.tripId || activeTripId
+        });
+
+        /* Keep localStorage in sync – My Trips reads from it. */
+        const list = readLocalBookings();
+        const index = list.findIndex(function (b) {
+          return String(getBookingId(b)) ===
+            String(finalBooking.id || finalBooking._id);
+        });
+
+        if (index >= 0) {
+          list[index] = finalBooking;
+        } else {
+          list.push(finalBooking);
+        }
+
+        writeLocalBookings(list);
+
+        /* Keep the Store cache in sync when it exists. */
+        try {
+          if (window.Store._cache && Array.isArray(Store._cache.bookings)) {
+            const cacheIndex = Store._cache.bookings.findIndex(function (b) {
+              return String(getBookingId(b)) ===
+                String(finalBooking.id || finalBooking._id);
+            });
+
+            if (cacheIndex >= 0) {
+              Store._cache.bookings[cacheIndex] = finalBooking;
+            } else {
+              Store._cache.bookings.push(finalBooking);
+            }
+          }
+        } catch (cacheError) {
+          console.warn('Booking cache update failed:', cacheError);
+        }
+
+        saved = true;
+
+      } catch (e) {
+        console.warn('Store.addBooking failed:', e);
+      }
+    }
+
+    if (!saved) {
+      const list = readLocalBookings();
+      list.push(newBooking);
+      writeLocalBookings(list);
+    }
+
+    return newBooking;
+  }
+
+  /* =========================================================
+     UPDATE BOOKING
+     ========================================================= */
+
+  async function updateBooking(id, bookingData) {
+
+    const token = localStorage.getItem('st_token');
+    const isLocalId = String(id).indexOf('b_') === 0;
+
+    /* 1) Try the backend when we have a token and a server id. */
+    if (token && !isLocalId) {
+      try {
+        const response = await fetch(
+          'http://localhost:5000/api/bookings/' + encodeURIComponent(id),
+          {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: 'Bearer ' + token
+            },
+            body: JSON.stringify(bookingData)
+          }
+        );
+
+        if (response.ok) {
+          const payload = await response.json().catch(function () {
+            return {};
+          });
+
+          const serverBooking = payload.data || payload.booking || payload || {};
+
+          const list = safeGetBookings();
+          const index = list.findIndex(function (b) {
+            return String(getBookingId(b)) === String(id);
+          });
+
+          if (index >= 0) {
+            /* bookingData last → the user's edits always win. */
+            list[index] = Object.assign({}, list[index], serverBooking, bookingData);
+            writeLocalBookings(list);
+          }
+
+          return;
+        }
+
+        console.warn('Backend update failed with status', response.status);
+
+      } catch (e) {
+        console.warn('Backend update request failed:', e);
+      }
+    }
+
+    /* 2) Local update (also the fallback path). */
+    const list = safeGetBookings();
+    const index = list.findIndex(function (b) {
+      return String(getBookingId(b)) === String(id);
+    });
+
+    if (index < 0) {
+      throw new Error('Booking not found');
+    }
+
+    const activeTripId = localStorage.getItem('st_active_trip_id') || '';
+    const current = list[index];
+
+    list[index] = Object.assign({}, current, bookingData, {
+      tripId: current.tripId || current.trip || activeTripId,
+      trip: current.trip || current.tripId || activeTripId
+    });
+
+    writeLocalBookings(list);
+  }
+
+  /* =========================================================
+     SAVE BOOKING
+     ========================================================= */
+
+  async function saveBooking(event) {
+    if (event && typeof event.preventDefault === 'function') {
+      event.preventDefault();
+    }
+
+    const id = document.getElementById('bookingId').value.trim();
+
+    const type = normalizeType(document.getElementById('bookingType').value);
+    const status = normalizeStatus(document.getElementById('bookingStatus').value);
+    const destination = document.getElementById('bookingDestination').value.trim();
+    const provider = document.getElementById('bookingProvider').value.trim();
+    const code = document.getElementById('bookingCode').value.trim();
+    const date = document.getElementById('bookingDate').value;
+    const time = document.getElementById('bookingTime').value;
+    const amount = Number(document.getElementById('bookingAmount').value) || 0;
+    const passengers = Number(document.getElementById('bookingPassengers').value) || 1;
+
+    if (!destination) {
+      showToast('Please enter a destination', 'error');
+      return;
+    }
+
+    if (amount < 0) {
+      showToast('Amount cannot be negative', 'error');
+      return;
+    }
+
+    const bookingData = {
+      type: type,
+      destination: destination,
+      amount: amount,
+      status: status,
+      icon: getIcon(type),
+      operator: provider,
+      provider: provider,
+      code: code,
+      date: date,
+      time: time,
+      passengers: passengers
+    };
+
+    const button = document.getElementById('saveBookingBtn');
+    const restoreLabel = id
+      ? '<i class="fas fa-save"></i> Update Booking'
+      : '<i class="fas fa-save"></i> Save Booking';
+
+    button.disabled = true;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+    try {
+
+      if (id) {
+        await updateBooking(id, bookingData);
+        showToast('Booking updated successfully', 'success');
+
+      } else {
+        const activeTripId = localStorage.getItem('st_active_trip_id') || '';
+
+        await addBooking(bookingData, activeTripId);
+
+        localStorage.removeItem('st_pending_booking');
+
+        showToast(
+          activeTripId
+            ? 'Booking added to your trip successfully'
+            : 'Booking added successfully',
+          'success'
+        );
+      }
+
+      closeBookingModal();
+      renderBookings();
+      showPlannerBanner();
+
+    } catch (error) {
+      console.error('Booking save error:', error);
+      showToast(error.message || 'Failed to save booking', 'error');
+
+    } finally {
+      button.disabled = false;
+      button.innerHTML = restoreLabel;
+    }
+  }
+
+  /* =========================================================
+     DELETE BOOKING
+     ========================================================= */
+
+  async function deleteBooking(id) {
+    if (!id) return;
+
+    if (!confirm('Are you sure you want to delete this booking?')) {
+      return;
+    }
+
+    try {
+
+      if (window.Store && typeof Store.deleteBooking === 'function') {
+        try {
+          await Store.deleteBooking(id);
+        } catch (e) {
+          console.warn('Store.deleteBooking failed:', e);
+        }
+
+      } else {
+        const token = localStorage.getItem('st_token');
+
+        if (token && String(id).indexOf('b_') !== 0) {
+          try {
+            await fetch(
+              'http://localhost:5000/api/bookings/' + encodeURIComponent(id),
+              {
+                method: 'DELETE',
+                headers: { Authorization: 'Bearer ' + token }
+              }
+            );
+          } catch (e) {
+            console.warn('Backend delete failed:', e);
+          }
+        }
+      }
+
+      /* Always remove locally so the UI stays consistent. */
+      const remaining = readLocalBookings().filter(function (b) {
+        return String(getBookingId(b)) !== String(id);
+      });
+
+      writeLocalBookings(remaining);
+
+      /* Also drop it from the Store cache, otherwise the deleted
+         booking would come straight back on the next render. */
+      try {
+        if (window.Store && Store._cache && Array.isArray(Store._cache.bookings)) {
+          Store._cache.bookings = Store._cache.bookings.filter(function (b) {
+            return String(getBookingId(b)) !== String(id);
+          });
+        }
+      } catch (cacheError) {
+        console.warn('Booking cache cleanup failed:', cacheError);
+      }
+
+      showToast('Booking deleted', 'info');
+      renderBookings();
+
+    } catch (error) {
+      showToast(
+        'Failed to delete booking: ' + (error.message || error),
+        'error'
+      );
+    }
+  }
+
+  /* =========================================================
+     EVENTS
+     ========================================================= */
+
+  function bindEvents() {
+
+    /* Modal: click on the dark backdrop closes it. */
+    const modal = document.getElementById('bookingModal');
+
+    if (modal) {
+      modal.addEventListener('click', function (event) {
+        if (event.target === modal) {
+          closeBookingModal();
+        }
+      });
+    }
+
+    /* Form submit. */
+    const form = document.getElementById('bookingForm');
+
+    if (form) {
+      form.addEventListener('submit', saveBooking);
+    }
+
+    /* One delegated click handler for every [data-action] element.
+       This replaces the inline onclick handlers that interpolated
+       raw ids into a JS string (which broke on quotes). */
+    document.addEventListener('click', function (event) {
+      const target = event.target;
+
+      if (!target || typeof target.closest !== 'function') return;
+
+      const trigger = target.closest('[data-action]');
+      if (!trigger) return;
+
+      const action = trigger.getAttribute('data-action');
+      const id = trigger.getAttribute('data-id') || '';
+
+      if (action === 'add') {
+        event.preventDefault();
+        openBookingModal();
+
+      } else if (action === 'edit') {
+        event.preventDefault();
+        editBooking(id);
+
+      } else if (action === 'delete') {
+        event.preventDefault();
+        deleteBooking(id);
+
+      } else if (action === 'close-modal') {
+        event.preventDefault();
+        closeBookingModal();
+      }
+    });
+
+    /* ESC closes the modal. */
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        closeBookingModal();
+      }
+    });
+  }
+
+  /* =========================================================
+     EXPOSE
+     ========================================================= */
+
+  window.renderBookings = renderBookings;
+  window.openBookingModal = openBookingModal;
+  window.closeBookingModal = closeBookingModal;
+  window.editBooking = editBooking;
+  window.deleteBooking = deleteBooking;
+  window.saveBooking = saveBooking;
+
+  /* =========================================================
+     BOOT
+     ========================================================= */
+
+  function boot() {
+    bindEvents();
+    renderBookings();
+    showPlannerBanner();
+
+    if (typeof window.loadAllData === 'function') {
+      Promise.resolve()
+        .then(function () {
+          return window.loadAllData();
+        })
+        .then(function () {
+          renderBookings();
+          showPlannerBanner();
+        })
+        .catch(function (e) {
+          console.warn('Initial sync failed:', e);
+          renderBookings();
+        });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+})();
+</script>
+
+</body>
+</html>

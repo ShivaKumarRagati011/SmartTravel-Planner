@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Nearby Places | Smart Travel Planner</title>
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+  >
+
+  <style>
+    .places-page {
+      padding: 30px;
+    }
+
+    .places-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    .places-title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .places-subtitle {
+      margin-top: 6px;
+      color: var(--text-muted);
+    }
+
+    #placesCategory {
+      padding: 10px 14px;
+      min-width: 170px;
+      border: 1px solid #dbe4ea;
+      border-radius: 10px;
+      background: #fff;
+      color: #334155;
+      font-size: .85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #placesList {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .place-card {
+      position: relative;
+      display: flex;
+      padding: 20px;
+      min-height: 150px;
+      background: #fff;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      box-shadow: 0 8px 25px rgba(15,23,42,.08);
+      transition: .25s ease;
+      overflow: hidden;
+    }
+
+    .place-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: linear-gradient(180deg,#14b8a6,#06b6d4);
+    }
+
+    .place-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 35px rgba(15,23,42,.13);
+    }
+
+    .place-icon {
+      flex: 0 0 58px;
+      width: 58px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 16px;
+      background: linear-gradient(135deg,#dffaf6,#e0f7fa);
+      border: 1px solid #c7eee8;
+      border-radius: 15px;
+      font-size: 1.45rem;
+    }
+
+    .place-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .place-info h4 {
+      margin: 2px 0 9px;
+      font-size: 1.05rem;
+      font-weight: 750;
+    }
+
+    .place-info p {
+      display: flex;
+      align-items: center;
+      margin: 6px 0;
+      color: #64748b;
+      font-size: .84rem;
+    }
+
+    .place-info p i {
+      width: 18px;
+      margin-right: 7px;
+      color: #14b8a6;
+      text-align: center;
+    }
+
+    .place-actions {
+      margin-top: 13px;
+    }
+
+    .place-direction {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      background: linear-gradient(135deg,#14b8a6,#06b6d4);
+      color: #fff;
+      border-radius: 9px;
+      text-decoration: none;
+      font-size: .78rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 900px) {
+      #placesList {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .places-page {
+        padding: 18px;
+      }
+
+      .places-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      #placesCategory {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Your existing sidebar will load here -->
+  <div id="sidebar-placeholder"></div>
+
+  <main class="places-page">
+
+    <div class="places-header">
+
+      <div>
+        <h1 class="places-title">
+          <i class="fas fa-location-dot" style="color:#14b8a6;"></i>
+          Nearby Places
+        </h1>
+
+        <div class="places-subtitle">
+          Explore restaurants, attractions, hotels and useful places around your destination.
+        </div>
+      </div>
+
+      <select
+        id="placesCategory"
+        onchange="Places.load(Places.currentCity, this.value)"
+      >
+        <option value="restaurant">🍽️ Restaurants</option>
+        <option value="attraction">🏛️ Attractions</option>
+        <option value="hotel">🏨 Hotels</option>
+        <option value="hospital">🏥 Hospitals</option>
+        <option value="atm">🏧 ATMs</option>
+      </select>
+
+    </div>
+
+    <!-- Places -->
+    <div id="placesList">
+      <div style="
+        padding:40px;
+        text-align:center;
+        color:var(--text-muted);
+      ">
+        <i class="fas fa-spinner fa-spin"></i>
+        Loading nearby places...
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/sync.js"></script>
+  <script src="js/places.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+
+      if (window.loadAllData) {
+        try {
+          await loadAllData();
+        } catch (error) {
+          console.warn('[Places] Sync failed:', error);
+        }
+      }
+
+      Places.load('Goa', 'restaurant');
+
+    });
+  </script>
+
+</body>
+</html>

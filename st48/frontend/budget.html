@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Budget - SmartTravel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/dark-mode.css" rel="stylesheet">
+  <style>
+    .budget-warning { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 14px; border: 1px solid transparent; margin-bottom: 20px; }
+    .budget-warning-icon { width: 46px; height: 46px; min-width: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+    .budget-warning-content { flex: 1; }
+    .budget-warning-title { font-weight: 800; font-size: 0.98rem; margin-bottom: 4px; }
+    .budget-warning-text { font-size: 0.84rem; color: var(--text-muted); line-height: 1.5; }
+    .budget-warning-percent { font-size: 1.15rem; font-weight: 800; white-space: nowrap; }
+    .budget-warning.safe { background: rgba(16,185,129,0.10); border-color: rgba(16,185,129,0.25); }
+    .budget-warning.safe .budget-warning-icon { background: rgba(16,185,129,0.15); color: #10B981; }
+    .budget-warning.safe .budget-warning-percent { color: #10B981; }
+    .budget-warning.medium { background: rgba(245,158,11,0.10); border-color: rgba(245,158,11,0.25); }
+    .budget-warning.medium .budget-warning-icon { background: rgba(245,158,11,0.15); color: #F59E0B; }
+    .budget-warning.medium .budget-warning-percent { color: #F59E0B; }
+    .budget-warning.high { background: rgba(239,68,68,0.10); border-color: rgba(239,68,68,0.25); }
+    .budget-warning.high .budget-warning-icon { background: rgba(239,68,68,0.15); color: #EF4444; }
+    .budget-warning.high .budget-warning-percent { color: #EF4444; }
+    .budget-warning.exceeded { background: rgba(220,38,38,0.12); border-color: rgba(220,38,38,0.30); }
+    .budget-warning.exceeded .budget-warning-icon { background: rgba(220,38,38,0.18); color: #DC2626; }
+    .budget-warning.exceeded .budget-warning-percent { color: #DC2626; }
+    @media (max-width: 600px) { .budget-warning { align-items: flex-start; } .budget-warning-percent { display: none; } }
+  </style>
+</head>
+<body>
+
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar-placeholder"></aside>
+  <div class="sidebar-overlay"></div>
+
+  <div class="main-content">
+    <div class="topbar" id="topbar-placeholder"></div>
+
+    <div class="page-content">
+      <div class="page-header">
+        <h1 class="page-title">💰 Budget Management</h1>
+        <p class="page-subtitle">Track spending against your trip budgets</p>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fas fa-wallet"></i></div>
+          <div class="stat-value" id="bTotal">₹0</div>
+          <div class="stat-label">Total Budget</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon"><i class="fas fa-money-bill-wave"></i></div>
+          <div class="stat-value" id="bSpent">₹0</div>
+          <div class="stat-label">Total Spent</div>
+        </div>
+        <div class="stat-card sky">
+          <div class="stat-icon"><i class="fas fa-piggy-bank"></i></div>
+          <div class="stat-value" id="bRemaining">₹0</div>
+          <div class="stat-label">Remaining</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-icon"><i class="fas fa-percentage"></i></div>
+          <div class="stat-value" id="bRate">0%</div>
+          <div class="stat-label">Savings Rate</div>
+        </div>
+      </div>
+
+      <div id="budgetWarning"></div>
+
+      <div class="budget-row" style="display:grid;grid-template-columns:2fr 1fr;gap:20px;">
+        <div>
+          <div class="section-header" style="margin-bottom:16px;">
+            <div>
+              <h2 class="section-title" style="font-size:1.3rem;">Trip Budgets</h2>
+              <p class="section-subtitle">Progress for each trip</p>
+            </div>
+          </div>
+          <div id="budgetList"></div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-body">
+              <h3 style="font-size:1.05rem;margin-bottom:16px;">
+                <i class="fas fa-plus-circle" style="color:var(--turquoise);"></i> Set Budget
+              </h3>
+              <div class="form-group">
+                <label class="form-label">Trip</label>
+                <select class="form-control" id="budgetTrip"></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Budget Amount (₹)</label>
+                <input type="number" class="form-control" id="budgetAmount" placeholder="20000" min="0">
+              </div>
+              <button class="btn btn-primary" style="width:100%;" onclick="saveBudget()">
+                <i class="fas fa-save"></i> Save Budget
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <h3 style="font-size:1.05rem;margin-bottom:16px;">
+                <i class="fas fa-chart-pie" style="color:var(--orange);"></i> Category Breakdown
+              </h3>
+              <div id="catBreakdown"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <div class="card-body">
+          <h3 style="font-size:1.05rem;margin-bottom:16px;">
+            <i class="fas fa-receipt" style="color:var(--sky);"></i> Recent Expenses
+          </h3>
+          <div id="recentExpenses"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/main.js?v=2"></script>
+<script src="js/auth.js"></script>
+<script src="js/sync.js"></script>
+
+<script>
+const CATS = {
+  Food: { icon: 'fa-utensils', color: '#F59E0B' },
+  Transport: { icon: 'fa-car', color: '#38BDF8' },
+  Hotel: { icon: 'fa-hotel', color: '#14B8A6' },
+  Shopping: { icon: 'fa-shopping-bag', color: '#EC4899' },
+  Activities: { icon: 'fa-hiking', color: '#8B5CF6' },
+  Flights: { icon: 'fa-plane', color: '#0EA5E9' },
+  Tickets: { icon: 'fa-ticket-alt', color: '#8B5CF6' },
+  Other: { icon: 'fa-ellipsis-h', color: '#94A3B8' }
+};
+
+function escapeHtml(value) {
+  const div = document.createElement('div');
+  div.textContent = value == null ? '' : String(value);
+  return div.innerHTML;
+}
+
+const Budgets = {
+  KEY: 'st_budgets',
+  get() { try { return JSON.parse(localStorage.getItem(this.KEY)) || {}; } catch { return {}; } },
+  set(map) { localStorage.setItem(this.KEY, JSON.stringify(map)); },
+  setFor(id, amount) { const map = this.get(); map[id] = amount; this.set(map); },
+  getFor(id, fallback) {
+    const map = this.get();
+    if (map[id] !== undefined && map[id] !== null) return map[id];
+    return fallback || 0;
+  }
+};
+
+function getTrips() {
+  try {
+    if (window.Store && typeof Store.getTrips === 'function') {
+      const result = Store.getTrips();
+      if (Array.isArray(result) && result.length) return result;
+    }
+  } catch (error) { console.warn('Store.getTrips failed:', error); }
+
+  try {
+    const local = JSON.parse(localStorage.getItem('st_trips') || '[]');
+    if (Array.isArray(local) && local.length) return local;
+  } catch (error) { console.warn('Trip localStorage error:', error); }
+
+  return [];
+}
+
+function getExpenses() {
+  try {
+    const local = JSON.parse(localStorage.getItem('st_expenses'));
+    if (Array.isArray(local)) return local;
+  } catch (error) { console.warn('Expense localStorage error:', error); }
+
+  try {
+    if (window.Store && typeof Store.getExpenses === 'function') {
+      const result = Store.getExpenses();
+      if (Array.isArray(result)) return result;
+    }
+  } catch (error) { console.warn('Store.getExpenses failed:', error); }
+
+  return [];
+}
+
+function tripId(trip) { return trip._id || trip.id || trip.tripId || ''; }
+function tripName(trip) { return trip.destination || trip.name || 'Trip'; }
+function expenseTripId(expense) { return expense.tripId || expense.trip || expense.trip_id || expense.tripID || ''; }
+function expenseAmount(expense) { return Number(expense.amount || expense.price || expense.cost || 0) || 0; }
+function expenseCategory(expense) { return expense.category || expense.type || 'Other'; }
+function expenseTitle(expense) { return expense.title || expense.description || expense.name || expense.desc || expenseCategory(expense); }
+function expenseDate(expense) { return expense.date || expense.createdAt || expense.created_at || ''; }
+function num(value) { const n = Number(value); return isFinite(n) ? n : 0; }
+
+function set(id, value) {
+  const element = document.getElementById(id);
+  if (element) element.textContent = value;
+}
+
+function expensesForTrip(expenses, trip) {
+  const id = String(tripId(trip)).trim().toLowerCase();
+  const name = String(tripName(trip)).trim().toLowerCase();
+
+  return expenses.filter(expense => {
+    const expenseId = String(expenseTripId(expense)).trim().toLowerCase();
+    if (expenseId && id && expenseId === id) return true;
+
+    const expenseTripName = String(expense.tripName || expense.destination || expense.tripDestination || '').trim().toLowerCase();
+    if (expenseTripName && name && expenseTripName === name) return true;
+
+    const title = String(expense.title || expense.description || expense.name || expense.desc || '').trim().toLowerCase();
+    if (name && title.includes(name)) return true;
+
+    return false;
+  });
+}
+
+function renderBudgetWarning(totalBudget, totalSpent) {
+  const warning = document.getElementById('budgetWarning');
+  if (!warning) return;
+
+  if (totalBudget <= 0) {
+    warning.innerHTML = `
+      <div class="budget-warning medium">
+        <div class="budget-warning-icon"><i class="fas fa-wallet"></i></div>
+        <div class="budget-warning-content">
+          <div class="budget-warning-title">Set your travel budget</div>
+          <div class="budget-warning-text">Add a budget to start tracking your spending and receive budget alerts.</div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const percent = (totalSpent / totalBudget) * 100;
+  let type, icon, title, message;
+
+  if (percent >= 100) {
+    type = 'exceeded'; icon = 'fa-circle-exclamation'; title = 'Budget exceeded';
+    message = `You have spent ${Utils.formatCurrency(totalSpent)} against a budget of ${Utils.formatCurrency(totalBudget)}.`;
+  } else if (percent >= 85) {
+    type = 'high'; icon = 'fa-triangle-exclamation'; title = 'Budget warning';
+    message = `You are close to your budget limit. Only ${Utils.formatCurrency(totalBudget - totalSpent)} remains.`;
+  } else if (percent >= 60) {
+    type = 'medium'; icon = 'fa-clock'; title = 'Budget getting high';
+    message = `You have used ${Math.round(percent)}% of your total travel budget.`;
+  } else {
+    type = 'safe'; icon = 'fa-circle-check'; title = 'Budget is on track';
+    message = `You have used ${Math.round(percent)}% of your total travel budget.`;
+  }
+
+  warning.innerHTML = `
+    <div class="budget-warning ${type}">
+      <div class="budget-warning-icon"><i class="fas ${icon}"></i></div>
+      <div class="budget-warning-content">
+        <div class="budget-warning-title">${title}</div>
+        <div class="budget-warning-text">${message}</div>
+      </div>
+      <div class="budget-warning-percent">${Math.round(percent)}%</div>
+    </div>`;
+}
+
+function createBudgetNotification(trip, budget, spent) {
+  if (budget <= 0 || spent <= 0) return;
+  const percent = (spent / budget) * 100;
+  if (percent < 85) return;
+
+  const destinationName = tripName(trip);
+  const status = percent >= 100 ? 'Budget exceeded' : 'Budget alert';
+  const message = percent >= 100
+    ? `You've exceeded your ${destinationName} trip budget. Spent ${Utils.formatCurrency(spent)} of ${Utils.formatCurrency(budget)}.`
+    : `You've used ${Math.round(percent)}% of your ${destinationName} trip budget.`;
+
+  try {
+    const notifications = JSON.parse(localStorage.getItem('st_notifications') || '[]');
+    const notificationId = `budget_${tripId(trip)}_${percent >= 100 ? 'exceeded' : 'warning'}`;
+    if (notifications.some(n => (n.id || n._id) === notificationId)) return;
+
+    notifications.unshift({
+      id: notificationId, title: status, message, read: false,
+      createdAt: new Date().toISOString(), icon: 'fa-wallet',
+      color: percent >= 100 ? '#EF4444' : 'var(--orange)'
+    });
+    localStorage.setItem('st_notifications', JSON.stringify(notifications));
+  } catch (error) { console.warn('[Budget] Notification creation failed:', error); }
+}
+
+function createTripReminderNotification(trip) {
+  if (!trip || !trip.startDate) return;
+  const start = new Date(trip.startDate);
+  if (isNaN(start.getTime())) return;
+
+  const today = new Date(); today.setHours(0,0,0,0);
+  start.setHours(0,0,0,0);
+  const daysLeft = Math.ceil((start - today) / (1000*60*60*24));
+  if (daysLeft < 0 || daysLeft > 14) return;
+
+  const destinationName = tripName(trip);
+  const notificationId = `trip_reminder_${tripId(trip)}_${daysLeft}`;
+
+  try {
+    const notifications = JSON.parse(localStorage.getItem('st_notifications') || '[]');
+    if (notifications.some(n => (n.id || n._id) === notificationId)) return;
+
+    notifications.unshift({
+      id: notificationId, title: 'Trip reminder',
+      message: daysLeft === 0
+        ? `Your ${destinationName} trip starts today.`
+        : `Your ${destinationName} trip starts in ${daysLeft} day${daysLeft === 1 ? '' : 's'}.`,
+      read: false, createdAt: new Date().toISOString(),
+      icon: 'fa-suitcase-rolling', color: '#38BDF8'
+    });
+    localStorage.setItem('st_notifications', JSON.stringify(notifications));
+  } catch (error) { console.warn('[Budget] Trip reminder creation failed:', error); }
+}
+
+function render() {
+  const trips = getTrips();
+  const expenses = getExpenses();
+
+  let totalBudget = 0;
+  trips.forEach(trip => {
+    const id = tripId(trip);
+    const budget = num(Budgets.getFor(id, trip.budget || 0));
+    totalBudget += budget;
+  });
+
+  const totalSpent = expenses.reduce((sum, expense) => sum + expenseAmount(expense), 0);
+  const remaining = Math.max(0, totalBudget - totalSpent);
+  const rate = totalBudget > 0 ? Math.round((remaining / totalBudget) * 100) : 0;
+
+  set('bTotal', Utils.formatCurrency(totalBudget));
+  set('bSpent', Utils.formatCurrency(totalSpent));
+  set('bRemaining', Utils.formatCurrency(remaining));
+  set('bRate', rate + '%');
+
+  renderBudgetWarning(totalBudget, totalSpent);
+
+  const select = document.getElementById('budgetTrip');
+  if (select) {
+    if (trips.length) {
+      select.innerHTML = trips.map(trip => {
+        const id = tripId(trip);
+        return `<option value="${escapeHtml(id)}">${escapeHtml(tripName(trip))}</option>`;
+      }).join('');
+    } else {
+      select.innerHTML = '<option value="">No trips yet</option>';
+    }
+  }
+
+  const budgetList = document.getElementById('budgetList');
+  if (budgetList) {
+    if (!trips.length) {
+      budgetList.innerHTML = `
+        <div class="card"><div class="card-body">
+          <div class="empty-state">
+            <div class="empty-state-icon"><i class="fas fa-wallet"></i></div>
+            <h4>No trips yet</h4>
+            <p>Create a trip to start budgeting</p>
+            <a href="planner.html" class="btn btn-primary" style="margin-top:12px;">Plan a Trip</a>
+          </div>
+        </div></div>`;
+    } else {
+      budgetList.innerHTML = trips.map(trip => {
+        const id = tripId(trip);
+        const name = tripName(trip);
+        const budget = num(Budgets.getFor(id, trip.budget || 0));
+        const tripExpenses = expensesForTrip(expenses, trip);
+        const spent = tripExpenses.reduce((sum, expense) => sum + expenseAmount(expense), 0);
+        const pct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : 0;
+        const barClass = pct < 60 ? '' : pct < 85 ? 'orange' : 'danger';
+        const status = trip.status || 'planning';
+        const left = Math.max(0, budget - spent);
+
+        createBudgetNotification(trip, budget, spent);
+        createTripReminderNotification(trip);
+
+        return `
+          <div class="card" style="margin-bottom:14px;">
+            <div class="card-body" style="padding:20px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;flex-wrap:wrap;">
+                <div style="display:flex;gap:12px;align-items:center;">
+                  <div style="width:44px;height:44px;border-radius:12px;background:var(--grad-primary);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:1.1rem;">
+                    ${escapeHtml(String(name).charAt(0).toUpperCase())}
+                  </div>
+                  <div>
+                    <div style="font-weight:700;">${escapeHtml(name)}</div>
+                    <div style="font-size:0.78rem;color:var(--text-muted);">
+                      ${escapeHtml(trip.travelers || 1)} travelers ·
+                      <span class="badge badge-primary" style="padding:2px 8px;font-size:0.68rem;">${escapeHtml(status)}</span>
+                    </div>
+                  </div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-weight:800;font-size:1.05rem;">${Utils.formatCurrency(budget)}</div>
+                  <div style="font-size:0.78rem;color:var(--text-muted);">${Utils.formatCurrency(spent)} spent</div>
+                </div>
+              </div>
+              <div class="progress"><div class="progress-bar ${barClass}" style="width:${pct}%;"></div></div>
+              <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:0.78rem;color:var(--text-muted);">
+                <span>${pct}% used</span>
+                <span>${Utils.formatCurrency(left)} left</span>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+  }
+
+  const categoryBox = document.getElementById('catBreakdown');
+  if (categoryBox) {
+    const byCategory = {};
+    expenses.forEach(expense => {
+      const category = expenseCategory(expense);
+      byCategory[category] = (byCategory[category] || 0) + expenseAmount(expense);
+    });
+
+    const total = Object.values(byCategory).reduce((sum, value) => sum + value, 0);
+    const entries = Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
+
+    if (!entries.length) {
+      categoryBox.innerHTML = `<p style="color:var(--text-muted);font-size:0.85rem;text-align:center;padding:12px 0;">No expenses yet</p>`;
+    } else {
+      categoryBox.innerHTML = entries.map(([name, amount]) => {
+        const pct = total > 0 ? Math.round((amount / total) * 100) : 0;
+        const info = CATS[name] || CATS.Other;
+        return `
+          <div style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.85rem;">
+              <span><i class="fas ${info.icon}" style="color:${info.color};width:18px;"></i>${escapeHtml(name)}</span>
+              <strong>${Utils.formatCurrency(amount)}</strong>
+            </div>
+            <div class="progress" style="height:6px;">
+              <div class="progress-bar" style="width:${pct}%;background:${info.color};"></div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+  }
+
+  const recentBox = document.getElementById('recentExpenses');
+  if (recentBox) {
+    const recent = [...expenses].sort((a, b) => new Date(expenseDate(b)) - new Date(expenseDate(a))).slice(0, 6);
+
+    if (!recent.length) {
+      recentBox.innerHTML = `<p style="color:var(--text-muted);text-align:center;padding:20px 0;">No expenses recorded. <a href="expenses.html" style="color:var(--turquoise);font-weight:600;">Add one →</a></p>`;
+    } else {
+      recentBox.innerHTML = recent.map(expense => {
+        const category = expenseCategory(expense);
+        const info = CATS[category] || CATS.Other;
+        return `
+          <div style="display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);">
+            <div style="width:38px;height:38px;border-radius:10px;background:var(--bg-alt);display:flex;align-items:center;justify-content:center;color:${info.color};">
+              <i class="fas ${info.icon}"></i>
+            </div>
+            <div style="flex:1;">
+              <div style="font-weight:600;font-size:0.9rem;">${escapeHtml(expenseTitle(expense))}</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);">${expenseDate(expense) ? Utils.formatDate(expenseDate(expense)) : ''}</div>
+            </div>
+            <div style="font-weight:700;">${Utils.formatCurrency(expenseAmount(expense))}</div>
+          </div>`;
+      }).join('');
+    }
+  }
+
+  if (window.innerWidth < 992) {
+    const row = document.querySelector('.budget-row');
+    if (row) row.style.gridTemplateColumns = '1fr';
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   SAVE BUDGET — FIXED
+   ─────────────────────────────────────────────────────
+   • Saves locally first (instant UI feedback)
+   • Then PATCHes to backend so MongoDB knows
+   • Non-blocking: server error won't prevent local save
+═══════════════════════════════════════════════════════ */
+async function saveBudget() {
+  const id = document.getElementById('budgetTrip').value;
+  const amount = num(document.getElementById('budgetAmount').value);
+
+  if (!id) return Toast.show('Create a trip first', 'warning');
+  if (amount <= 0) return Toast.show('Enter a valid amount', 'warning');
+
+  /* ── 1. Save locally (instant UI) ── */
+  Budgets.setFor(id, amount);
+
+  /* ── 2. Persist to backend (MongoDB is source of truth) ── */
+  const token = localStorage.getItem('st_token');
+  if (token && !String(id).startsWith('t_') && !String(id).startsWith('b_')) {
+    try {
+      const res = await fetch(
+        'http://localhost:5000/api/trips/' + encodeURIComponent(id) + '/budget',
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({ budget: amount })
+        }
+      );
+      if (!res.ok) {
+        console.warn('Server budget save returned:', res.status);
+      } else {
+        /* Also update Store cache so other pages see the new budget */
+        try {
+          if (window.Store && Store._cache && Array.isArray(Store._cache.trips)) {
+            const t = Store._cache.trips.find(x => String(x._id || x.id) === String(id));
+            if (t) t.budget = amount;
+          }
+        } catch {}
+      }
+    } catch (e) {
+      console.warn('Budget server sync failed (kept local):', e.message);
+    }
+  }
+
+  Toast.show('Budget saved', 'success');
+  document.getElementById('budgetAmount').value = '';
+  render();
+}
+
+function boot() {
+  const sidebar = document.getElementById('sidebar-placeholder');
+  if (!sidebar || !sidebar.children.length) {
+    setTimeout(boot, 40);
+    return;
+  }
+
+  if (window.loadAllData) {
+    try {
+      Promise.resolve(loadAllData())
+        .then(() => render())
+        .catch(error => { console.warn('Sync failed. Using local data:', error); render(); });
+    } catch (error) { console.warn('loadAllData error:', error); render(); }
+  } else {
+    render();
+  }
+
+  window.addEventListener('resize', render);
+}
+
+document.addEventListener('DOMContentLoaded', boot);
+</script>
+
+</body>
+</html>

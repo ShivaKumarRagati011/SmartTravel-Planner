@@ -1,0 +1,142 @@
+{
+  "IN": {
+    "country": "India",
+    "national": "112",
+    "numbers": [
+      {
+        "label": "All Emergencies",
+        "value": "112"
+      },
+      {
+        "label": "Police",
+        "value": "100"
+      },
+      {
+        "label": "Ambulance",
+        "value": "108"
+      },
+      {
+        "label": "Fire",
+        "value": "101"
+      },
+      {
+        "label": "Women Helpline",
+        "value": "1091"
+      },
+      {
+        "label": "Tourist Police",
+        "value": "1363"
+      }
+    ]
+  },
+  "US": {
+    "country": "United States",
+    "national": "911",
+    "numbers": [
+      {
+        "label": "All Emergencies",
+        "value": "911"
+      },
+      {
+        "label": "Non-Emergency",
+        "value": "311"
+      },
+      {
+        "label": "Crisis Hotline",
+        "value": "988"
+      }
+    ]
+  },
+  "GB": {
+    "country": "United Kingdom",
+    "national": "999",
+    "numbers": [
+      {
+        "label": "All Emergencies",
+        "value": "999"
+      },
+      {
+        "label": "Non-Emergency",
+        "value": "101"
+      },
+      {
+        "label": "NHS Helpline",
+        "value": "111"
+      }
+    ]
+  },
+  "AE": {
+    "country": "United Arab Emirates",
+    "national": "999",
+    "numbers": [
+      {
+        "label": "Police",
+        "value": "999"
+      },
+      {
+        "label": "Ambulance",
+        "value": "998"
+      },
+      {
+        "label": "Fire",
+        "value": "997"
+      }
+    ]
+  },
+  "SG": {
+    "country": "Singapore",
+    "national": "999",
+    "numbers": [
+      {
+        "label": "Police",
+        "value": "999"
+      },
+      {
+        "label": "Ambulance / Fire",
+        "value": "995"
+      }
+    ]
+  },
+  "JP": {
+    "country": "Japan",
+    "national": "110",
+    "numbers": [
+      {
+        "label": "Police",
+        "value": "110"
+      },
+      {
+        "label": "Fire / Ambulance",
+        "value": "119"
+      }
+    ]
+  },
+  "TH": {
+    "country": "Thailand",
+    "national": "191",
+    "numbers": [
+      {
+        "label": "Police",
+        "value": "191"
+      },
+      {
+        "label": "Tourist Police",
+        "value": "1155"
+      }
+    ]
+  },
+  "AU": {
+    "country": "Australia",
+    "national": "000",
+    "numbers": [
+      {
+        "label": "All Emergencies",
+        "value": "000"
+      },
+      {
+        "label": "Non-Emergency",
+        "value": "131 444"
+      }
+    ]
+  }
+}

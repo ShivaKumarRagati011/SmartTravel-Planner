@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Hotel - SmartTravel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/dark-mode.css" rel="stylesheet">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar-placeholder"></aside>
+    <div class="sidebar-overlay"></div>
+    <div class="main-content">
+      <div class="topbar" id="topbar-placeholder"></div>
+      <div class="page-content">
+        <div class="page-header"><h1 class="page-title">Hotel suggestions</h1><p class="page-subtitle">Choose a stay after selecting your transport.</p><p id="hotelContextNote" style="color:var(--text-secondary);font-size:.9rem;"></p></div>
+        <div id="hotelList" class="grid" style="gap:12px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/sync.js"></script>
+  <script>
+    const HOTELS = [
+      { name: 'Taj Exotica Resort & Spa', brand: 'Taj Hotels', loc: 'Benaulim, Goa', img: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80', rating: 4.8, stars: 5, price: 8500, orig: 11000 },
+      { name: 'W Goa', brand: 'Marriott', loc: 'Vagator, Goa', img: 'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=800&q=80', rating: 4.7, stars: 5, price: 12000, orig: 14000 },
+      { name: 'The Leela Goa', brand: 'The Leela', loc: 'Cavelossim, Goa', img: 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=800&q=80', rating: 4.9, stars: 5, price: 13500, orig: 16000 },
+      { name: 'Novotel Goa Resort', brand: 'Novotel', loc: 'Candolim, Goa', img: 'https://images.unsplash.com/photo-1445019980597-93fa8acb246c?w=800&q=80', rating: 4.5, stars: 4, price: 5500, orig: 6800 },
+      { name: 'Zostel Goa', brand: 'Zostel', loc: 'Anjuna, Goa', img: 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=800&q=80', rating: 4.3, stars: 3, price: 800, orig: 1000 }
+    ];
+
+    let HOTEL_OPTIONS = HOTELS;
+
+    function render() {
+      const list = document.getElementById('hotelList');
+      let context = {};
+      try { context = JSON.parse(localStorage.getItem('st_hotel_recommendation_context') || '{}') || {}; } catch (_) {}
+      const queryDestination = new URLSearchParams(location.search).get('destination') || context.destination || '';
+      const note = document.getElementById('hotelContextNote');
+      if (note && queryDestination) {
+        note.textContent = `Transport booked to ${queryDestination}. These are sample hotel listings; verify the location before booking. Choose and confirm a hotel below.`;
+      }
+      const safeDestination = String(queryDestination || 'your destination').replace(/[<>]/g, '');
+      // Demo hotel suggestions are destination-labelled examples, not live inventory.
+      HOTEL_OPTIONS = /goa/i.test(safeDestination) ? HOTELS : HOTELS.map((hotel, i) => ({
+        ...hotel,
+        name: ['SmartStay City Hotel', 'Comfort Plaza', 'Traveler’s Nest', 'Central Suites', 'Budget Backpackers'][i],
+        brand: 'Demo suggestion',
+        loc: `${safeDestination}`,
+        price: [4200, 5600, 2800, 6500, 1200][i],
+        orig: [5200, 6800, 3500, 7900, 1600][i]
+      }));
+      if (note && queryDestination) note.textContent = `Suggested stays for ${safeDestination}. These are demo options, not live availability; choose and confirm one to record a sample booking.`;
+      list.innerHTML = HOTEL_OPTIONS.map((h, i) => `
+        <div class="card">
+          <div class="card-body" style="display:grid;grid-template-columns:220px 1fr 180px;gap:20px;align-items:center;">
+            <img src="${h.img}" style="width:100%;height:150px;object-fit:cover;border-radius:12px;" alt="${h.name}">
+            <div>
+              <div style="font-size:.72rem;color:var(--primary);font-weight:700;text-transform:uppercase;">${h.brand}</div>
+              <h3 style="font-size:1.15rem;margin-bottom:4px;">${h.name}</h3>
+              <div style="color:var(--text-secondary);font-size:.85rem;margin-bottom:8px;"><i class="fas fa-map-marker-alt"></i> ${h.loc}</div>
+              <div style="color:#F59E0B;font-weight:600;"><i class="fas fa-star"></i> ${h.rating} · ${'★'.repeat(h.stars)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:.8rem;color:var(--text-muted);text-decoration:line-through;">₹${h.orig.toLocaleString()}</div>
+              <div style="font-size:1.5rem;font-weight:800;color:var(--primary);">₹${h.price.toLocaleString()}</div>
+              <div style="font-size:.75rem;color:var(--text-muted);">per night</div>
+              <button class="btn btn-primary btn-sm" style="margin-top:8px;width:100%;" onclick="book(${i})">Book Now</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function book(i) {
+      const h = HOTEL_OPTIONS[i] || HOTELS[i];
+      const nights = 3;
+      const total = h.price * nights;
+      const activeTripId = localStorage.getItem('st_active_trip_id') || '';
+
+      const booking = {
+        bookingType: 'Hotel',
+        type: 'Hotel',
+        destination: `${h.name}, ${h.loc}`,
+        price: total,
+        amount: total,
+        status: 'confirmed',
+        icon: 'fa-hotel',
+        provider: h.name,
+        operator: h.name,
+        notes: `${nights} nights`,
+        bookingDate: new Date().toISOString().split('T')[0],
+        tripId: activeTripId
+      };
+
+      const expense = {
+        id: 'e_' + Date.now(),
+        title: `${h.name} - ${nights} nights`,
+        category: 'Hotel',
+        amount: total,
+        date: new Date().toISOString().split('T')[0],
+        tripId: activeTripId
+      };
+
+      /* Save booking — prefer Store, fall back to localStorage */
+      try {
+        if (window.Store && typeof Store.addBooking === 'function') {
+          await Store.addBooking(booking);
+        } else {
+          const list = JSON.parse(localStorage.getItem('st_bookings')) || [];
+          list.push({ ...booking, id: 'b_' + Date.now() });
+          localStorage.setItem('st_bookings', JSON.stringify(list));
+        }
+      } catch (e) {
+        const list = JSON.parse(localStorage.getItem('st_bookings')) || [];
+        list.push({ ...booking, id: 'b_' + Date.now() });
+        localStorage.setItem('st_bookings', JSON.stringify(list));
+      }
+
+      /* Save expense locally — backend also auto-creates one from the booking */
+      try {
+        if (window.Store && typeof Store.addExpense === 'function') {
+          await Store.addExpense(expense);
+        }
+      } catch (e) {
+        console.warn('Local expense save skipped:', e.message);
+      }
+
+      Toast.show(`Booked ${h.name}!`, 'success');
+      setTimeout(() => location.href = 'bookings.html', 800);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (window.loadAllData) { try { await loadAllData(); } catch (e) {} }
+      render();
+    });
+  </script>
+</body>
+</html>

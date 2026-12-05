@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile - SmartTravel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/premium.css" rel="stylesheet">
+  <link href="css/dark-mode.css" rel="stylesheet">
+  <style>
+    .pf-hero { position: relative; border-radius: 26px; overflow: hidden; margin-bottom: 24px; background: #0F1729; }
+    .pf-cover { height: 240px; background-image: url('https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=1600&q=80'); background-size: cover; background-position: center; position: relative; }
+    .pf-cover::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,15,28,0.2) 0%, rgba(10,15,28,0.7) 100%); }
+    .pf-cover-edit { position: absolute; top: 16px; right: 16px; background: rgba(255,255,255,0.16); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.24); color: #fff; padding: 8px 14px; border-radius: 50px; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: var(--t); font-family: inherit; }
+    .pf-cover-edit:hover { background: rgba(255,255,255,0.28); }
+    .pf-body { padding: 0 32px 28px; margin-top: -70px; position: relative; z-index: 2; display: flex; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+    @media (max-width: 700px) { .pf-cover { height: 180px; } .pf-body { padding: 0 20px 22px; margin-top: -60px; gap: 16px; } }
+    .pf-avatar { width: 140px; height: 140px; border-radius: 50%; background: linear-gradient(135deg, #0EA5E9, #14B8A6); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 3.2rem; font-weight: 900; border: 5px solid var(--bg); box-shadow: 0 16px 40px rgba(10,15,28,0.35); position: relative; flex-shrink: 0; }
+    @media (max-width: 700px) { .pf-avatar { width: 100px; height: 100px; font-size: 2.2rem; border-width: 4px; } }
+    .pf-avatar-edit { position: absolute; bottom: 6px; right: 6px; width: 38px; height: 38px; border-radius: 50%; background: var(--card); color: var(--turquoise); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--t); font-size: 0.85rem; }
+    .pf-avatar-edit:hover { background: var(--turquoise); color: #fff; }
+    .pf-identity { flex: 1; min-width: 200px; padding-bottom: 6px; }
+    .pf-name { font-size: 1.8rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1.1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pf-verified { display: inline-flex; align-items: center; gap: 5px; background: rgba(14,165,233,0.12); color: #0EA5E9; padding: 3px 10px; border-radius: 50px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+    .pf-handle { color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; }
+    .pf-bio { color: var(--text-secondary); font-size: 0.9rem; margin-top: 10px; max-width: 520px; line-height: 1.55; }
+    .pf-meta { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; font-size: 0.82rem; color: var(--text-muted); }
+    .pf-meta i { color: var(--turquoise); margin-right: 4px; }
+    .pf-actions { display: flex; gap: 10px; flex-wrap: wrap; padding-bottom: 6px; }
+    .pf-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .pf-stat { padding: 18px 20px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; text-align: center; transition: var(--t); position: relative; overflow: hidden; }
+    .pf-stat:hover { transform: translateY(-3px); box-shadow: var(--sh-md); }
+    .pf-stat::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--grad-primary); }
+    .pf-stat.orange::after { background: var(--grad-sunset); }
+    .pf-stat.sky::after    { background: linear-gradient(90deg,#38BDF8,#0EA5E9); }
+    .pf-stat.purple::after { background: linear-gradient(90deg,#8B5CF6,#EC4899); }
+    .pf-stat.pink::after   { background: linear-gradient(90deg,#EC4899,#BE185D); }
+    .pf-stat.green::after  { background: linear-gradient(90deg,#22C55E,#16A34A); }
+    .pf-stat-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1rem; margin: 0 auto 12px; }
+    .pf-stat-value { font-size: 1.6rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1.1; }
+    .pf-stat-label { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 6px; }
+    .pf-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .pf-tab { padding: 10px 18px; border-radius: 50px; background: transparent; border: none; font-family: inherit; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); cursor: pointer; transition: var(--t); display: inline-flex; align-items: center; gap: 8px; }
+    .pf-tab:hover { color: var(--turquoise); background: var(--turquoise-soft); }
+    .pf-tab.active { background: var(--grad-primary); color: #fff; box-shadow: 0 6px 18px rgba(20,184,166,0.35); }
+    .pf-badges-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+    .pf-badge { padding: 18px; border-radius: 18px; text-align: center; position: relative; overflow: hidden; border: 2px solid transparent; transition: var(--t); background: var(--card); }
+    .pf-badge.earned { border-color: var(--orange); background: linear-gradient(135deg, rgba(245,158,11,0.08), rgba(251,191,36,0.03)); }
+    .pf-badge.locked { opacity: 0.55; background: var(--bg-alt); }
+    .pf-badge:hover { transform: translateY(-3px); }
+    .pf-badge-icon { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin: 0 auto 12px; color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+    .pf-badge.locked .pf-badge-icon { background: var(--text-muted) !important; filter: grayscale(1); }
+    .pf-badge-name { font-size: 0.92rem; font-weight: 800; margin-bottom: 4px; }
+    .pf-badge-desc { font-size: 0.75rem; color: var(--text-muted); line-height: 1.4; }
+    .pf-badge-earned { position: absolute; top: 10px; right: 10px; background: var(--success); color: #fff; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; }
+    .pf-interests { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .pf-interest { padding: 8px 16px; border-radius: 50px; background: var(--card); border: 1.5px solid var(--border); font-size: 0.82rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; transition: var(--t); }
+    .pf-interest.active { background: var(--turquoise-soft); border-color: var(--turquoise); color: var(--turquoise-dark); }
+    .pf-interest:hover { cursor: pointer; border-color: var(--turquoise); }
+    .pf-trip-row { display: grid; grid-template-columns: 72px 1fr auto; gap: 16px; align-items: center; padding: 14px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 10px; transition: var(--t); }
+    .pf-trip-row:hover { border-color: var(--turquoise); transform: translateX(4px); }
+    .pf-trip-img { width: 72px; height: 72px; border-radius: 14px; background-size: cover; background-position: center; background-color: var(--bg-alt); position: relative; overflow: hidden; }
+    .pf-trip-info h4 { font-size: 0.98rem; font-weight: 800; margin-bottom: 3px; }
+    .pf-trip-info small { font-size: 0.75rem; color: var(--text-muted); }
+    .pf-trip-amount { text-align: right; }
+    .pf-trip-amount .val { font-size: 1.05rem; font-weight: 900; letter-spacing: -0.02em; }
+    .pf-trip-amount .lbl { font-size: 0.7rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-top: 3px; }
+    .pf-photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 700px) { .pf-photos { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 480px) { .pf-photos { grid-template-columns: repeat(2, 1fr); } }
+    .pf-photo { aspect-ratio: 1; border-radius: 12px; overflow: hidden; cursor: pointer; background: var(--bg-alt); }
+    .pf-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+    .pf-photo:hover img { transform: scale(1.08); }
+    .pf-collections { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+    .pf-collection { position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 4/3; cursor: pointer; background: var(--bg-alt); }
+    .pf-collection img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .7s; }
+    .pf-collection:hover img { transform: scale(1.08); }
+    .pf-collection::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,15,28,0.85), transparent 55%); z-index: 1; }
+    .pf-collection-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 14px 16px; color: #fff; z-index: 2; }
+    .pf-collection-info h4 { color: #fff; font-size: 1rem; font-weight: 800; }
+    .pf-collection-info small { color: rgba(255,255,255,0.85); font-size: 0.72rem; }
+    .pf-modal-bg { position: fixed; inset: 0; background: rgba(10,15,28,0.6); backdrop-filter: blur(4px); z-index: 9998; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .pf-modal-bg.active { display: flex; }
+    .pf-modal { background: var(--card); border-radius: 20px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: var(--sh-lg); animation: pfModalIn .25s cubic-bezier(.4,0,.2,1); }
+    @keyframes pfModalIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .pf-modal-head { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .pf-modal-body { padding: 22px 24px; }
+    .pf-modal-foot { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar-placeholder"></aside>
+    <div class="sidebar-overlay"></div>
+
+    <div class="main-content">
+      <div class="topbar" id="topbar-placeholder"></div>
+      <div class="page-content">
+
+        <div class="pf-hero">
+          <div class="pf-cover">
+            <button class="pf-cover-edit" onclick="changeCover()">
+              <i class="fas fa-camera"></i> Change Cover
+            </button>
+          </div>
+          <div class="pf-body">
+            <div class="pf-avatar" id="pfAvatar">
+              <span id="pfInitial">U</span>
+              <button class="pf-avatar-edit" onclick="openEditModal()" title="Edit profile">
+                <i class="fas fa-pen"></i>
+              </button>
+            </div>
+            <div class="pf-identity">
+              <div class="pf-name">
+                <span id="pfName">Traveler</span>
+                <span class="pf-verified"><i class="fas fa-check-circle"></i> Verified</span>
+              </div>
+              <div class="pf-handle" id="pfHandle">@traveler</div>
+              <div class="pf-bio" id="pfBio">
+                Wanderer, foodie, and sunset chaser. Collecting stamps and stories, one country at a time. ✈️
+              </div>
+              <div class="pf-meta">
+                <span><i class="fas fa-map-marker-alt"></i> <span id="pfCity">Mumbai, India</span></span>
+                <span><i class="fas fa-calendar"></i> Joined <span id="pfJoined">2024</span></span>
+                <span><i class="fas fa-globe-americas"></i> <span id="pfLang">English · Hindi</span></span>
+              </div>
+            </div>
+            <div class="pf-actions">
+              <button class="btn btn-primary" onclick="openEditModal()">
+                <i class="fas fa-pen"></i> Edit Profile
+              </button>
+              <button class="btn btn-outline" onclick="shareProfile()">
+                <i class="fas fa-share-alt"></i> Share
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pf-stats" id="pfStats"></div>
+
+        <div class="pf-tabs" id="pfTabs">
+          <button class="pf-tab active" data-tab="overview"><i class="fas fa-user"></i> Overview</button>
+          <button class="pf-tab" data-tab="achievements"><i class="fas fa-trophy"></i> Achievements</button>
+          <button class="pf-tab" data-tab="trips"><i class="fas fa-plane-departure"></i> Trip History</button>
+          <button class="pf-tab" data-tab="photos"><i class="fas fa-images"></i> Photos</button>
+          <button class="pf-tab" data-tab="collections"><i class="fas fa-bookmark"></i> Collections</button>
+        </div>
+
+        <div id="pfContent"></div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="pf-modal-bg" id="pfModal" onclick="if(event.target===this)closeEditModal()">
+    <div class="pf-modal">
+      <div class="pf-modal-head">
+        <div>
+          <h3 style="font-size:1.15rem;font-weight:800;">Edit Profile</h3>
+          <p style="font-size:0.82rem;color:var(--text-muted);margin-top:2px;">Update your public travel identity</p>
+        </div>
+        <button onclick="closeEditModal()" style="width:36px;height:36px;border-radius:50%;background:var(--bg-alt);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="pf-modal-body">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input class="form-control" id="pfNameInput" placeholder="Your name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Handle</label>
+          <input class="form-control" id="pfHandleInput" placeholder="@yourhandle">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" id="pfEmailInput" placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">City</label>
+          <input class="form-control" id="pfCityInput" placeholder="Mumbai, India">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input class="form-control" id="pfPhoneInput" placeholder="+91 98765 43210">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Languages</label>
+          <input class="form-control" id="pfLangInput" placeholder="English · Hindi">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bio</label>
+          <textarea class="form-control" id="pfBioInput" rows="3" placeholder="Tell your travel story..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Travel Interests</label>
+          <div class="pf-interests" id="pfInterestEditor"></div>
+        </div>
+      </div>
+      <div class="pf-modal-foot">
+        <button class="btn btn-outline" onclick="closeEditModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveProfile()">
+          <i class="fas fa-check"></i> Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/sync.js"></script>
+
+  <script>
+    // ============================================
+    // PROFILE
+    // ============================================
+
+    const PROF_KEY = 'st_profile_v2';
+    const INTERESTS = [
+      { key:'beach',      label:'🏖️ Beach',      active:true },
+      { key:'mountain',   label:'🏔️ Mountain',   active:true },
+      { key:'cultural',   label:'🏛️ Cultural',   active:true },
+      { key:'adventure',  label:'🎯 Adventure',  active:false },
+      { key:'food',       label:'🍜 Food',       active:true },
+      { key:'photography',label:'📸 Photography',active:true },
+      { key:'luxury',     label:'✨ Luxury',     active:false },
+      { key:'budget',     label:'💰 Budget',     active:false },
+      { key:'nature',     label:'🌿 Nature',     active:true },
+      { key:'nightlife',  label:'🌃 Nightlife',  active:false }
+    ];
+
+    const BADGES = [
+      { id:'first',    name:'First Trip',        desc:'You completed your first trip', icon:'fa-plane-departure',    bg:'linear-gradient(135deg,#0EA5E9,#14B8A6)',  earned:true },
+      { id:'explorer', name:'Explorer',          desc:'Visited 3+ destinations',       icon:'fa-compass',             bg:'linear-gradient(135deg,#F59E0B,#D97706)',  earned:true },
+      { id:'world',    name:'World Traveler',    desc:'Visited 5+ countries',          icon:'fa-globe-americas',      bg:'linear-gradient(135deg,#8B5CF6,#EC4899)',  earned:false },
+      { id:'budget',   name:'Budget Master',     desc:'Stayed under budget 5 times',   icon:'fa-piggy-bank',          bg:'linear-gradient(135deg,#22C55E,#16A34A)',  earned:true },
+      { id:'adventure',name:'Adventure Seeker',  desc:'Completed 5 activities',        icon:'fa-person-hiking',       bg:'linear-gradient(135deg,#EC4899,#BE185D)',  earned:true },
+      { id:'shutterbug',name:'Shutterbug',       desc:'Uploaded 20+ photos',           icon:'fa-camera-retro',        bg:'linear-gradient(135deg,#F59E0B,#FBBF24)',  earned:false },
+      { id:'planner',  name:'Master Planner',    desc:'Planned 10 itineraries',        icon:'fa-calendar-check',      bg:'linear-gradient(135deg,#0EA5E9,#38BDF8)',  earned:false },
+      { id:'social',   name:'Social Butterfly',  desc:'Travelled with 5+ groups',      icon:'fa-users',               bg:'linear-gradient(135deg,#14B8A6,#0D9488)',  earned:true }
+    ];
+
+    const FALLBACK_TRIPS = [
+      { _id:'t1', destination:'Goa',     startDate:addDays(-180), spent:18500, status:'completed', image:'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=200&q=80' },
+      { _id:'t2', destination:'Manali',  startDate:addDays(-90),  spent:26500, status:'completed', image:'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=200&q=80' },
+      { _id:'t3', destination:'Kerala',  startDate:addDays(-60),  spent:31000, status:'completed', image:'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=200&q=80' },
+      { _id:'t4', destination:'Jaipur',  startDate:addDays(-120), spent:24500, status:'completed', image:'https://images.unsplash.com/photo-1599661046827-dacde6976549?w=200&q=80' },
+      { _id:'t5', destination:'Andaman', startDate:addDays(-30),  spent:22000, status:'completed', image:'https://images.unsplash.com/photo-1589308078059-be1415eab4c3?w=200&q=80' },
+      { _id:'t6', destination:'Ladakh',  startDate:addDays(-250), spent:28000, status:'completed', image:'https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?w=200&q=80' }
+    ];
+
+    const FALLBACK_PHOTOS = [
+      'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&q=80',
+      'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&q=80',
+      'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=400&q=80',
+      'https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=400&q=80',
+      'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=400&q=80',
+      'https://images.unsplash.com/photo-1533105079780-92b9be482077?w=400&q=80',
+      'https://images.unsplash.com/photo-1519046904884-53103b34b206?w=400&q=80',
+      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=400&q=80'
+    ];
+
+    const FALLBACK_COLLECTIONS = [
+      { id:'c1', name:'Dream Trips',    count:12, image:'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&q=80' },
+      { id:'c2', name:'Weekend Escapes',count:6,  image:'https://images.unsplash.com/photo-1544413660-299165566b1d?w=600&q=80' },
+      { id:'c3', name:'Japan 2027',     count:9,  image:'https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=600&q=80' },
+      { id:'c4', name:'Bucket List',    count:18, image:'https://images.unsplash.com/photo-1526772662000-3f88f10405ff?w=600&q=80' }
+    ];
+
+    let tab = 'overview';
+    let editInterests = {};
+
+    function todayISO() { return new Date().toISOString().split('T')[0]; }
+    function addDays(n) { return new Date(Date.now() + n * 86400000).toISOString().split('T')[0]; }
+
+    function escapeHtml(str) {
+      const d = document.createElement('div');
+      d.textContent = str == null ? '' : String(str);
+      return d.innerHTML;
+    }
+
+    function getProfile() {
+      try {
+        const p = JSON.parse(localStorage.getItem(PROF_KEY));
+        if (p && p.name) return p;
+      } catch (e) {}
+      let u = null;
+      try { if (window.Store && Store.getUser) u = Store.getUser(); } catch (e) {}
+      u = u || {};
+      return {
+        name: u.name || 'Traveler',
+        handle: '@' + (u.name || 'traveler').toLowerCase().replace(/\s+/g, ''),
+        email: u.email || 'traveler@smarttravel.app',
+        phone: u.phone || '+91 98765 43210',
+        city: u.city || 'Mumbai, India',
+        lang: 'English · Hindi',
+        bio: 'Wanderer, foodie, and sunset chaser. Collecting stamps and stories, one country at a time. ✈️',
+        joined: '2024',
+        interests: INTERESTS.map(i => i.key)
+      };
+    }
+
+    // ---------- persistence helper (renamed to avoid recursion) ----------
+    function persistProfile(p) {
+      try { localStorage.setItem(PROF_KEY, JSON.stringify(p)); } catch (e) {}
+    }
+
+    function getTrips() {
+      try {
+        if (window.Store && Store.getTrips) {
+          const r = Store.getTrips();
+          if (Array.isArray(r) && r.length) return r;
+        }
+      } catch (e) {}
+      try {
+        const l = JSON.parse(localStorage.getItem('st_trips'));
+        if (Array.isArray(l) && l.length) return l;
+      } catch (e) {}
+      return FALLBACK_TRIPS;
+    }
+
+    function getPhotos() {
+      try {
+        const g = JSON.parse(localStorage.getItem('st_gallery_v2'));
+        if (Array.isArray(g) && g.length) return g.map(p => p.url);
+      } catch (e) {}
+      return FALLBACK_PHOTOS;
+    }
+
+    function renderHero() {
+      const p = getProfile();
+      const initial = (p.name || 'U').charAt(0).toUpperCase();
+      document.getElementById('pfInitial').textContent = initial;
+      document.getElementById('pfName').textContent = p.name;
+      document.getElementById('pfHandle').textContent = p.handle;
+      document.getElementById('pfBio').textContent = p.bio;
+      document.getElementById('pfCity').textContent = p.city;
+      document.getElementById('pfLang').textContent = p.lang;
+      document.getElementById('pfJoined').textContent = p.joined;
+    }
+
+    function renderStats() {
+      const trips = getTrips();
+      const photos = getPhotos();
+      const countries = new Set(trips.map(t => t.destination)).size;
+      const totalSpent = trips.reduce((s, t) => s + (Number(t.spent) || 0), 0);
+      const distance = trips.length * 720 + 1240;
+      const cities = countries * 2 + 3;
+
+      document.getElementById('pfStats').innerHTML = `
+        <div class="pf-stat">
+          <div class="pf-stat-icon" style="background:var(--turquoise-soft);color:var(--turquoise);"><i class="fas fa-suitcase-rolling"></i></div>
+          <div class="pf-stat-value">${trips.length}</div>
+          <div class="pf-stat-label">Trips</div>
+        </div>
+        <div class="pf-stat orange">
+          <div class="pf-stat-icon" style="background:var(--orange-soft);color:var(--orange);"><i class="fas fa-globe-americas"></i></div>
+          <div class="pf-stat-value">${countries}</div>
+          <div class="pf-stat-label">Destinations</div>
+        </div>
+        <div class="pf-stat sky">
+          <div class="pf-stat-icon" style="background:var(--sky-soft);color:var(--sky);"><i class="fas fa-city"></i></div>
+          <div class="pf-stat-value">${cities}</div>
+          <div class="pf-stat-label">Cities</div>
+        </div>
+        <div class="pf-stat purple">
+          <div class="pf-stat-icon" style="background:rgba(139,92,246,0.12);color:var(--purple);"><i class="fas fa-route"></i></div>
+          <div class="pf-stat-value">${distance.toLocaleString()}</div>
+          <div class="pf-stat-label">KM Travelled</div>
+        </div>
+        <div class="pf-stat green">
+          <div class="pf-stat-icon" style="background:rgba(34,197,94,0.12);color:#16A34A;"><i class="fas fa-wallet"></i></div>
+          <div class="pf-stat-value">${Utils.formatCurrency(totalSpent)}</div>
+          <div class="pf-stat-label">Total Spend</div>
+        </div>
+        <div class="pf-stat pink">
+          <div class="pf-stat-icon" style="background:rgba(236,72,153,0.12);color:var(--pink);"><i class="fas fa-camera-retro"></i></div>
+          <div class="pf-stat-value">${photos.length}</div>
+          <div class="pf-stat-label">Photos</div>
+        </div>
+      `;
+    }
+
+    function renderContent() {
+      const el = document.getElementById('pfContent');
+
+      if (tab === 'overview') {
+        const p = getProfile();
+        const activeInterests = INTERESTS.filter(i => (p.interests || []).includes(i.key));
+        el.innerHTML = `
+          <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:20px;" class="pf-row">
+            <div>
+              <div class="card" style="margin-bottom:20px;">
+                <div class="card-body">
+                  <div class="pr-section-title" style="margin-bottom:10px;">
+                    <i class="fas fa-heart" style="color:var(--pink);"></i>
+                    <span style="font-size:1rem;">Travel Interests</span>
+                  </div>
+                  <div class="pf-interests">
+                    ${activeInterests.length
+                      ? activeInterests.map(i => `<span class="pf-interest active">${escapeHtml(i.label)}</span>`).join('')
+                      : '<span style="color:var(--text-muted);font-size:0.85rem;">No interests set yet</span>'}
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-body">
+                  <div class="pr-section-title" style="margin-bottom:12px;">
+                    <i class="fas fa-clock-rotate-left" style="color:var(--turquoise);"></i>
+                    <span style="font-size:1rem;">Recent Trips</span>
+                  </div>
+                  ${getTrips().slice(0, 3).map(t => tripRow(t)).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="card" style="margin-bottom:20px;">
+                <div class="card-body">
+                  <div class="pr-section-title" style="margin-bottom:12px;">
+                    <i class="fas fa-trophy" style="color:var(--orange);"></i>
+                    <span style="font-size:1rem;">Latest Badges</span>
+                  </div>
+                  ${BADGES.filter(b => b.earned).slice(0, 4).map(b => badgeMini(b)).join('')}
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-body">
+                  <div class="pr-section-title" style="margin-bottom:12px;">
+                    <i class="fas fa-images" style="color:var(--purple);"></i>
+                    <span style="font-size:1rem;">Recent Photos</span>
+                  </div>
+                  <div class="pf-photos">
+                    ${getPhotos().slice(0, 4).map(url => `
+                      <div class="pf-photo"><img src="${escapeHtml(url)}" alt=""></div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        if (window.innerWidth < 900) {
+          const row = document.querySelector('.pf-row');
+          if (row) row.style.gridTemplateColumns = '1fr';
+        }
+        return;
+      }
+
+      if (tab === 'achievements') {
+        const earned = BADGES.filter(b => b.earned).length;
+        el.innerHTML = `
+          <div class="pr-between" style="margin-bottom:16px;">
+            <div>
+              <div class="pr-section-title" style="margin:0;">
+                <i class="fas fa-trophy" style="color:var(--orange);"></i>
+                <span style="font-size:1.05rem;">Achievements</span>
+              </div>
+              <div class="pr-section-sub" style="margin:4px 0 0;">${earned} of ${BADGES.length} unlocked</div>
+            </div>
+            <span class="pr-tag orange" style="font-size:0.8rem;">${Math.round((earned/BADGES.length)*100)}% complete</span>
+          </div>
+          <div class="pf-badges-grid">
+            ${BADGES.map(b => `
+              <div class="pf-badge ${b.earned ? 'earned' : 'locked'}">
+                ${b.earned ? '<div class="pf-badge-earned"><i class="fas fa-check"></i></div>' : ''}
+                <div class="pf-badge-icon" style="background:${b.bg};">
+                  <i class="fas ${b.icon}"></i>
+                </div>
+                <div class="pf-badge-name">${escapeHtml(b.name)}</div>
+                <div class="pf-badge-desc">${escapeHtml(b.desc)}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      if (tab === 'trips') {
+        const trips = getTrips();
+        el.innerHTML = `
+          <div class="pr-between" style="margin-bottom:16px;">
+            <div>
+              <div class="pr-section-title" style="margin:0;">
+                <i class="fas fa-plane-departure" style="color:var(--turquoise);"></i>
+                <span style="font-size:1.05rem;">Trip History</span>
+              </div>
+              <div class="pr-section-sub" style="margin:4px 0 0;">${trips.length} trips completed</div>
+            </div>
+            <a href="my-trips.html" class="btn btn-outline btn-sm">All Trips <i class="fas fa-arrow-right"></i></a>
+          </div>
+          ${trips.map(t => tripRow(t)).join('')}
+        `;
+        return;
+      }
+
+      if (tab === 'photos') {
+        const photos = getPhotos();
+        el.innerHTML = `
+          <div class="pr-between" style="margin-bottom:16px;">
+            <div>
+              <div class="pr-section-title" style="margin:0;">
+                <i class="fas fa-images" style="color:var(--purple);"></i>
+                <span style="font-size:1.05rem;">Travel Photos</span>
+              </div>
+              <div class="pr-section-sub" style="margin:4px 0 0;">${photos.length} photos in your gallery</div>
+            </div>
+            <a href="gallery.html" class="btn btn-outline btn-sm">Gallery <i class="fas fa-arrow-right"></i></a>
+          </div>
+          <div class="pf-photos" style="grid-template-columns:repeat(4,1fr);">
+            ${photos.map((url, i) => `
+              <div class="pf-photo" onclick="openPhoto(${i})"><img src="${escapeHtml(url)}" alt=""></div>
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      if (tab === 'collections') {
+        el.innerHTML = `
+          <div class="pr-between" style="margin-bottom:16px;">
+            <div>
+              <div class="pr-section-title" style="margin:0;">
+                <i class="fas fa-bookmark" style="color:var(--pink);"></i>
+                <span style="font-size:1.05rem;">Saved Collections</span>
+              </div>
+              <div class="pr-section-sub" style="margin:4px 0 0;">${FALLBACK_COLLECTIONS.length} collections</div>
+            </div>
+            <a href="favourites.html" class="btn btn-outline btn-sm">View All <i class="fas fa-arrow-right"></i></a>
+          </div>
+          <div class="pf-collections">
+            ${FALLBACK_COLLECTIONS.map(c => `
+              <div class="pf-collection" onclick="location.href='favourites.html'">
+                <img src="${escapeHtml(c.image)}" alt="">
+                <div class="pf-collection-info">
+                  <h4>${escapeHtml(c.name)}</h4>
+                  <small>${escapeHtml(c.count)} items saved</small>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+    }
+
+    function tripRow(t) {
+      const statusColor = t.status === 'completed' ? 'var(--success)' : t.status === 'upcoming' ? 'var(--turquoise)' : 'var(--orange)';
+      return `
+        <div class="pf-trip-row">
+          <div class="pf-trip-img" style="background-image:url('${escapeHtml(t.image || 'https://images.unsplash.com/photo-1488646953014-85cb25828?w=200&q=80')}');"></div>
+          <div class="pf-trip-info">
+            <h4>${escapeHtml(t.destination || 'Trip')}</h4>
+            <small>
+              <i class="fas fa-calendar"></i> ${Utils.formatDate(t.startDate)}
+              · <span style="color:${statusColor};font-weight:700;">${escapeHtml(t.status || 'planning')}</span>
+            </small>
+          </div>
+          <div class="pf-trip-amount">
+            <div class="val">${Utils.formatCurrency(t.spent || 0)}</div>
+            <div class="lbl">Spent</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function badgeMini(b) {
+      return `
+        <div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+          <div style="width:44px;height:44px;border-radius:50%;background:${b.bg};display:flex;align-items:center;justify-content:center;color:#fff;font-size:1rem;flex-shrink:0;">
+            <i class="fas ${b.icon}"></i>
+          </div>
+          <div>
+            <div style="font-weight:800;font-size:0.88rem;">${escapeHtml(b.name)}</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(b.desc)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setTab(t) {
+      tab = t;
+      document.querySelectorAll('.pf-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+      renderContent();
+    }
+
+    function openEditModal() {
+      const p = getProfile();
+      document.getElementById('pfNameInput').value = p.name;
+      document.getElementById('pfHandleInput').value = p.handle;
+      document.getElementById('pfEmailInput').value = p.email;
+      document.getElementById('pfCityInput').value = p.city;
+      document.getElementById('pfPhoneInput').value = p.phone || '';
+      document.getElementById('pfLangInput').value = p.lang;
+      document.getElementById('pfBioInput').value = p.bio;
+
+      editInterests = {};
+      INTERESTS.forEach(i => editInterests[i.key] = (p.interests || []).includes(i.key));
+
+      renderInterestEditor();
+      document.getElementById('pfModal').classList.add('active');
+      setTimeout(() => document.getElementById('pfNameInput').focus(), 100);
+    }
+
+    function closeEditModal() {
+      document.getElementById('pfModal').classList.remove('active');
+    }
+
+    function renderInterestEditor() {
+      document.getElementById('pfInterestEditor').innerHTML = INTERESTS.map(i => `
+        <span class="pf-interest ${editInterests[i.key] ? 'active' : ''}" onclick="toggleInterest('${i.key}')">${escapeHtml(i.label)}</span>
+      `).join('');
+    }
+
+    function toggleInterest(key) {
+      editInterests[key] = !editInterests[key];
+      renderInterestEditor();
+    }
+
+    // ---------- FIXED: no more recursion ----------
+    function saveProfile() {
+      const name = document.getElementById('pfNameInput').value.trim();
+      if (!name) return Toast.show('Name is required', 'warning');
+
+      const p = {
+        name,
+        handle: document.getElementById('pfHandleInput').value.trim() || '@traveler',
+        email: document.getElementById('pfEmailInput').value.trim(),
+        city: document.getElementById('pfCityInput').value.trim(),
+        phone: document.getElementById('pfPhoneInput').value.trim(),
+        lang: document.getElementById('pfLangInput').value.trim() || 'English',
+        bio: document.getElementById('pfBioInput').value.trim(),
+        joined: getProfile().joined,
+        interests: Object.keys(editInterests).filter(k => editInterests[k])
+      };
+
+      persistProfile(p);
+      try { if (window.Store && Store.setUser) Store.setUser(p); } catch (e) {}
+      if (window.App && App.updateUserUI) App.updateUserUI();
+      Toast.show('Profile saved', 'success');
+      closeEditModal();
+      renderHero();
+      renderContent();
+    }
+
+    function changeCover() {
+      const url = prompt('Paste a cover image URL:', 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=1600&q=80');
+      if (!url) return;
+      document.querySelector('.pf-cover').style.backgroundImage = `url('${url}')`;
+      Toast.show('Cover updated', 'success');
+    }
+
+    function shareProfile() {
+      const p = getProfile();
+      const text = `Check out ${p.name} on SmartTravel — ${p.bio}`;
+      if (navigator.share) {
+        navigator.share({ title: 'SmartTravel Profile', text, url: location.href })
+          .then(() => Toast.show('Shared!', 'success'))
+          .catch(() => {});
+      } else {
+        navigator.clipboard.writeText(location.href)
+          .then(() => Toast.show('Profile link copied', 'success'))
+          .catch(() => {});
+      }
+    }
+
+    function openPhoto(i) {
+      const photos = getPhotos();
+      const url = photos[i];
+      if (!url) return;
+      const ov = document.createElement('div');
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;cursor:zoom-out;';
+      ov.innerHTML = `<img src="${escapeHtml(url)}" style="max-width:100%;max-height:100%;border-radius:14px;">`;
+      ov.onclick = () => ov.remove();
+      document.body.appendChild(ov);
+    }
+
+    let wired = false;
+    function wire() {
+      if (wired) return;
+      wired = true;
+      document.getElementById('pfTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.pf-tab');
+        if (!btn) return;
+        setTab(btn.dataset.tab);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeEditModal();
+      });
+    }
+
+    function boot() {
+      renderHero();
+      renderStats();
+      renderContent();
+      wire();
+    }
+
+    function init() {
+      const sb = document.getElementById('sidebar-placeholder');
+      if (window.loadAllData) { try { loadAllData(); } catch (e) {} }
+      const wait = setInterval(() => {
+        if (sb && sb.children.length) { clearInterval(wait); boot(); }
+      }, 40);
+      setTimeout(() => { clearInterval(wait); boot(); }, 1500);
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
